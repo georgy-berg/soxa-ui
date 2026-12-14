@@ -31,7 +31,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest'
-import { createSignal, type Component, type JSX } from 'solid-js'
+import { createRoot, createSignal, type Component, type JSX } from 'solid-js'
 import { TButton, type TTableColumnSource } from '@soxa-ui/core'
 import {
 	Accordion,
@@ -121,7 +121,7 @@ import {
 	toRootForward,
 	toRootLayout,
 	toRootProps,
-	toWrappedRootProps,
+	createWrappedRootProps,
 } from '../src/adapter/common/root'
 import { find, mount, nextFrame } from './mount'
 
@@ -816,12 +816,18 @@ describe('Table: корень внутри окна', () => {
 			'aria-label': 'Своё',
 			title: 'Подсказка',
 		}
-		const { wrapper, root } = toWrappedRootProps(
-			{ classes: ['so-table'], visible: false },
-			[{ 'aria-label': 'Ядро', role: 'grid' }],
-			forward,
-			'so-table__viewport',
-		)
+		const { wrapper, root } = createRoot((dispose) => {
+			const layout = createWrappedRootProps(() => ({
+				state: { classes: ['so-table'], visible: false },
+				sets: [{ 'aria-label': 'Ядро', role: 'grid' }],
+				forward,
+				wrapper: 'so-table__viewport',
+			}))
+			const props = layout()
+
+			dispose()
+			return props
+		})
 
 		expect(wrapper).toEqual({
 			class: 'so-table__viewport mine',
@@ -1231,16 +1237,16 @@ describe('раскладка корня: имена стиля — как в CSS
 	})
 
 	it('наборы ядра — первыми, атрибуты потребителя — поверх', () => {
-		const props = toRootProps(
-			{ classes: ['so-x'] },
-			[{ role: 'button', tabindex: '0' }, { 'data-open': 'true' }],
-			{ class: 'mine', style: { color: 'red' } },
-		)
+		const props = toRootProps({
+			state: { classes: ['so-x'] },
+			sets: [{ role: 'button', tabindex: '0' }, { 'data-open': 'true' }],
+			forward: { class: 'mine', style: { color: 'red' } },
+		})
 		// Пропсы, которые компонент не съел, — всё, что пришло от потребителя
 		const forward: Record<string, unknown> = { tabindex: -1, class: 'mine' }
 
 		expect(props).toMatchObject({ role: 'button', tabindex: '0', 'data-open': 'true' })
-		expect(toRootProps({}, [{ tabindex: '0' }], forward).tabindex).toBe(-1)
+		expect(toRootProps({ state: {}, sets: [{ tabindex: '0' }], forward }).tabindex).toBe(-1)
 		expect(props.class).toBe('so-x mine')
 		expect(props.style).toEqual({ color: 'red' })
 	})

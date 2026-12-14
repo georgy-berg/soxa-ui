@@ -9,12 +9,11 @@
 import type { TBindingState } from '../runtime/useAdapter'
 
 /**
- * Куда содержимое слота: внутрь узла, перед ним (слоты-соседи без обёрток,
- * которых нет у остальных адаптеров) или образцом — копию отдаёт `sample`.
- * `slot` — точка ведёт в слот детали шаблона: узлы назначаются ему.
+ * A slot appends, inserts before an anchor, or supplies samples. An append
+ * target can opt into projection when a new library element connects later.
  */
 export type TSlotTarget =
-	| { mode: 'append'; node: HTMLElement; slot?: string }
+	| { mode: 'append'; node: HTMLElement; slot?: string; acceptsLate?: (node: Element) => boolean }
 	| { mode: 'before'; node: Node; slot?: string }
 	| { mode: 'sample' }
 

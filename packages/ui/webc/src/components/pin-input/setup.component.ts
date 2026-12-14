@@ -3,7 +3,7 @@ import type { DescriptorPluginOutputs } from '@soxa-ui/setup'
 import type { IPinInput } from '@soxa-ui/core'
 import { createWebcAdapterContext, useAdapter } from '../../adapter'
 import type { TBinding, TUpdateListener } from '../../adapter'
-import { createWebcElevator } from '../../adapter/elevator'
+import { createWebcElevator } from '../../adapter/elevator/factory'
 
 export type TPinInputOutputs = DescriptorPluginOutputs<typeof PinInputDescriptor>
 

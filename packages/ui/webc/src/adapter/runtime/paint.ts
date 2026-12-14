@@ -13,15 +13,15 @@
  * имён (ячейки таблицы) делят одну форму объекта, и память на узел — десятки
  * байт, а не таблица `Map` на каждый.
  */
-export type TAppliedAttributes = {
+type TAppliedAttributes = {
 	readonly values: Readonly<Record<string, string>>
 	readonly inputs: ReadonlySet<string>
 }
 
-export type TAppliedClasses = ReadonlySet<string>
+type TAppliedClasses = ReadonlySet<string>
 
 /** Имя свойства, как в CSS (`z-index`, `--*`), → значение. */
-export type TRootStyles = ReadonlyMap<string, string>
+type TRootStyles = ReadonlyMap<string, string>
 
 /** Узел нормализует значение: чужое ли свойство — по прочитанному, нужна ли запись — по своему. */
 type TAppliedStyle = {
@@ -29,10 +29,10 @@ type TAppliedStyle = {
 	readonly written: string
 }
 
-export type TAppliedStyles = ReadonlyMap<string, TAppliedStyle>
+type TAppliedStyles = ReadonlyMap<string, TAppliedStyle>
 
 /** `display` до скрытия; `undefined` — узел базой не скрыт. */
-export type THiddenDisplay = string | undefined
+type THiddenDisplay = string | undefined
 
 const NO_INPUTS: ReadonlySet<string> = new Set()
 const NO_SET: object = Object.freeze({})
@@ -76,7 +76,7 @@ export function classesOf(value: unknown): readonly string[] {
 		: NO_CLASSES
 }
 
-export function applyAttributes(
+function applyAttributes(
 	element: Element,
 	wanted: TAppliedAttributes,
 	applied: TAppliedAttributes,
@@ -115,7 +115,7 @@ function valueOf(attributes: TAppliedAttributes, name: string): string | undefin
 	return Object.hasOwn(attributes.values, name) ? attributes.values[name] : undefined
 }
 
-export function applyClasses(
+function applyClasses(
 	element: Element,
 	classes: readonly string[],
 	applied: TAppliedClasses,
@@ -173,7 +173,7 @@ export function applyStyles(
 }
 
 /** Как `v-show`: `display: none` поверх `display` потребителя, показ возвращает прежнее. */
-export function applyHidden(
+function applyHidden(
 	element: ElementCSSInlineStyle,
 	hidden: boolean,
 	saved: THiddenDisplay,
@@ -198,9 +198,10 @@ export function applyHidden(
  * разметки владельца (`ownerAttributes`); набор, который владелец положил на
  * деталь с полем, — он уходит на её поле.
  */
-export const ATTRIBUTE_LAYERS = ['attrs', 'aria', 'dataset', 'owner', 'detail'] as const
+const ATTRIBUTE_LAYERS = ['attrs', 'aria', 'dataset', 'owner', 'detail'] as const
 
-export type TAttributeLayer = (typeof ATTRIBUTE_LAYERS)[number]
+type TAttributeLayer = (typeof ATTRIBUTE_LAYERS)[number]
+export type TAttributeLayers = Partial<Record<TAttributeLayer, object>>
 
 type TLayer = {
 	readonly set: object
@@ -258,16 +259,26 @@ export class TElementAttributes {
 
 	private constructor(private readonly _element: Element) {}
 
-	set(layer: TAttributeLayer, set: object, inputs: ReadonlySet<string> = NO_INPUTS): void {
-		if (layer === 'owner' && this._field !== undefined) {
-			this._held = set
-			this._field?.set('detail', set)
+	set(layers: TAttributeLayers, inputs: ReadonlySet<string> = NO_INPUTS): void {
+		let changed = false
 
-			return
+		for (const layer of ATTRIBUTE_LAYERS) {
+			if (!Object.hasOwn(layers, layer)) continue
+
+			const set = layers[layer] ?? NO_SET
+
+			if (layer === 'owner' && this._field !== undefined) {
+				this._held = set
+				this._field?.set({ detail: set })
+				continue
+			}
+
+			this._layers[layer] = { set, inputs }
+			changed = true
 		}
 
-		this._layers[layer] = { set, inputs }
-		this._applied = applyAttributes(this._element, this._sum(), this._applied, this)
+		if (changed)
+			this._applied = applyAttributes(this._element, this._sum(), this._applied, this)
 	}
 
 	/**
@@ -288,7 +299,7 @@ export class TElementAttributes {
 		const target = TElementAttributes.of(field)
 
 		this._field = target
-		target.set('detail', this._held)
+		target.set({ detail: this._held })
 	}
 
 	/** Имя называет только строка: `null` нижний слой не перекрывает. */
@@ -317,7 +328,7 @@ export class TElementAttributes {
 }
 
 /** Кто пишет классы и стиль узла: его база или разметка владельца. */
-export type TPaintLayer = 'own' | 'owner'
+type TPaintLayer = 'own' | 'owner'
 
 const PAINTED = new WeakMap<HTMLElement, TPaint>()
 

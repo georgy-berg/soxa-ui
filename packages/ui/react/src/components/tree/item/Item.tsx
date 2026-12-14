@@ -1,11 +1,6 @@
+import { memo } from 'react'
 import type { ElementType } from 'react'
-import {
-	renderSlot,
-	roleIcon,
-	toAriaProps,
-	toRootProps,
-	withRenderBoundary,
-} from '../../../adapter'
+import { renderSlot, roleIcon, toAriaProps, toRootProps } from '../../../adapter'
 import { Icon } from '../../icon'
 import { ItemRow } from '../../item-row'
 import type { TreeItemProps } from './base.component'
@@ -14,12 +9,7 @@ import { useSetupTreeItem } from './setup.component'
 const CHECK = roleIcon('check')
 
 /** Renders one layout node and owns the adapter boundary for that item. */
-export const TreeItem = withRenderBoundary(function TreeItem({
-	ctrl,
-	entry,
-	slots,
-	children,
-}: TreeItemProps) {
+export const TreeItem = memo(function TreeItem({ ctrl, entry, slots, children }: TreeItemProps) {
 	const { ref, state } = useSetupTreeItem({ ctrl })
 	const {
 		aria,

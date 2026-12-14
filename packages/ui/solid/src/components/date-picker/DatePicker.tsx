@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Elevate, ResolvedSlot, clickAction, createRootProps, roleIcon } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { Button } from '../button'
 import { Calendar } from '../calendar'
 import { DateInput } from '../date-input'

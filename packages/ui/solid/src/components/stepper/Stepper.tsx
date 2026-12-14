@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { For, Show, type JSX } from 'solid-js'
 import { Elevate, ResolvedSlot, Root, createRootProps, resolveSlot } from '../../adapter'
-import { For, Show } from '../../adapter/runtime/flow'
 import { StepperItem } from './item'
 import { setupStepper } from './setup.component'
 import type { StepperProps } from './base.component'

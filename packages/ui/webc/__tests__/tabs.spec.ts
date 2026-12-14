@@ -224,6 +224,42 @@ async function mountTabs(props: Record<string, unknown>, light = ''): Promise<TT
 	return el
 }
 
+it.each([true, false])(
+	'places late host tabs in the same keyboard list, existing=%s',
+	async (existing) => {
+		const host = await mountTabs(
+			{},
+			existing ? '<div is="so-tabs-item" value="a" text="A"></div>' : '',
+		)
+		const list = listIn(host)
+		if (!existing) host.append(document.createElement('div', { is: 'so-tabs-item' }))
+
+		const first = list.firstElementChild
+		if (!isTab(first)) throw new Error('Missing first tab')
+		first.value = 'a'
+		first.text = 'A'
+		const ctrl = first.ctrl
+
+		const second = document.createElement('div', { is: 'so-tabs-item' })
+		if (!isTab(second)) throw new Error('Missing second tab')
+		second.text = 'B'
+		second.value = 'b'
+		second.active = true
+		host.append(second)
+		await nextFrame()
+		await nextFrame()
+
+		expect([...list.children]).toEqual([first, second])
+		expect(first.ctrl).toBe(ctrl)
+		expect(tab('B').tabIndex).toBe(0)
+		tab('B').focus()
+		await press(tab('B'), 'ArrowLeft')
+		expect(document.activeElement).toBe(tab('A'))
+		await press(tab('A'), 'ArrowRight')
+		expect(document.activeElement).toBe(tab('B'))
+	},
+)
+
 describe('показ панели по активному табу', () => {
 	it('видна только панель активного таба', async () => {
 		await mount(HARNESS)

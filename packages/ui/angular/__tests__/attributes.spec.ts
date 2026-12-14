@@ -19,7 +19,7 @@
  * идёт дальше по цепочке, а на общем имени главнее набор внешнего звена.
  */
 
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { Component, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import type { TAttributesMap } from '@soxa-ui/core'
@@ -143,6 +143,22 @@ describe('набор владельца на корне вложенного к�
 })
 
 describe('раскладчик элемента', () => {
+	it('writes only the winning value when several root layers change together', () => {
+		const node = document.createElement('div')
+		const write = vi.spyOn(node, 'setAttribute')
+		const attributes = TElementAttributes.of(node)
+
+		attributes.set({ attrs: { role: 'group' }, aria: { role: 'button' } })
+		expect(write).toHaveBeenCalledExactlyOnceWith('role', 'button')
+
+		attributes.set({ attrs: { role: 'list' } })
+		expect(write).toHaveBeenCalledOnce()
+
+		attributes.set({ aria: {} })
+		expect(write).toHaveBeenLastCalledWith('role', 'list')
+		expect(write).toHaveBeenCalledTimes(2)
+	})
+
 	/** Слой владельца — верхний, кто бы ни записал первым. */
 	it.each([
 		['сначала владелец', ['markup', 'aria'] as const],
@@ -154,7 +170,7 @@ describe('раскладчик элемента', () => {
 			markup: { role: 'option', 'aria-selected': 'true' },
 		}
 
-		for (const layer of order) TElementAttributes.of(node).set(layer, sets[layer])
+		for (const layer of order) TElementAttributes.of(node).set({ [layer]: sets[layer] })
 
 		expect(node.getAttribute('role')).toBe('option')
 		expect(node.getAttribute('tabindex')).toBe('0')
@@ -170,9 +186,9 @@ describe('раскладчик элемента', () => {
 		const node = document.createElement('div')
 		const attributes = TElementAttributes.of(node)
 
-		attributes.set('markup', { 'data-mark': 'markup' })
-		attributes.set('plugins', { 'data-owner': 'plugins', 'data-mark': 'plugins' })
-		attributes.set('dataset', { 'data-owner': 'dataset', 'data-open': 'true' })
+		attributes.set({ markup: { 'data-mark': 'markup' } })
+		attributes.set({ plugins: { 'data-owner': 'plugins', 'data-mark': 'plugins' } })
+		attributes.set({ dataset: { 'data-owner': 'dataset', 'data-open': 'true' } })
 
 		expect(node.getAttribute('data-owner')).toBe('plugins')
 		expect(node.getAttribute('data-mark')).toBe('markup')
@@ -331,7 +347,7 @@ describe('набор в записи хоста', () => {
 		const forwarded = registry().register(document.createElement('div'), [])
 		const node = document.createElement('input')
 
-		TElementAttributes.of(node).set('markup', { role: 'combobox', 'aria-label': 'Своё' })
+		TElementAttributes.of(node).set({ markup: { role: 'combobox', 'aria-label': 'Своё' } })
 		forwarded.attach(node)
 		forwarded.setMarkup({ 'aria-label': 'Снаружи' })
 

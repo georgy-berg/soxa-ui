@@ -2,7 +2,7 @@ import { ListBoxSeparatorDescriptor, TListSeparatorExtension } from '@soxa-ui/se
 import type { TListBoxSeparator } from '@soxa-ui/core'
 import { createWebcAdapterContext, useAdapter } from '../../../adapter'
 import type { TBinding, TUpdateListener } from '../../../adapter'
-import { createWebcElevator } from '../../../adapter/elevator'
+import { createWebcElevator } from '../../../adapter/elevator/factory'
 
 export function setupListBoxSeparator(
 	host: HTMLElement,

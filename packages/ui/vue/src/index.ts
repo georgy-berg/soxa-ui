@@ -190,15 +190,15 @@ export type { ValueControlProps } from './components/value-control/base.componen
 
 export type { VirtualProps } from './components/virtual/base.component'
 
-export { roleIcon } from './adapter/common'
+export { roleIcon } from './adapter/common/icon'
 
-export { LocaleProvider } from './adapter/locale'
+export { LocaleProvider } from './adapter/locale/LocaleProvider'
 
-export { useToasts } from './adapter/toasts'
+export { useToasts } from './adapter/toasts/useToasts'
 
-export type { TToastRender } from './adapter/toasts'
+export type { TToastRender } from './adapter/toasts/types'
 
-export type { LocaleProviderProps } from './adapter/locale'
+export type { LocaleProviderProps } from './adapter/locale/LocaleProvider'
 
 export { Breadcrumbs, BreadcrumbsItem } from './components/breadcrumbs'
 export type { BreadcrumbsProps, BreadcrumbsItemProps } from './components/breadcrumbs'

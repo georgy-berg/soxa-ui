@@ -29,6 +29,10 @@ export class TReactElevatorScope {
 		this._own.set(key, value)
 	}
 
+	get readsLayer(): boolean {
+		return this._reads.size !== 0
+	}
+
 	isStale(layer: TElevatorLayer): boolean {
 		for (const [key, value] of this._reads) {
 			if (layer.get(key) !== value) return true

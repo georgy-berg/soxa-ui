@@ -2,6 +2,7 @@
  * Типы обмена: описание участника, маршрут события, слушатели ячейки, состояния и событий.
  */
 
+import type { TActionEvent } from '@soxa-ui/core'
 import type { TName, TPropSpec } from '../../define'
 import type { TLine } from './line.class'
 
@@ -17,6 +18,8 @@ export type TStateSnapshot = Readonly<Record<string, unknown>>
 
 /** Приёмник событий: имя во фреймворке и аргументы события ядра. */
 export type TEventSink = (name: string, args: readonly unknown[]) => void
+
+export type TRequestArgs = readonly [TActionEvent, ...unknown[]]
 
 /** Listener of the exchange's updates: where an update begins and where it ends (`TUpdatePort`). */
 export interface IUpdateListener {

@@ -13,7 +13,7 @@ import type {
 	TContextContract,
 } from '@soxa-ui/setup'
 import { nearestLocale } from '../locale/context'
-import { createWebcElevator } from '../elevator'
+import { createWebcElevator } from '../elevator/factory'
 
 const preparationLifetimes = new WeakMap<Element, TCollectionPreparationLifetime>()
 

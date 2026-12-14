@@ -274,7 +274,7 @@ export class TForwardedHost {
 		const next = this._hostOf(node)
 
 		if (next) next.receive(set)
-		else TElementAttributes.of(node).set('forwarded', set)
+		else TElementAttributes.of(node).set({ forwarded: set })
 	}
 
 	private _apply(node: Element): void {

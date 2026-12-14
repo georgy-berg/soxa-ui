@@ -1,4 +1,4 @@
-// A wrapper of a component, as `withRenderBoundary` of the adapter: imports React itself
+// A component wrapper importing React is itself a client module.
 import { memo } from 'react'
 import type { FunctionComponent } from 'react'
 

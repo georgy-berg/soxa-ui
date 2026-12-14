@@ -1,10 +1,64 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { h, nextTick, createSSRApp } from 'vue'
+import type { ITabsItem } from '@soxa-ui/core'
+import { defineComponent, ref, h, nextTick, createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { Tabs, Tags } from '@soxa-ui/vue'
 import { hydrate, unmountHydrated } from './hydrate'
 
 afterEach(unmountHydrated)
+
+it('hydrates a leading slot and app markers when B joins after A', async () => {
+	const events: string[] = []
+	const App = defineComponent({
+		setup() {
+			const active = ref('')
+			return () => [
+				h('b', active.value),
+				h(
+					Tabs,
+					{
+						'onItem:activated': (item: ITabsItem) => {
+							active.value = String(item.value)
+							events.push(active.value)
+						},
+					},
+					{
+						leading: () => h('i', active.value),
+						default: () => [
+							h(Tabs.Item, { text: 'A', value: 'a' }),
+							h(Tabs.Item, { text: 'B', value: 'b', active: true }),
+						],
+						content: () => h(Tabs.Content, { value: 'b' }, () => 'Panel B'),
+					},
+				),
+				h('em', active.value),
+			]
+		},
+	})
+	let served: HTMLElement[] = []
+	const { client, warnings } = await hydrate(
+		() => h(App),
+		(root) => {
+			served = [...root.querySelectorAll<HTMLElement>('[role=tab]')]
+			events.length = 0
+		},
+	)
+	const markers = () => [...client.querySelectorAll('b, i, em')].map((node) => node.textContent)
+	await nextTick()
+	expect(markers()).toEqual(['b', 'b', 'b'])
+	expect(client.querySelector('[role=tabpanel]')?.textContent).toBe('Panel B')
+	served[0].click()
+	await nextTick()
+	expect(markers()).toEqual(['a', 'a', 'a'])
+	expect(client.querySelector('[role=tabpanel]')).toBeNull()
+	served[1].click()
+	await nextTick()
+	expect(markers()).toEqual(['b', 'b', 'b'])
+	expect(client.querySelector('[role=tabpanel]')?.textContent).toBe('Panel B')
+	expect(events).toEqual(['b', 'a', 'b'])
+	expect(warnings).toEqual([])
+})
+
 const initial = {
 	items: [
 		{ value: 'a', text: 'A' },

@@ -47,8 +47,7 @@ import * as path from 'node:path'
 import * as prettier from 'prettier'
 import { ComponentViewDescriptor, type IComponentDescriptor } from '@soxa-ui/setup'
 import { collectManifests } from './collect-manifests'
-import { useBooleanInputs, useInputs } from '../adapter/common/useInputs'
-import { useModels, useOutputs } from '../adapter/common/useOutputs'
+import { surfaceOf } from './surface'
 
 function toPascalCase(str: string): string {
 	return str.replace(/(^\w|-\w)/g, (g) => g.replace('-', '').toUpperCase())
@@ -217,7 +216,7 @@ async function generate(): Promise<void> {
 	const generatedDir = path.resolve(import.meta.dirname, '../generated')
 	// The outputs every visual component has: those of `ComponentViewDescriptor`,
 	// the ancestor of every visual descriptor
-	const viewOutputs = useOutputs(ComponentViewDescriptor()).map(([output]) => output)
+	const viewOutputs = surfaceOf(ComponentViewDescriptor()).outputs.map(([output]) => output)
 	const viewPath = path.join(generatedDir, 'view.metadata.ts')
 
 	fs.mkdirSync(generatedDir, { recursive: true })
@@ -227,29 +226,29 @@ async function generate(): Promise<void> {
 		const { name, folder, refs, slots } = manifest
 		const facade = manifest.facade?.()
 		const ownerFacade = manifest.ownerFacade?.()
-		const sources: readonly (readonly [TSource, IComponentDescriptor])[] = [
+		const descriptors: readonly (readonly [TSource, IComponentDescriptor])[] = [
 			['descriptor', manifest.descriptor()],
 			...(facade ? [['facade', facade] as const] : []),
 			...(ownerFacade ? [['ownerFacade', ownerFacade] as const] : []),
 		]
+		const sources = descriptors.map(
+			([source, descriptor]) => [source, surfaceOf(descriptor)] as const,
+		)
+
 		// An input is boolean when it is boolean at the descriptor it comes from
 		const inputs = unique<TInput>(
-			sources.flatMap(([, descriptor]) => {
-				const booleans = new Set(useBooleanInputs(descriptor))
-
-				return useInputs(descriptor).map((input): TInput => [input, booleans.has(input)])
-			}),
+			sources.flatMap(([, surface]) => surface.inputs),
 			([input]) => input,
 		)
 		const models = unique<TOutput>(
-			sources.flatMap(([source, descriptor]) =>
-				useModels(descriptor).map(([output, prop]): TOutput => [output, prop, source]),
+			sources.flatMap(([source, surface]) =>
+				surface.models.map(([output, prop]): TOutput => [output, prop, source]),
 			),
 			([output]) => output,
 		)
 		const outputs = unique<TOutput>(
-			sources.flatMap(([source, descriptor]) =>
-				useOutputs(descriptor).map(([output, event]): TOutput => [output, event, source]),
+			sources.flatMap(([source, surface]) =>
+				surface.outputs.map(([output, event]): TOutput => [output, event, source]),
 			),
 			([output]) => output,
 		)

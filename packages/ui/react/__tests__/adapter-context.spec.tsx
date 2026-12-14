@@ -81,6 +81,28 @@ async function nextFrame(): Promise<void> {
 	})
 }
 
+it('releases the entire assembly if a commit fails before the effect returns', () => {
+	const destroyed: string[] = []
+	function Probe() {
+		useAdapterContext((create) => {
+			const first = create(ButtonDescriptor(), {})
+			const second = create(ButtonDescriptor(), {})
+			first.events.on('destroy', () => destroyed.push('first'))
+			second.events.on('destroy', () => destroyed.push('second'))
+			second.events.on('attach', () => {
+				throw new Error('failed attachment')
+			})
+
+			return [first, second]
+		})
+
+		return null
+	}
+
+	expect(() => mount(<Probe />)).toThrow('failed attachment')
+	expect(destroyed).toEqual(['second', 'first'])
+})
+
 function buttonOf(target: HTMLElement): HTMLButtonElement {
 	const button = target.querySelector('button')
 

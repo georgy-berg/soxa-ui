@@ -205,3 +205,57 @@ describe('TAssembling: сборка над инстансом атомарна �
 		first.off()
 	})
 })
+
+describe('Exchange event routing', () => {
+	it('routes a veto only to the request handler, both during assembly and outside it', () => {
+		const ctrl = new TPopover()
+		const first = mountOver(ctrl, 'a')
+		const requests: string[] = []
+		const notifications: string[] = []
+		const stop = first.exchange.events.listen(
+			(name) => notifications.push(name),
+			(name, args) => {
+				requests.push(name)
+				args[0].preventDefault()
+			},
+		)
+
+		ctrl.hide()
+		createAdapterContext(PopoverDescriptor(), { ctrl, mountId: 'b', props: { visible: false } })
+
+		expect(ctrl.visible).toBe(true)
+		expect(requests.filter((name) => name === 'hide:before')).toHaveLength(2)
+		expect(notifications).not.toContain('hide:before')
+		stop()
+		first.off()
+	})
+
+	it('retains the original recipients for a queued event and removes each registration once', async () => {
+		const ctrl = new TPopover()
+		const first = mountOver(ctrl, 'a')
+		const notifications: string[] = []
+		const requests: string[] = []
+		const notify = (name: string) => notifications.push(name)
+		const request = (name: string) => requests.push(name)
+		const stop = first.exchange.events.listen(notify, request)
+
+		createAdapterContext(PopoverDescriptor(), {
+			ctrl,
+			mountId: 'b',
+			props: { placement: 'top' },
+		})
+		stop()
+		const next = first.exchange.events.listen(notify, request)
+		stop()
+		ctrl.closable = false
+		await Promise.resolve()
+
+		expect(notifications.filter((name) => name.startsWith('change:'))).toEqual([
+			'change:placement',
+			'change:closable',
+		])
+		expect(requests).not.toContain('change:placement')
+		next()
+		first.off()
+	})
+})

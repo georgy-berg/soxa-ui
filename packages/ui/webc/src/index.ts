@@ -129,13 +129,13 @@ export type {
 	TDatePickerElementProps,
 } from './components'
 
-export { roleIcon } from './adapter/common'
+export { roleIcon } from './adapter/common/icon'
 
 export { TLocaleProviderElement } from './adapter/locale'
 
-export { toastsOf } from './adapter/toasts'
+export { toastsOf } from './adapter/toasts/toastsOf'
 
-export type { TToastRender } from './adapter/toasts'
+export type { TToastRender } from './adapter/toasts/toastsOf'
 
 export { TBreadcrumbsElement, TBreadcrumbsItemElement } from './components/breadcrumbs'
 export type {

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ComponentType, ElementType, ReactElement } from 'react'
 import type { TToastsItemType } from '@soxa-ui/core'
 import {
@@ -8,7 +9,6 @@ import {
 	toRootProps,
 	type TRoleIconProps,
 	useClickAction,
-	withRenderBoundary,
 } from '../../../adapter'
 import { Button } from '../../button'
 import { Icon } from '../../icon'
@@ -29,9 +29,7 @@ const NOTIFICATION = roleIcon('notification')
 const CLOSE = roleIcon('close')
 
 /** ToastsItem — тост, внутренняя часть менеджера: рисует только регион `Toasts`. */
-export const ToastsItem = withRenderBoundary(function ToastsItem(
-	props: ToastsItemProps,
-): ReactElement | null {
+export const ToastsItem = memo(function ToastsItem(props: ToastsItemProps): ReactElement | null {
 	const { ctrl, ref, forwardProps, state } = useSetupToastsItem(props)
 	const close = useClickAction(() => ctrl.close())
 

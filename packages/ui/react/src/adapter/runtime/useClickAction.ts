@@ -1,16 +1,20 @@
-/**
- * useClickAction — the action of a part on a click (activate a tab, choose an
- * option, close a panel): a ref for the part's node.
- * AGENTS.md (React), «Клик части».
- */
+import { useCallback, useInsertionEffect, useRef, type RefCallback } from 'react'
 
-import { useState } from 'react'
-import { TClickAction } from './click-action.class'
+/** Install the part's native listener at commit, before a click can reach the owner. */
+export function useClickAction(action: (event: Event) => void): RefCallback<Element> {
+	const current = useRef(action)
 
-export function useClickAction(action: (event: Event) => void): (node: Element | null) => void {
-	const [click] = useState(() => new TClickAction())
+	useInsertionEffect(() => {
+		current.current = action
+	}, [action])
 
-	click.update(action)
+	return useCallback((node) => {
+		if (!node) return
 
-	return click.ref
+		const onClick = (event: Event) => current.current(event)
+
+		node.addEventListener('click', onClick)
+
+		return () => node.removeEventListener('click', onClick)
+	}, [])
 }

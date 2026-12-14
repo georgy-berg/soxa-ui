@@ -1,20 +1,4 @@
-/**
- * Сборка компонента Solid и корень по `tag` — то, что общее у всех
- * компонентов адаптера.
- *
- * - Id монтирования — от `createUniqueId()`: набор строит от него `id`
- *   частей (`createId`), а не от своего счётчика процесса, который на сервере
- *   общий для всех запросов и при гидратации разошёлся бы.
- * - Компонент Solid в `tag` получает атрибуты корня и `ref` адаптера и кладёт
- *   их на свой корень, содержимое рисует внутри.
- * - Привязанный корень разметка читает аксессором (`rootElement`): узел, снятие
- *   и смена тега доходят до читающих.
- * - Состояние связки неглубокое (`createShallowState`): значение — то, что
- *   отдало ядро, без прокси стора на вложенных объектах, сигнал — на
- *   прочитанное свойство.
- * - Состояние двух контекстов коллекции — один вид (`joinState`), и он идёт за
- *   обоими состояниями, в том числе за свойством, которого к сборке не было.
- */
+/** Component identity, refs and live state across the root and its collection. */
 
 import { describe, it, expect, vi, onTestFinished } from 'vitest'
 import { $PROXY, Show, createRenderEffect, createRoot, type Accessor, type JSX } from 'solid-js'
@@ -22,9 +6,9 @@ import { Dynamic } from 'solid-js/web'
 import { TComponentView } from '@soxa-ui/core'
 import { TPluginBundle } from '@soxa-ui/plugins'
 import { Button, roleIcon, type ComponentViewProps } from '@soxa-ui/solid'
-import { createShallowState } from '../src/adapter/runtime/state'
+import { TBindingState } from '../src/adapter/runtime/state'
 import { isTagComponent } from '../src/adapter/runtime/tag'
-import { joinState } from '../src/adapter/runtime/state'
+import { collectionState } from '@soxa-ui/setup'
 import { rootTag } from '../src/adapter/runtime/tag'
 import { setupComponentView } from '../src/components/component-view/setup.component'
 import { find, mount, nextFrame } from './mount'
@@ -245,7 +229,7 @@ describe('состояние связки', () => {
 	})
 
 	it('отдаёт записанный объект тем же, вложенные объекты — без обёртки', () => {
-		const [state, write] = createShallowState()
+		const { state, write } = new TBindingState()
 		const cells = [{ text: 'a', aria: { role: 'cell' } }]
 
 		write('cells', cells)
@@ -256,7 +240,7 @@ describe('состояние связки', () => {
 	})
 
 	it('читающий свойство идёт за ним, функцию значением не зовёт', () => {
-		const [state, write] = createShallowState()
+		const { state, write } = new TBindingState()
 		const seen = watch('handler', state)
 		const handler = vi.fn()
 
@@ -268,7 +252,7 @@ describe('состояние связки', () => {
 	})
 
 	it('записанное до первого чтения читается записанным, и за ним идут', () => {
-		const [state, write] = createShallowState()
+		const { state, write } = new TBindingState()
 
 		// Подписка связки пишет все свойства, а сигнал заводит первое чтение
 		write('text', 'a')
@@ -281,36 +265,35 @@ describe('состояние связки', () => {
 		expect(seen).toEqual(['b', 'c'])
 	})
 
-	it('свойство со значением undefined — незаданное', () => {
-		const [state, write] = createShallowState()
+	it('checks declared keys without subscribing to their values', () => {
+		const { state, write } = new TBindingState()
+		const seen: boolean[] = []
 
+		expect('closable' in state).toBe(false)
 		write('closable', true)
 
-		expect('closable' in state).toBe(true)
+		createRoot((dispose) => {
+			createRenderEffect(() => seen.push('closable' in state))
+			onTestFinished(dispose)
+		})
 
 		write('closable', undefined)
 
-		expect('closable' in state).toBe(false)
+		expect(seen).toEqual([true])
+		expect('closable' in state).toBe(true)
+		expect(Object.hasOwn(state, 'closable')).toBe(true)
 	})
 })
 
-/**
- * Вид двух состояний — своего и фасада. Свойства, которое ещё не задано, в
- * состоянии нет (`in` его не видит), и вид геттерами по ключам, собранный при
- * сборке, не увидел бы свойства, которое появилось позже (`closable` таба, имя
- * из `aria_label`). Подписка связки отдаёт каждое свойство сразу, поэтому
- * свойство, которого у верхнего нет вовсе, вид читает снизу и сигнала наверху
- * не заводит.
- */
-describe('joinState', () => {
+describe('collectionState', () => {
 	it('свойство, которого у верхнего нет вовсе, вид читает снизу', () => {
-		const [below, writeBelow] = createShallowState()
-		const [above, writeAbove] = createShallowState()
+		const { state: below, write: writeBelow } = new TBindingState()
+		const { state: above, write: writeAbove } = new TBindingState()
 
 		writeBelow('own', 'a')
 		writeAbove('facade', 'b')
 
-		const seen = watch('own', joinState(below, above))
+		const seen = watch('own', collectionState(above, below))
 
 		writeBelow('own', 'c')
 
@@ -318,32 +301,32 @@ describe('joinState', () => {
 	})
 
 	it('свойство, которого к сборке не было, вид видит, когда оно появилось', () => {
-		const [own, writeOwn] = createShallowState()
-		const [facade, writeFacade] = createShallowState()
+		const { state: own, write: writeOwn } = new TBindingState()
+		const { state: facade, write: writeFacade } = new TBindingState()
 
 		writeOwn('own', 'a')
 		// Подписка связки отдаёт каждое свойство сразу, незаданное — тоже
 		writeFacade('facade', undefined)
 
-		const seen = watch('facade', joinState(own, facade))
+		const seen = watch('facade', collectionState(own, facade))
 
 		writeFacade('facade', 'b')
 
 		expect(seen).toEqual([undefined, 'b'])
 	})
 
-	it('верхнее перекрывает нижнее, снятое верхнее — снова нижнее', () => {
-		const [below, writeBelow] = createShallowState()
-		const [above, writeAbove] = createShallowState()
+	it('a declared owner key keeps precedence when reset', () => {
+		const { state: below, write: writeBelow } = new TBindingState()
+		const { state: above, write: writeAbove } = new TBindingState()
 
 		writeBelow('shared', 'снизу')
 		writeAbove('shared', undefined)
 
-		const seen = watch('shared', joinState(below, above))
+		const seen = watch('shared', collectionState(above, below))
 
 		writeAbove('shared', 'сверху')
 		writeAbove('shared', undefined)
 
-		expect(seen).toEqual(['снизу', 'сверху', 'снизу'])
+		expect(seen).toEqual([undefined, 'сверху', undefined])
 	})
 })

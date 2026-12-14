@@ -11,7 +11,7 @@ import { TElementAttributes, TPaint, stylesOf } from '../runtime/paint'
 
 /** У детали с полем набор уходит на поле: `aria` Select — на `<input>` детали Input. */
 export function ownerAttributes(element: Element, set: TAttributesMap | undefined): void {
-	TElementAttributes.of(element).set('owner', set ?? {})
+	TElementAttributes.of(element).set({ owner: set })
 }
 
 /** Классы части без своего экземпляра: панели меню и подменю. */
@@ -28,5 +28,5 @@ export function ownerStyles(
 
 /** A wrapper belongs to this component; its attributes must not forward to the inner field. */
 export function wrapperAttributes(element: Element, set: TAttributesMap | undefined): void {
-	TElementAttributes.of(element).set('attrs', set ?? {})
+	TElementAttributes.of(element).set({ attrs: set })
 }

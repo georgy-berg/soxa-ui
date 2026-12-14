@@ -41,6 +41,14 @@ describe('eslint.config.ts: компоненты React не импортирую
 		)
 	})
 
+	it('allows memo on a component', async () => {
+		const code = "import { memo } from 'react'\nexport const Item = memo(() => null)"
+
+		expect(await ruleIds(code, COMPONENT_TSX)).not.toContain(
+			'@typescript-eslint/no-restricted-imports',
+		)
+	})
+
 	it("import type из 'react' в компоненте — допустимо", async () => {
 		const code =
 			"import type { ReactElement } from 'react'\nexport const x: ReactElement | null = null"

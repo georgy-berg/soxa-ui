@@ -1,1 +1,0 @@
-export { provideAttrs } from './provide'

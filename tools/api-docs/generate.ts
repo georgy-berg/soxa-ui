@@ -7,7 +7,7 @@ import {
 	type IPluginDefinition,
 	type IComponentDescriptor,
 } from '@soxa-ui/setup'
-import { useInputs } from '../../packages/ui/angular/src/adapter/common/useInputs'
+import { surfaceOf } from '../../packages/ui/angular/src/codegen/surface'
 import ts from 'typescript'
 import { discoverManifests, filesIn } from './discover'
 import { frameworks } from './frameworks'
@@ -116,7 +116,7 @@ export function contractOf(
 		const surface = TSurface.of(source, spec.profile)
 		const inputs =
 			framework === 'angular' && 'slots' in source
-				? new Set(['ctrl', ...useInputs(source)])
+				? new Set(['ctrl', ...surfaceOf(source).inputs.map(([name]) => name)])
 				: undefined
 		return {
 			props: Object.fromEntries(

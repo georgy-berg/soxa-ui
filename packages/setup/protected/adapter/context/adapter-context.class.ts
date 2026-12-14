@@ -13,8 +13,8 @@
  * itself for Vue, Solid, Svelte, Angular and Web Components and the commit for
  * React; removal begins before the children go. So a phase is a method of the
  * context, as `bindElement` is, not a step every component remembers. The
- * context reports a phase and does nothing on it: what follows is up to those
- * who listen.
+ * context reports each phase to its listeners. A bundle owner also releases
+ * the contexts sharing its plugins before it destroys them.
  *
  * The exchange members and the assembly props are held until the first
  * `connect()`: extensions read the props in their constructors (a collection
@@ -41,6 +41,7 @@ import type { IAdapterProfile } from '../../naming'
 import { TExchange } from '../exchange/exchange.class'
 import type { TMember } from '../exchange/member.class'
 import { TSurface } from '../surface'
+import { TOwnBundle } from './own-bundle.class'
 import type { IAdapterContext, IBundleTenancy, TAdapterEvents, TAnyExtensionCtor } from './types'
 
 /** What the first `connect()` creates the exchange from. */
@@ -59,6 +60,12 @@ function isExact(extension: unknown, ExtensionCtor: TAnyExtensionCtor): boolean 
 }
 
 export class TAdapterContext<C extends IComponentContract> implements IAdapterContext<C> {
+	/** Only bundles created by this runtime participate in shared teardown. */
+	private static readonly _owners = new WeakMap<
+		IPluginBundle,
+		TAdapterContext<IComponentContract>
+	>()
+	private _facades?: IAdapterContext[]
 	private _events?: TEvented<TAdapterEvents>
 	/**
 	 * Extensions, from the first one. A list, not a map by class: a context
@@ -67,8 +74,7 @@ export class TAdapterContext<C extends IComponentContract> implements IAdapterCo
 	private _extensions?: unknown[]
 	/** Before the first `connect()` — the members and assembly props, after it — the mount's exchange. */
 	private _link: IAssembly | TExchange
-	/** `detach` came: it comes once, from the runtime or from the collection. */
-	private _detached = false
+	private _phase: 'live' | 'detached' | 'destroyed' = 'live'
 
 	constructor(
 		readonly descriptor: IComponentDescriptor,
@@ -79,6 +85,16 @@ export class TAdapterContext<C extends IComponentContract> implements IAdapterCo
 		readonly embedded: string | undefined,
 	) {
 		this._link = { members, props }
+
+		const { bundle } = _tenancy
+		if (!bundle) return
+
+		if (_tenancy instanceof TOwnBundle) {
+			TAdapterContext._owners.set(bundle, this)
+		} else {
+			const owner = TAdapterContext._owners.get(bundle)
+			if (owner) (owner._facades ??= []).push(this)
+		}
 	}
 
 	get events(): TEvented<TAdapterEvents> {
@@ -135,20 +151,55 @@ export class TAdapterContext<C extends IComponentContract> implements IAdapterCo
 	}
 
 	attach(): void {
-		this._events?.emit('attach')
+		if (this._phase === 'destroyed') return
+
+		try {
+			this._events?.emit('attach')
+		} catch (error) {
+			// A facade may already have registered itself before its owner even attaches.
+			const assembly = (this.bundle && TAdapterContext._owners.get(this.bundle)) ?? this
+
+			assembly.destroy()
+			throw error
+		}
 	}
 
 	detach(): void {
-		if (this._detached) return
+		if (this._phase !== 'live') return
 
-		this._detached = true
+		this._phase = 'detached'
 		this._events?.emit('detach')
 	}
 
 	destroy(): void {
 		this.detach()
+		if (this._phase === 'destroyed') return
+
+		this._phase = 'destroyed'
+		if (this.bundle) this._releaseBundle(this.bundle)
+
 		this._events?.emit('destroy')
 		this._extensions = undefined
 		this._tenancy.destroy()
+	}
+
+	private _releaseBundle(bundle: IPluginBundle): void {
+		const owner = TAdapterContext._owners.get(bundle)
+
+		if (owner !== this) {
+			if (!owner?._facades) return
+
+			const index = owner._facades.indexOf(this)
+			if (index !== -1) owner._facades.splice(index, 1)
+			return
+		}
+
+		TAdapterContext._owners.delete(bundle)
+		if (!this._facades) return
+
+		// Stop all consumers before one facade's departure updates another.
+		for (const facade of this._facades) facade.detach()
+		for (const facade of this._facades) facade.destroy()
+		this._facades = undefined
 	}
 }

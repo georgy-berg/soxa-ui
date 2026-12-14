@@ -54,11 +54,10 @@ import type { TMember } from './member.class'
 import { TRouting } from './routing.class'
 import { TStateStore } from './state-store.class'
 import { TTap } from './tap.class'
-import type { IRoute } from './types'
+import type { IRoute, TRequestArgs } from './types'
 import { TUpdatePort } from './update-port.class'
 
-/** Отменяемое событие: аргумент — `TActionEvent`, приёмник отвечает на него `preventDefault`. */
-function isCancelable(args: readonly unknown[]): boolean {
+function isRequest(args: readonly unknown[]): args is TRequestArgs {
 	return args[0] instanceof TActionEvent
 }
 
@@ -120,16 +119,20 @@ export class TExchange {
 	 * order of subscriptions.
 	 */
 	private _receive(route: IRoute, args: readonly unknown[]): void {
-		if (this._queue === undefined && !assembling.covers(this.owners)) {
-			this.state.refresh(route.cells)
-			this.events.publish(route, args)
-		} else if (isCancelable(args)) {
-			// The question goes now; the queue's release rereads the state
-			this._defer()
-			this.events.publish(route, args)
-		} else {
-			this._defer().push(this.events.later(route, args))
-		}
+		const request = isRequest(args)
+
+		if (this._queue || assembling.covers(this.owners)) {
+			const queue = this._defer()
+
+			// Only the answer is needed now. The release refreshes the state.
+			if (!request) {
+				queue.push(this.events.later(route, args))
+				return
+			}
+		} else this.state.refresh(route.cells)
+
+		if (request) this.events.publish(route, 'request', args)
+		else this.events.publish(route, 'notify', args)
 	}
 
 	/** The release after the assembly is one update: the whole state first, then the notifications in order. */

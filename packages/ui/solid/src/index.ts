@@ -214,19 +214,19 @@ export type {
 	DragAndDropProps,
 } from './components'
 
-export { roleIcon } from './adapter/common'
+export { roleIcon } from './adapter/common/icon'
 
-export { LocaleProvider } from './adapter/locale'
+export { LocaleProvider } from './adapter/locale/LocaleProvider'
 
-export { useToasts } from './adapter/toasts'
+export { useToasts } from './adapter/toasts/useToasts'
 
-export type { TToastRender } from './adapter/toasts'
+export type { TToastRender } from './adapter/toasts/types'
 
-export type { TLocaleProviderProps } from './adapter/locale'
+export type { TLocaleProviderProps } from './adapter/locale/LocaleProvider'
 
-export type { TRoleIconProps } from './adapter/common'
+export type { TRoleIconProps } from './adapter/common/icon'
 
-export type { TConsumerRef } from './adapter/runtime'
+export type { TConsumerRef } from './adapter/runtime/useAdapter'
 
 export { Breadcrumbs, BreadcrumbsItem } from './components/breadcrumbs'
 export type {

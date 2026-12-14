@@ -76,7 +76,12 @@ const VIEW: ProxyHandler<TViewParts> = {
 	getOwnPropertyDescriptor: (parts, key) => {
 		const source = sourceOf(parts, key)
 
-		return source && Reflect.getOwnPropertyDescriptor(source, key)
+		const descriptor = source && Reflect.getOwnPropertyDescriptor(source, key)
+
+		// Prepared SSR snapshots are frozen. The key belongs to the source, not the proxy target.
+		if (descriptor) descriptor.configurable = true
+
+		return descriptor
 	},
 	set: () => false,
 	defineProperty: () => false,
@@ -117,8 +122,8 @@ export function bindingOf<TFields extends object, TState extends object>(
 /**
  * The binding of a component and its facades — one view for the markup: the
  * fields of all of them, the component's winning (a facade carries only the
- * same bundle in `plugins`), and their states in order. The hooks are still
- * called in their order: `attach` and `onUnmounted` go by it.
+ * same bundle in `plugins`), and their states in order. Hook order determines
+ * input updates. Facades are released before the shared plugins.
  */
 export function joinBindings<TOwner extends object, TFacade extends object>(
 	owner: TOwner,

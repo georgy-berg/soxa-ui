@@ -191,7 +191,8 @@ export interface IAdapterContext<C extends IComponentContract = IComponentContra
 	 * the live tree, not an assembly draft. Whatever writes into someone else's
 	 * storage (an item entering its owner's collection) waits for `attach`.
 	 * Called once, between assembly and `destroy()`, by the adapter's runtime,
-	 * not by the component.
+	 * not by the component. A failed attachment releases the assembly sharing
+	 * this mount's own bundle before the error propagates.
 	 */
 	attach(): void
 
@@ -205,7 +206,7 @@ export interface IAdapterContext<C extends IComponentContract = IComponentContra
 	 */
 	detach(): void
 
-	/** Destroy the context; detached first, if it was not. */
+	/** Detach and destroy once. The bundle owner releases its facades first. */
 	destroy(): void
 }
 

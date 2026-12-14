@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { Show, For, type JSX } from 'solid-js'
 import type { ICodeBlockLine, TDatasetAttributes } from '@soxa-ui/core'
 import {
 	Root,
@@ -9,7 +9,6 @@ import {
 	roleIcon,
 	resolveSlot,
 } from '../../adapter'
-import { Show, For } from '../../adapter/runtime/flow'
 import { Tabs, TabsContent } from '../tabs'
 import { Button } from '../button'
 import { Icon } from '../icon'

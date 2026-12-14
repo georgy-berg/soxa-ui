@@ -6,7 +6,7 @@
  */
 
 import { TElevator } from '@soxa-ui/setup'
-import { TPlaceContext } from '../context'
+import { TPlaceContext } from '../context/place-context.class'
 
 /** Тип значения у ключа один, а карта общая — в ней он стёрт. */
 const PLACES = new Map<symbol, TPlaceContext<any>>()

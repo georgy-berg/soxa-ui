@@ -1,4 +1,4 @@
-// Parts on an owner the module wraps first, as `withRenderBoundary(Impl)` would: a call of a
+// Parts on an owner the module wraps first, as `bounded(Impl)` would: a call of a
 // function of a client module next to `withParts`. On the server that function is a reference,
 // and a reference throws when called — so a client module
 import { withParts } from '@soxa-ui/setup'

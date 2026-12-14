@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Root, createRootProps, renderSlot, resolveSlot } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { setupLabel } from './setup.component'
 import type { LabelProps } from './base.component'
 

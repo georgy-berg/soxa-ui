@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Index, Show, type JSX } from 'solid-js'
 import { Root, createRootProps, createPartProps, fieldText } from '../../adapter'
-import { Index, Show } from '../../adapter/runtime/flow'
 import { setupPinInput } from './setup.component'
 import type { PinInputProps } from './base.component'
 

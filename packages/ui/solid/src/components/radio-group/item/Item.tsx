@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import {
 	Root,
 	chainHandler,
@@ -8,7 +8,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 } from '../../../adapter'
-import { Show } from '../../../adapter/runtime/flow'
 import { setupRadioGroupItem } from './setup.component'
 import type { RadioGroupItemAttributes, RadioGroupItemProps } from './base.component'
 

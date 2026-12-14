@@ -1,7 +1,6 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Root, Teleport, clickAction, createRootProps, roleIcon } from '../../adapter'
 import { Backdrop } from '../../adapter/backdrop/Backdrop'
-import { Show } from '../../adapter/runtime/flow'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { setupGuide } from './setup.component'

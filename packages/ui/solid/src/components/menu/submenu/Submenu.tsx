@@ -1,8 +1,7 @@
-import type { Accessor, JSX } from 'solid-js'
+import { For, Show, type Accessor, type JSX } from 'solid-js'
 import type { IMenuItem, TGroupSection, TMenuSubmenuEntries } from '@soxa-ui/core'
 import {
 	Elevate,
-	KeyedFor,
 	ResolvedSlot,
 	Root,
 	clickAction,
@@ -15,7 +14,6 @@ import {
 	toPartClass,
 	toRootForward,
 } from '../../../adapter'
-import { For, Show } from '../../../adapter/runtime/flow'
 import { ItemRow } from '../../item-row'
 import { Frame } from '../../frame'
 import { Icon } from '../../icon'
@@ -85,6 +83,7 @@ export function drawItems(state: TItemsState, slots: TItemSlots): JSX.Element {
 		</Show>
 	)
 
+	const sections = () => state.sections ?? []
 	const drawSectionItems = (section: Accessor<TGroupSection<IMenuItem>>) => (
 		<For each={section().items}>{drawItem}</For>
 	)
@@ -106,9 +105,9 @@ export function drawItems(state: TItemsState, slots: TItemSlots): JSX.Element {
 	)
 
 	return (
-		<KeyedFor each={state.sections} by={(section) => section.key}>
-			{drawSection}
-		</KeyedFor>
+		<For each={sections().map((section) => section.key)}>
+			{(_, index) => drawSection(() => sections()[index()])}
+		</For>
 	)
 }
 

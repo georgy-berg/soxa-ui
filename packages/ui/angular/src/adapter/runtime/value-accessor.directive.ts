@@ -1,11 +1,4 @@
-import {
-	Directive,
-	ElementRef,
-	EventEmitter,
-	forwardRef,
-	inject,
-	type OnDestroy,
-} from '@angular/core'
+import { Directive, ElementRef, forwardRef, inject } from '@angular/core'
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms'
 import type { TBinding } from './useAdapter'
 
@@ -19,26 +12,24 @@ import type { TBinding } from './useAdapter'
 		},
 	],
 })
-export class ValueAccessorDirective implements ControlValueAccessor, OnDestroy {
+export class ValueAccessorDirective implements ControlValueAccessor {
 	private readonly _host = inject<ElementRef<Element>>(ElementRef).nativeElement
-	private _binding?: Pick<TBinding, 'syncInputs' | 'syncEvents' | 'resetInputs'>
+	private _binding?: Pick<TBinding, 'syncInputs' | 'resetInputs'>
 	private _pending: Record<string, unknown> = {}
 	private _writing = 0
 	private _onChange?: (value: unknown) => void
 	private _onTouched = () => {}
-	private _stop?: () => void
 
 	/** Forms may write before the component's ngOnInit assembles the binding. */
 	initialInputs(): Record<string, unknown> {
 		return this._pending
 	}
 
-	connect(binding: Pick<TBinding, 'syncInputs' | 'syncEvents' | 'resetInputs'>): void {
+	connect(binding: Pick<TBinding, 'syncInputs' | 'resetInputs'>): void {
 		this._binding = binding
 		const pending = this._pending
 		this._pending = {}
 		this._write(pending)
-		this._listen()
 	}
 
 	writeValue(value: unknown): void {
@@ -52,7 +43,6 @@ export class ValueAccessorDirective implements ControlValueAccessor, OnDestroy {
 
 	registerOnChange(fn: (value: unknown) => void): void {
 		this._onChange = fn
-		this._listen()
 	}
 
 	registerOnTouched(fn: () => void): void {
@@ -66,8 +56,10 @@ export class ValueAccessorDirective implements ControlValueAccessor, OnDestroy {
 		this._onTouched()
 	}
 
-	ngOnDestroy(): void {
-		this._stop?.()
+	/** The component forwards the same model and blur events that reach its outputs. */
+	receive(name: string, value: unknown): void {
+		if (name === 'valueChange' && !this._writing) this._onChange?.(value)
+		if (name === 'soActionBlur' && value instanceof FocusEvent) this._blur(value)
 	}
 
 	private _write(inputs: Record<string, unknown>): void {
@@ -84,30 +76,6 @@ export class ValueAccessorDirective implements ControlValueAccessor, OnDestroy {
 			this._binding.syncInputs(inputs)
 		} finally {
 			this._writing--
-		}
-	}
-
-	private _listen(): void {
-		if (!this._binding || !this._onChange || this._stop) return
-
-		const emitter = new EventEmitter<unknown>()
-		const subscription = emitter.subscribe((value: unknown) => {
-			if (!this._writing) this._onChange?.(value)
-		})
-		const blur = new EventEmitter<unknown>()
-		const blurSubscription = blur.subscribe((event: unknown) => {
-			if (event instanceof FocusEvent) this._blur(event)
-		})
-		const stop = this._binding.syncEvents((name) => {
-			if (name === 'valueChange') return emitter
-			if (name === 'soActionBlur') return blur
-			return undefined
-		})
-
-		this._stop = () => {
-			stop()
-			subscription.unsubscribe()
-			blurSubscription.unsubscribe()
 		}
 	}
 }

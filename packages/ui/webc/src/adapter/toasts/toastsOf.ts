@@ -1,6 +1,6 @@
 import type { IToastsApi, IToastsItem } from '@soxa-ui/core'
 import { TOASTS_ELEVATOR } from '@soxa-ui/setup'
-import { createWebcElevator } from '../elevator'
+import { createWebcElevator } from '../elevator/factory'
 
 /** Своё содержимое тоста: функция получает тост и отдаёт узел. Ядро держит его как `unknown`. */
 export type TToastRender = (toast: IToastsItem) => Node

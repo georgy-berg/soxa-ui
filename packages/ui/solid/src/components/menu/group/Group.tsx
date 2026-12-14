@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Elevate, Root, createPartProps, createRootProps, renderSlot } from '../../../adapter'
-import { Show } from '../../../adapter/runtime/flow'
 import { setupMenuGroup } from './setup.component'
 import type { MenuGroupProps } from './base.component'
 

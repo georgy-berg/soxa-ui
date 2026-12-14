@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import {
 	Root,
 	createPartProps,
@@ -7,7 +7,6 @@ import {
 	resolveSlot,
 	roleIcon,
 } from '../../../adapter'
-import { Show } from '../../../adapter/runtime/flow'
 import { Button } from '../../button'
 import { Icon } from '../../icon'
 import { setupTableColumn } from './setup.component'

@@ -1,169 +1,122 @@
-/**
- * The binding's state and the view of two states. AGENTS.md (Solid), «Связка».
- *
- * - The state is a signal per property, and a value is handed over as it is:
- *   the core hands out values, and a changed one comes as a new object
- *   (AGENTS.md, «Контракт границы core → ui»). Solid's store wrapped every
- *   nested object — a row's cells, their `aria` and `dataset` — in a proxy
- *   with a signal per read property that never changes. Like `shallowRef` in
- *   Vue.
- * - A signal is made by the first read of a property: the markup reads less
- *   than half of the binding's properties, and the subscription hands over the
- *   value of each.
- * - Writes of an update of the exchange are applied at its end, in one
- *   `batch` (`IUpdateListener`): Solid renders on a signal write, and a write
- *   applied in the middle of the update rendered before the update's event
- *   reached the consumer — the panel opened by `change:open` mounted, and its
- *   items joined the menu first. A read in the middle of the update sees the
- *   written value already: only the signal's notification waits.
- * - The view of two contexts is a proxy that reads a property from the state
- *   on every read: a spread would read it once, in the component's body, and
- *   getters by keys would lose the properties not set by the assembly. The
- *   component and the facade have no properties of the same name — the
- *   facade's names are prefixed.
- */
-
-import { batch, createSignal, type Accessor, type Setter } from 'solid-js'
+import {
+	batch,
+	createSignal,
+	getListener,
+	getOwner,
+	onMount,
+	runWithOwner,
+	type Signal,
+} from 'solid-js'
+import { isServer } from 'solid-js/web'
 import type { IUpdateListener } from '@soxa-ui/setup'
+import { hydrating } from '../common/hydration'
 
-type TSignal = [Accessor<unknown>, Setter<unknown>]
-
-/** Значения и сигналы свойств — за прокси состояния. */
-class TShallowState implements IUpdateListener {
-	/** Записанные, но ещё не прочитанные — без сигнала. */
-	private readonly _values = new Map<PropertyKey, unknown>()
-	/** Прочитанные записанные. */
-	private readonly _signals = new Map<PropertyKey, TSignal>()
-	/** Прочитанные до записи: подписка связки отдаёт каждое свойство сразу, и здесь — чужие. */
-	private readonly _unwritten = new Map<PropertyKey, TSignal>()
-	/** Writes of the update in progress — applied at its end. */
-	private _pending?: Map<PropertyKey, unknown>
-	/** Updates of the exchange in progress: a sink's write to a participant nests one. */
+/**
+ * Values follow the exchange immediately. Only tracked reads need a signal.
+ * A signal marks a change, so a reader that first saw B during A → B → A
+ * also observes the final A. No value is stored in the signal.
+ */
+export class TBindingState implements IUpdateListener {
+	private readonly _owner = getOwner()
+	private readonly _values: Record<string, unknown> = Object.create(null)
+	private readonly _signals = new Map<PropertyKey, Signal<void>>()
 	private _depth = 0
+	private _scheduled = false
+	private _dirty?: Set<() => void>
+	private _notifications?: Array<() => void>
 
-	/** The property was written: for the binding, one of its properties, from the subscription. */
-	written(key: PropertyKey): boolean {
-		return this._values.has(key) || this._signals.has(key) || this._pending?.has(key) === true
+	readonly state = new Proxy(this._values, {
+		get: (_, key) => this._read(key),
+		set: () => false,
+		deleteProperty: () => false,
+		defineProperty: () => false,
+	})
+
+	private _read(key: PropertyKey): unknown {
+		if (getListener()) {
+			let signal = this._signals.get(key)
+
+			if (!signal) {
+				signal = createSignal<void>(undefined, { equals: false, internal: true })
+				this._signals.set(key, signal)
+			}
+
+			signal[0]()
+		}
+
+		return Reflect.get(this._values, key)
 	}
 
-	read(key: PropertyKey): unknown {
-		const value = this._signalOf(key)[0]()
-		const pending = this._pending
+	readonly write = (key: string, value: unknown): void => {
+		const previous = this._values[key]
+		this._values[key] = value
 
-		return pending?.has(key) ? pending.get(key) : value
-	}
+		const signal = this._signals.get(key)
 
-	write(name: PropertyKey, value: unknown): void {
-		if (this._depth > 0) (this._pending ??= new Map()).set(name, value)
-		else this._apply(name, value)
+		if (!signal || Object.is(previous, value)) return
+
+		;(this._dirty ??= new Set()).add(signal[1])
+		this._publish()
 	}
 
 	begin(): void {
 		this._depth++
 	}
 
-	/** The outermost update ended: its writes go to the signals, and Solid renders once. */
 	end(): void {
-		// The listener may have come in the middle of an update and missed its beginning
-		if (this._depth === 0 || --this._depth > 0) return
-
-		const pending = this._pending
-
-		if (pending === undefined) return
-
-		this._pending = undefined
-		batch(() => pending.forEach((value, name) => this._apply(name, value)))
+		if (this._depth > 0) this._depth--
+		this._publish()
 	}
 
-	private _apply(name: PropertyKey, value: unknown): void {
-		const signal = this._signals.get(name) ?? this._adopt(name)
+	/** Server rendering and the first client pass must see the same surrounding JSX. */
+	notify(deliver: () => void): void {
+		if (isServer) return
+		if (this._notifications) {
+			this._notifications.push(deliver)
+			return
+		}
 
-		// A setter of a signal would take a function value for an updater
-		if (signal) signal[1](() => value)
-		else this._values.set(name, value)
+		if (!this._scheduled && !hydrating()) return deliver()
+
+		this._notifications = [deliver]
+		this._publish()
 	}
 
-	private _signalOf(key: PropertyKey): TSignal {
-		const signal = this._signals.get(key) ?? this._unwritten.get(key)
+	/** A child may leave before the binding whose state it changed. */
+	private _publish(): void {
+		if (this._depth || this._scheduled || (!this._dirty && !this._notifications)) return
 
-		if (signal) return signal
+		if (!hydrating()) return this._flush()
 
-		const values = this._values
-		const created = createSignal<unknown>(values.get(key), { internal: true })
-
-		if (values.delete(key)) this._signals.set(key, created)
-		else this._unwritten.set(key, created)
-
-		return created
+		this._scheduled = true
+		runWithOwner(this._owner, () => onMount(() => this._flush()))
 	}
 
-	/** Свойство, прочитанное до записи, записано: его сигнал — к записанным. */
-	private _adopt(name: PropertyKey): TSignal | undefined {
-		const signal = this._unwritten.get(name)
+	private _flush(): void {
+		const dirty = this._dirty
+		const notifications = this._notifications
 
-		if (!signal) return undefined
+		this._scheduled = false
+		this._dirty = undefined
 
-		this._unwritten.delete(name)
-		this._signals.set(name, signal)
+		batch(() => {
+			dirty?.forEach((publish) => publish())
+			if (!notifications) return
 
-		return signal
+			// A callback may append another event or detach the binding.
+			this.begin()
+			try {
+				for (const deliver of notifications) deliver()
+			} finally {
+				this._notifications = undefined
+				this.end()
+			}
+		})
 	}
-}
 
-/** Состояния связок по их прокси — виду двух состояний. */
-const shallowStates = new WeakMap<object, TShallowState>()
-
-/**
- * A property with the value `undefined` is unset: `in` does not see it. The
- * listener of the exchange's updates holds the writes of an update back to
- * its end.
- */
-export function createShallowState(): [
-	state: Readonly<Record<string, unknown>>,
-	write: (name: string, value: unknown) => void,
-	updates: IUpdateListener,
-] {
-	const values = new TShallowState()
-	const state = new Proxy<Record<string, unknown>>(
-		{},
-		{
-			get: (_target, key) => values.read(key),
-			has: (_target, key) => values.read(key) !== undefined,
-		},
-	)
-
-	shallowStates.set(state, values)
-
-	return [state, (name, value) => values.write(name, value), values]
-}
-
-/** Одноимённое свойство берётся из верхнего состояния. */
-export type TJoinedState<TBelow extends object, TAbove extends object> = Omit<
-	TBelow,
-	keyof TAbove
-> &
-	TAbove
-
-/**
- * Свойство, которого у верхнего состояния связки нет вовсе, читается снизу и
- * сигнала наверху не заводит: фасад строки таблицы не держит сигналов под
- * свойства компонента.
- */
-export function joinState<TBelow extends object, TAbove extends object>(
-	below: TBelow,
-	above: TAbove,
-): TJoinedState<TBelow, TAbove> {
-	const lines = shallowStates.get(above)
-	const joined = new Proxy<object>(
-		{},
-		{
-			get: (_target, key) =>
-				(!lines || lines.written(key)) && Reflect.has(above, key)
-					? Reflect.get(above, key)
-					: Reflect.get(below, key),
-		},
-	)
-
-	// Связь прокси с именами обоих состояний TypeScript не видит
-	return joined as TJoinedState<TBelow, TAbove>
+	detach(): void {
+		this._dirty = undefined
+		if (this._notifications) this._notifications.length = 0
+		this._notifications = undefined
+	}
 }

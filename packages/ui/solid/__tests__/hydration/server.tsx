@@ -28,6 +28,7 @@ import { CollectionInitial } from './pages'
  */
 
 import '../setup'
+import { ConsumerEvent, ConsumerState, ConsumerStream } from './consumer'
 import type { JSX } from 'solid-js'
 import { renderToStream, renderToString } from 'solid-js/web'
 import {
@@ -92,6 +93,9 @@ function streamOf(page: (props: TStreamedPageProps) => JSX.Element): Promise<str
  */
 export async function renderServerMarkup() {
 	return {
+		'consumer-event': renderToString(() => <ConsumerEvent />),
+		'consumer-state': renderToString(() => <ConsumerState />),
+		'consumer-stream': await streamOf((props) => <ConsumerStream wait={props.wait} />),
 		'collection-initial': renderToString(() => <CollectionInitial />),
 		'collection-initial-auto': renderToString(() => <CollectionInitial automatic />),
 		// Страница целиком (`renderToString`)

@@ -36,7 +36,7 @@ import {
 	type TInstanceState,
 } from '@soxa-ui/setup'
 import type { IPluginBundle } from '@soxa-ui/plugins'
-import { VueProfile } from '../common'
+import { VueProfile } from '../common/profile'
 import { bindingOf } from './view'
 import { useHydratedAttributes } from './hydrated-attributes'
 
@@ -78,21 +78,6 @@ export type TBindingState<C extends IComponentContract, TProps> = TUnwrapRefs<TP
 	TExtractControllerState<C['instance']> &
 	TInstanceState<C['plugins']['outputs']>
 
-/**
- * The typed state record (`TBindingState`).
- *
- * The boundary between runtime and type, one for `useAdapter` and
- * `useCollectionAdapter` — as `toInstanceState` in the other adapters. The
- * record is filled by the descriptor from the same instance and the same
- * plugins the contract `C` describes, but by property names — the descriptor
- * holds that link, TypeScript does not see it.
- */
-export function toBindingState<C extends IComponentContract, TProps>(
-	record: Readonly<Record<string, unknown>>,
-): TBindingState<C, TProps> {
-	return record as TBindingState<C, TProps>
-}
-
 /** Adds a key to a plain record like an assignment would, but keeps the record a fast object. */
 function define(record: Record<string, unknown>, name: string, value: unknown): void {
 	Object.defineProperty(record, name, {
@@ -107,20 +92,19 @@ function define(record: Record<string, unknown>, name: string, value: unknown): 
  * What `useAdapter` and `useCollectionAdapter` share: the subscriptions, the
  * acceptance and the cleanup. Returns the state record of the context.
  */
-export function useAdapterParts(
-	adapter: IAdapterContext,
-	props: object,
+function useAdapterParts<C extends IComponentContract, TProps extends object>(
+	adapter: IAdapterContext<C>,
+	props: TProps,
 	emit?: (event: string, ...args: unknown[]) => void,
-): Readonly<Record<string, unknown>> {
+): TBindingState<C, TProps> {
 	const link = adapter.connect(VueProfile)
 
 	// Prepared membership exists before children. Vue SSR has no unmount cleanup,
 	// so its snapshot must not accept foreign subscriptions or replace an engine owner.
 	if (collectionInitialPrepared(adapter) && inject(ssrContextKey, null) !== null) {
-		return { ...collectionInitialState(adapter, link.state).getSnapshot() }
+		// The descriptor supplies the same keys as the live subscription.
+		return collectionInitialState(adapter, link.state).getSnapshot() as TBindingState<C, TProps>
 	}
-
-	const offs: Array<() => void> = []
 
 	// 1. Core → Vue: one shallow reactive record per context. The subscription
 	// hands over every property with triggers at once, through the same call a
@@ -149,12 +133,10 @@ export function useAdapterParts(
 	const record: Record<string, unknown> = {}
 	const state = shallowReactive(record)
 
-	offs.push(
-		link.state.subscribe((name, value) => {
-			if (Object.hasOwn(record, name)) state[name] = value
-			else define(record, name, value)
-		}),
-	)
+	const unsubscribe = link.state.subscribe((name, value) => {
+		if (Object.hasOwn(record, name)) state[name] = value
+		else define(record, name, value)
+	})
 
 	// 2. Vue → core: the inputs go to the core as a full set before a render
 	// that brought a new vnode from the parent. A parent pass that changed the
@@ -179,19 +161,26 @@ export function useAdapterParts(
 		link.inputs.full(collectionInitialInputs(adapter, props))
 	})
 
-	// 3. The component is accepted: in Vue that is `setup()` itself, with no
-	// repeats and no discarded assemblies. Here, not in `onMounted`: `setup()`
-	// runs on the server too, and a collection item has to join the collection
-	// before the server markup
+	// 3. Register cleanup before acceptance. A failed attachment may leave
+	// Vue without an unmount hook, while an external controller stays alive.
+	let stop: (() => void) | undefined
+
+	adapter.events.on('detach', () => {
+		stop?.()
+		stop = undefined
+		unsubscribe()
+	})
+
+	// Items must join before server rendering, so acceptance runs in setup.
 	adapter.attach()
 
 	// 4. Events: the core's events and `update:<prop>` for `v-model`, which the
 	// exchange sends by the profile right after the core event.
 	//
 	// After the acceptance: what it writes is the starting state, as in the
-	// other adapters (benchmarks/parity/README.md). A component with collection
-	// facades binds them first: the facade, accepted, writes into the
-	// component (the months of Calendar's grids, Table's `dataset`).
+	// other adapters (benchmarks/parity/README.md). Calendar and Table bind
+	// their facades first to seed the component. A tab writes its value
+	// before the facade applies its activation.
 	//
 	// The consumer hears nothing once the unmount began: it stops on `detach`,
 	// sent from `onBeforeUnmount`. Vue calls the parent's `beforeUnmount` hooks
@@ -199,23 +188,14 @@ export function useAdapterParts(
 	// markup items leave the collection with an ever shorter `update:items`
 	// (`v-model:items` of a `v-if`-ed owner emptied the parent's list), and the
 	// blur of the removed node
-	if (emit)
-		adapter.events.on(
-			'detach',
-			link.events.listen((name, args) => emit(name, ...args)),
-		)
+	if (emit) stop = link.events.listen((name, args) => emit(name, ...args))
 
 	onBeforeUnmount(() => adapter.detach())
 
-	// 5. Cleanup. Unsubscribing is a must: with an external `ctrl` that
-	// outlives the component, `adapter.destroy()` leaves `instance.events`
-	// alone, and the handlers would pile up with every mount
-	onUnmounted(() => {
-		offs.forEach((off) => off())
-		adapter.destroy()
-	})
+	onUnmounted(() => adapter.destroy())
 
-	return state
+	// The same descriptor supplies the instance and plugin fields.
+	return state as TBindingState<C, TProps>
 }
 
 /**
@@ -264,11 +244,52 @@ export function useAdapter<C extends IComponentContract, TProps extends object>(
 	props: TProps,
 	emit?: (event: string, ...args: unknown[]) => void,
 ): TBinding<C, TProps> {
-	const state = toBindingState<C, TProps>(useAdapterParts(adapter, props, emit))
+	const state = useAdapterParts(adapter, props, emit)
 	const rootElement = useRootElement(adapter)
 	const fields: TBindingFields<C> = rootElement
 		? { ctrl: adapter.instance, plugins: adapter.bundle, rootElement }
 		: { ctrl: adapter.instance, plugins: adapter.bundle }
 
 	return bindingOf(fields, state)
+}
+
+/**
+ * The same as `TBinding`, without `ctrl` and `rootElement`.
+ *
+ * `TProps` are the component's props, the collection ones among them; the
+ * instance of the contract `C` is the facade. From them the template gets the
+ * types of `items`, `selected` and the rest the collection hands over.
+ *
+ * Built as an intersection, not through `Omit<TBinding, …>`: `Omit` flattens
+ * the intersection, and `items` of the declared prop stops merging with
+ * `items` of the facade — the template sees a union without `uid`.
+ */
+export type TCollectionBinding<C extends IComponentContract, TProps> = {
+	plugins: IPluginBundle | null
+} & TBindingState<C, TProps>
+
+/**
+ * The adapter of a collection facade — the facade of the owner and of an item:
+ * everything `useAdapter` does except what belongs to the component.
+ *
+ * - `ctrl` of a facade would be the `T*CollectionFacade`, while the template
+ *   waits for the component under that name;
+ * - a facade has no root: it shares the component's bundle and has no node of
+ *   its own, so it gets neither a root ref nor a `watch` on it — a ref the
+ *   template never bound, on every item and owner of a collection.
+ *
+ * `plugins` stays: it is the **same** bundle for both contexts — the second
+ * one is created with `{ bundle: adapter.bundle }`.
+ *
+ * The component joins its binding with the facades' in `joinBindings` — one
+ * view, its fields first, then the states in order.
+ */
+export function useCollectionAdapter<C extends IComponentContract, TProps extends object>(
+	adapter: IAdapterContext<C>,
+	props: TProps,
+	emit?: (event: string, ...args: unknown[]) => void,
+): TCollectionBinding<C, TProps> {
+	const state = useAdapterParts(adapter, props, emit)
+
+	return bindingOf({ plugins: adapter.bundle }, state)
 }

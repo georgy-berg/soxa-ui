@@ -6,7 +6,7 @@ import {
 	type TBinding,
 	type TUpdateListener,
 } from '../../../adapter'
-import { createWebcElevator } from '../../../adapter/elevator'
+import { createWebcElevator } from '../../../adapter/elevator/factory'
 
 export function setupSplitterPanel(
 	host: HTMLElement,

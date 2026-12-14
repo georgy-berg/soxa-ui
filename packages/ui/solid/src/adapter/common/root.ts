@@ -6,8 +6,8 @@
  */
 
 import type { Accessor, JSX } from 'solid-js'
+import { createAttributes, hydrating } from './hydration'
 import type { TAttributesMap } from '@soxa-ui/core'
-import { createHeldMemo, hydrating } from './hydration'
 
 /** Стиль, как его отдают плагины и ядро: имена — как в CSS (`z-index`, `--*`). */
 export type TRootStyle = Readonly<Record<string, string | number>>
@@ -115,13 +115,8 @@ export function toRootLayout(
 	return { class: className, style: Object.fromEntries([...below, ...own, ...above]) }
 }
 
-/** Наборы ядра, поверх — атрибуты потребителя без `ref`, затем класс и стиль. */
-export function toRootProps(
-	state: TRootState,
-	sets: readonly (TAttributesMap | undefined)[],
-	forward: TRootForward & TConsumerRefForward,
-	style?: TRootStyle,
-): TRootProps {
+/** Consumer attributes take precedence over the model. The binding owns ref. */
+export function toRootProps({ state, sets, forward, style }: TRootSource): TRootProps {
 	const attributes: Record<string, unknown> = {}
 
 	for (const set of sets) Object.assign(attributes, set)
@@ -136,56 +131,33 @@ export function toRootProps(
  * `<Root tag={state.tag} attributes={root} ref={binding.ref}>`.
  */
 export function createRootProps(read: () => TRootSource): Accessor<TRootProps> {
-	return createHeldMemo(read, rootPropsOf)
+	return createAttributes(() => toRootProps(read()))
 }
 
-function rootPropsOf(read: () => TRootSource): TRootProps {
-	const { state, sets, forward, style } = read()
-
-	return toRootProps(state, sets, forward, style)
-}
-
-/**
- * Атрибуты делятся, как у поля: обёртке — её класс, класс и стиль
- * потребителя, скрытие; корню — остальное поверх наборов ядра. Состояние —
- * поимённо: остаток деструктуризации прокси-состояния пуст.
- */
-export function toWrappedRootProps(
-	state: TRootState,
-	sets: readonly (TAttributesMap | undefined)[],
-	forward: TRootForward & TConsumerRefForward,
-	wrapper: string,
-	style?: TRootStyle,
-): TWrappedRootProps {
-	return {
-		wrapper: toRootProps(
-			{ classes: [wrapper], visible: state.visible },
-			[],
-			toRootForward(forward),
-		),
-		root: toRootProps(
-			{ classes: state.classes, layout_styles: state.layout_styles, order: state.order },
-			sets,
-			toControlAttrs(forward),
-			style,
-		),
-	}
-}
-
-/**
- * Обёртка и корень мемо: `<div {...layout().wrapper} ref={binding.consumerRef}>`,
- * внутри `<Root tag={state.tag} attributes={() => layout().root} ref={binding.bindRef}>`.
- */
+/** Only the viewport receives the consumer's class, style and visibility. */
 export function createWrappedRootProps(
 	read: () => TWrappedRootSource,
 ): Accessor<TWrappedRootProps> {
-	return createHeldMemo(read, wrappedRootPropsOf)
-}
+	return createAttributes(() => {
+		const { state, sets, forward, wrapper, style } = read()
 
-function wrappedRootPropsOf(read: () => TWrappedRootSource): TWrappedRootProps {
-	const { state, sets, forward, wrapper, style } = read()
-
-	return toWrappedRootProps(state, sets, forward, wrapper, style)
+		return {
+			wrapper: toRootLayout(
+				{ classes: [wrapper], visible: state.visible },
+				toRootForward(forward),
+			),
+			root: toRootProps({
+				state: {
+					classes: state.classes,
+					layout_styles: state.layout_styles,
+					order: state.order,
+				},
+				sets,
+				forward: toControlAttrs(forward),
+				style,
+			}),
+		}
+	})
 }
 
 /** Класс и стиль потребителя — корню поля и окну таблицы. */
@@ -206,11 +178,7 @@ export function toPartClass(classes: readonly string[] | undefined): string {
 export function createPartProps<T extends object>(
 	read: () => T | undefined,
 ): Accessor<T | undefined> {
-	return hydrating() ? createHeldMemo(read, partPropsOf) : read
-}
-
-function partPropsOf<T>(read: () => T): T {
-	return read()
+	return hydrating() ? createAttributes(read) : read
 }
 
 /**

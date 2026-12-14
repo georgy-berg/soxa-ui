@@ -20,7 +20,16 @@ import { Separator } from '@soxa-ui/solid'
  * у гидратации они готовы сразу.
  */
 
-import { Show, Suspense, createResource, createSignal, type Accessor, type JSX } from 'solid-js'
+import {
+	For,
+	Index,
+	Show,
+	Suspense,
+	createResource,
+	createSignal,
+	type Accessor,
+	type JSX,
+} from 'solid-js'
 import type {
 	TAccordionCollection,
 	TAttributesMap,
@@ -48,10 +57,10 @@ import {
 	Toasts,
 	useToasts,
 } from '@soxa-ui/solid'
-import { KeyedFor } from '../../src/adapter/runtime/KeyedFor'
+import { TAlertDialog } from '@soxa-ui/core'
+import { setupAlertDialog } from '../../src/authoring'
 import { createPartNodes } from '../../src/adapter/runtime/part-node'
 import { createPartProps, createRootProps } from '../../src/adapter/common/root'
-import * as flow from '../../src/adapter/runtime/flow'
 
 /** Движок табов страницы — только у гидратации. */
 export type TTabsPageProps = { readonly engine?: TTabsCollection }
@@ -160,15 +169,11 @@ export function PartProbe(): JSX.Element {
 /** Запись зонда петли по ключу. */
 export type TProbeRecord = { readonly key: string; readonly text: string }
 
-/**
- * Структура, чей источник после неё меняет вход соседа, — зонд примитивов
- * адаптера: ветки (`Show`), петель по записи и по месту (`For`, `Index`), по
- * ключу (`KeyedFor`) и узлов записей (`createPartNodes`). Сервер печатает их до входа соседа — пустыми, — и
- * браузер собирает их в той же точке, а вход соседа меняет их источник уже во
- * время гидратации. Примитивы — по пути модуля: в бочку адаптера они не входят.
- */
+/** A later child changes the binding after all five earlier consumers have read it. */
 export function StructureProbe(): JSX.Element {
-	const [entered, setEntered] = createSignal(false)
+	const ctrl = new TAlertDialog({ visible: false })
+	const { state } = setupAlertDialog({ ctrl })
+	const entered = () => state.visible
 	const texts = (): readonly string[] => (entered() ? ['entered'] : [])
 	const records = (): readonly TProbeRecord[] => texts().map((text) => ({ key: text, text }))
 	const nodes = createPartNodes({
@@ -181,16 +186,20 @@ export function StructureProbe(): JSX.Element {
 
 	return (
 		<div>
-			<flow.Show when={entered()}>
+			<Show when={entered()}>
 				<b class="show">entered</b>
-			</flow.Show>
-			<flow.For each={texts()}>{(text) => <b class="for">{text}</b>}</flow.For>
-			<flow.Index each={texts()}>{(text) => <b class="index">{text()}</b>}</flow.Index>
-			<KeyedFor each={records()} by={(record) => record.key}>
-				{(record) => <b class="keyed">{record().text}</b>}
-			</KeyedFor>
+			</Show>
+			<For each={texts()}>{(text) => <b class="for">{text}</b>}</For>
+			<Index each={texts()}>{(text) => <b class="index">{text()}</b>}</Index>
+			<For each={records().map((record) => record.key)}>
+				{(_, index) => <b class="keyed">{records()[index()].text}</b>}
+			</For>
 			{nodes}
-			<ProbeEntry enter={() => setEntered(true)} />
+			<ProbeEntry
+				enter={() => {
+					ctrl.visible = true
+				}}
+			/>
 		</div>
 	)
 }

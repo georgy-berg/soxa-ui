@@ -53,12 +53,6 @@ export class TCollectionExtension {
 			else elevator(COLLECTION_INITIAL_ELEVATOR).down(null)
 		}
 
-		// The collection comes down with its owner, and its members with it
-		const members = new TCollectionMembers()
-
-		elevator(COLLECTION_MEMBERS_ELEVATOR).down(members)
-		context.events.on('detach', () => members.detach())
-
 		// The facade itself writes the owner into the engine's options: it knows
 		// what is there. Here only the moment: accepted — bind, destroyed — release
 		context.events.on('attach', () => context.instance.bindOwner())
@@ -91,6 +85,12 @@ export class TCollectionExtension {
 
 		const itemElevator = elevator(COLLECTION_ENGINE_ELEVATOR)
 
+		// The collection comes down with its owner, and its members with it
+		const members = new TCollectionMembers()
+
+		elevator(COLLECTION_MEMBERS_ELEVATOR).down(members)
+		context.events.on('detach', () => members.detach())
+
 		itemElevator.down((instance, bundle) => {
 			// Whoever created the item owns it. A data item (`items`) is already in
 			// the collection: the data decide the list, the markup only renders it,
@@ -107,11 +107,11 @@ export class TCollectionExtension {
 			const batch = batchOf<object>(engine)
 			const owned = !batch?.items.includes(instance)
 
-			// `push`, not `insert`: items come through the lift in mount order,
-			// which keeps the DOM order
+			// Mount order seeds the list. Later keyed moves keep the same registration.
 			if (owned) plainOf<object>(engine)?.push(instance)
 
 			const release = owned ? batch?.hold(instance) : undefined
+			const untrack = owned && bundle ? bundles?.trackMarkup(bundle, instance) : undefined
 
 			// The item's bundle is registered by the item's uid. An item without
 			// plugins has no bundle
@@ -119,14 +119,19 @@ export class TCollectionExtension {
 
 			return () => {
 				// The markup no longer holds the item
+				untrack?.()
 				release?.()
 
-				// Removal emits `item:removed`, and the registry drops the entry on it
-				if (owned) plainOf<object>(engine)?.remove(instance)
-				// A data item stays in the collection while its mount ended: a
-				// registry entry lives one mount, or every row that left the
-				// table's window would keep a bundle with a detached node
-				else if (bundle) bundles?.release(bundle, instance)
+				// Ending a data mount only releases its bundle. The engine owns its data.
+				if (!owned) {
+					if (bundle) bundles?.release(bundle, instance)
+					return
+				}
+
+				// Removal emits item:removed and the registry drops the entry.
+				if (context.instance.removeMarkup)
+					context.instance.removeMarkup(instance, members.afterUpdate)
+				else plainOf<object>(engine)?.remove(instance)
 			}
 		})
 	}

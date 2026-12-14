@@ -101,7 +101,6 @@ export abstract class TComponentBase<
 	private readonly _binding = signal<
 		TBinding<TInstance, TFacade, TOutputs, TOwnerFacade> | undefined
 	>(undefined)
-	private _eventsCleanup?: () => void
 	private readonly _forms = inject(ValueAccessorDirective, { self: true, optional: true })
 
 	private readonly _boundRoot = signal<Element | null>(null)
@@ -237,9 +236,12 @@ export abstract class TComponentBase<
 
 		const binding = runInInjectionContext(this._injector, () => this._setup(this.ctrl, inputs))
 
-		this._eventsCleanup = binding.syncEvents((name) =>
-			this._removed() ? undefined : this._createdOutput(name),
-		)
+		binding.syncEvents((name, value) => {
+			if (this._removed()) return
+
+			this._createdOutput(name)?.emit(value)
+			this._forms?.receive(name, value)
+		})
 
 		this._binding.set(binding)
 		this._forms?.connect(binding)
@@ -261,7 +263,6 @@ export abstract class TComponentBase<
 
 	ngOnDestroy(): void {
 		this._binding()?.detach()
-		this._eventsCleanup?.()
 		this._binding()?.destroy()
 	}
 

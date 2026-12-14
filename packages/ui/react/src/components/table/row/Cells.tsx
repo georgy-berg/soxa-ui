@@ -1,6 +1,7 @@
+import { memo } from 'react'
 import type { ReactElement } from 'react'
 import type { ITableRow, TAriaAttributes, TTableCell } from '@soxa-ui/core'
-import { renderSlot, toAriaProps, withRenderBoundary } from '../../../adapter'
+import { renderSlot, toAriaProps } from '../../../adapter'
 import type { TableRowProps } from './base.component'
 
 type TTableRowCellsProps = {
@@ -14,7 +15,7 @@ type TTableRowCellsProps = {
  * Ячейки строки таблицы — внутренняя часть `Table.Row` под своей границей
  * перерисовки: выбор перерисовывает строку, но не ячейки. Из пакета не экспортируется.
  */
-export const TableRowCells = withRenderBoundary(function TableRowCells({
+export const TableRowCells = memo(function TableRowCells({
 	row,
 	cells,
 	cellAria,

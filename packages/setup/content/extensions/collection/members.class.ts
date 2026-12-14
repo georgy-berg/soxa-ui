@@ -17,6 +17,16 @@ import type { IDetachable } from './types'
 
 export class TCollectionMembers {
 	private readonly _contexts = new Set<IDetachable>()
+	private _detached = false
+
+	/** Removal is immediate. The remaining members can receive new inputs in the same render. */
+	readonly afterUpdate = (effect: () => void): void => {
+		if (this._detached) return
+
+		queueMicrotask(() => {
+			if (!this._detached) effect()
+		})
+	}
 
 	/** A member joined the collection: its contexts. */
 	add(...contexts: readonly IDetachable[]): void {
@@ -30,6 +40,7 @@ export class TCollectionMembers {
 
 	/** The collection began coming down: its members did too. */
 	detach(): void {
+		this._detached = true
 		for (const context of this._contexts) context.detach()
 	}
 }

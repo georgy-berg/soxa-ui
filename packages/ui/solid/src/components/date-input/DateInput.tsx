@@ -1,8 +1,7 @@
-import type { Accessor, JSX } from 'solid-js'
+import { Show, For, type Accessor, type JSX } from 'solid-js'
 import type { TDateInputPart, TDateInputSegment } from '@soxa-ui/core'
 import {
 	Elevate,
-	KeyedFor,
 	Root,
 	clickAction,
 	createPartProps,
@@ -10,7 +9,6 @@ import {
 	resolveSlot,
 	roleIcon,
 } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { setupDateInput } from './setup.component'
@@ -39,6 +37,7 @@ export type TDateInputBinding = Pick<
 
 export function renderDateInput(binding: TDateInputBinding, props: DateInputProps): JSX.Element {
 	const state = binding.state
+	const segments = () => state.segments ?? []
 	const ctrl = binding.ctrl
 	const root = createRootProps(() => ({
 		state,
@@ -103,9 +102,9 @@ export function renderDateInput(binding: TDateInputBinding, props: DateInputProp
 					<div class="so-date-input__leading">{leadingSlot()}</div>
 				</Show>
 				<span class="so-date-input__segments" {...segmentsAttrs()}>
-					<KeyedFor each={state.segments} by={(entry) => entry.key}>
-						{segment}
-					</KeyedFor>
+					<For each={segments().map((entry) => entry.key)}>
+						{(_, index) => segment(() => segments()[index()])}
+					</For>
 				</span>
 				<Show
 					when={

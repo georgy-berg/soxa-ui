@@ -2,7 +2,11 @@
  * The state a prepared mount renders before acceptance.
  */
 import type { TPluginMount } from '@soxa-ui/plugins'
-import type { TStateListener, TStateSnapshot } from '../../../protected/adapter/exchange'
+import {
+	sameValue,
+	type TStateListener,
+	type TStateSnapshot,
+} from '../../../protected/adapter/exchange'
 import type { TCollectionStatePort } from './aria-state.types'
 
 function recordOf(value: unknown): Readonly<Record<string, unknown>> {
@@ -21,6 +25,12 @@ function recordOf(value: unknown): Readonly<Record<string, unknown>> {
  * carry the patch alone over the component's whole field.
  */
 export class TCollectionAriaState {
+	private _prepared?: {
+		base: TStateSnapshot
+		patches: TPluginMount['patches']
+		snapshot: TStateSnapshot
+	}
+
 	constructor(
 		private readonly _state: TCollectionStatePort,
 		private readonly _mount: TPluginMount,
@@ -28,20 +38,45 @@ export class TCollectionAriaState {
 
 	getSnapshot(): TStateSnapshot {
 		const base = this._state.getSnapshot()
-		const patches = this._patched(base)
+		const prepared = this._prepared
+		const patches = this._mount.patches
 
-		if (patches.length === 0) return base
+		if (prepared && prepared.base === base && prepared.patches === patches)
+			return prepared.snapshot
+
+		// Acceptance replaces the patched fields with model values. Compare only
+		// those records shallowly, once at the handoff. Other fields keep their identity.
+		if (prepared && this._mount.accepted) {
+			const { snapshot } = prepared
+			const matches = Object.keys(base).every((key) =>
+				Object.hasOwn(prepared.patches, key)
+					? sameValue(base[key], snapshot[key])
+					: Object.is(base[key], snapshot[key]),
+			)
+
+			this._prepared = matches ? { base, patches, snapshot } : undefined
+			return matches ? snapshot : base
+		}
+
+		const fields = this._patched(base)
+
+		if (fields.length === 0) {
+			this._prepared = undefined
+			return base
+		}
 
 		const snapshot = { ...base }
 
-		for (const name of patches) {
+		for (const name of fields) {
 			snapshot[name] = Object.freeze({
 				...recordOf(base[name]),
-				...this._mount.patches[name],
+				...patches[name],
 			})
 		}
 
-		return Object.freeze(snapshot)
+		this._prepared = { base, patches, snapshot: Object.freeze(snapshot) }
+
+		return snapshot
 	}
 
 	/** A consumer that keeps the port can switch to the exchange state at acceptance. */
@@ -52,9 +87,11 @@ export class TCollectionAriaState {
 		const state = this._state
 
 		if (accepted && this._mount.accepted) {
+			// Subscribing refreshes any changes made since the last render.
+			const release = state.subscribe(listener)
 			accepted(state)
 
-			return state.subscribe(listener)
+			return release
 		}
 
 		const patched = this._patched(state.getSnapshot())

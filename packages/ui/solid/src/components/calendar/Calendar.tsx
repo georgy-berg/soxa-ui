@@ -1,9 +1,8 @@
-import type { Accessor, JSX } from 'solid-js'
+import { Index, Show, For, type Accessor, type JSX } from 'solid-js'
 import type { TCalendarCell, TCalendarGrid, TCalendarPicker } from '@soxa-ui/core'
 import type { DescriptorSlots, PopoverDescriptor } from '@soxa-ui/setup'
 import {
 	Elevate,
-	KeyedFor,
 	ResolvedSlot,
 	Root,
 	createPartProps,
@@ -11,7 +10,6 @@ import {
 	relaySlot,
 	roleIcon,
 } from '../../adapter'
-import { Index, Show } from '../../adapter/runtime/flow'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { ListBox } from '../list-box'
@@ -71,9 +69,9 @@ export function renderCalendar(binding: TCalendarBinding, props: CalendarProps):
 	 */
 	const week = (entry: Accessor<TCalendarCell[]>) => (
 		<tr class="so-calendar__week">
-			<KeyedFor each={entry()} by={(day) => day.date}>
-				{cell}
-			</KeyedFor>
+			<For each={entry().map((day) => day.date)}>
+				{(_, index) => cell(() => entry()[index()])}
+			</For>
 		</tr>
 	)
 

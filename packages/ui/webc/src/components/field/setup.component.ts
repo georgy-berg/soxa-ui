@@ -2,7 +2,7 @@ import { FieldDescriptor, TFieldExtension } from '@soxa-ui/setup'
 import type { IField } from '@soxa-ui/core'
 import { createWebcAdapterContext, useAdapter } from '../../adapter'
 import type { TBinding, TUpdateListener } from '../../adapter'
-import { createWebcElevator } from '../../adapter/elevator'
+import { createWebcElevator } from '../../adapter/elevator/factory'
 
 /** Связку поле опускает лифтом хоста; контрол в свете находит её вверх по документу. */
 export function setupField(

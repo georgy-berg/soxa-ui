@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
 import {
 	hasSlot,
@@ -7,7 +8,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 	toRootProps,
-	withRenderBoundary,
 } from '../../../adapter'
 import type { TSlotContent } from '../../../adapter'
 import { Button } from '../../button'
@@ -19,7 +19,7 @@ import type { AccordionItemAttributes, AccordionItemProps } from './base.compone
  * AccordionItem — секция: заголовок `Button` и панель с набором `contentAria`.
  * Атрибуты потребителя — заголовку: AGENTS.md (React), «Корень и `ref` потребителя».
  */
-export const AccordionItem = withRenderBoundary(function AccordionItem(
+export const AccordionItem = memo(function AccordionItem(
 	props: AccordionItemProps,
 ): ReactElement | null {
 	return renderAccordionItem(useSetupAccordionItem(props), props)

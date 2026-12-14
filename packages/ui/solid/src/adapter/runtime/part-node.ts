@@ -9,9 +9,8 @@
  *   список, без вычислений на узел.
  */
 
-import { createRenderEffect, type Accessor, type JSX } from 'solid-js'
+import { createMemo, createRenderEffect, type Accessor, type JSX } from 'solid-js'
 import { assign, createDynamic, getNextElement, insert, isServer } from 'solid-js/web'
-import { createHeldMemo } from '../common/hydration'
 import { createPartProps } from '../common/root'
 
 /** Атрибуты узла: класс, наборы ядра — всё одним объектом. */
@@ -84,13 +83,7 @@ type TPartNodeRecord = {
 	text: JSX.Element
 }
 
-/**
- * Узлы записей списка с текстом — одно мемо на список: узел живёт, пока в
- * списке есть запись с его ключом, а проход по записям пишет каждому узлу
- * атрибуты и текст — разницу с записанным. Корня, сигнала и эффекта на узел,
- * как у `KeyedFor`, нет. Узлы на место ставит вставка родителя. Окна
- * гидратации мемо переживает, как петли адаптера (`createHeldMemo`).
- */
+/** One computation per list keeps plain text cells free of per-cell effects. */
 export function createPartNodes<TEntry, TKey>(source: TPartNodesSource<TEntry, TKey>): JSX.Element
 export function createPartNodes<TEntry, TKey>(
 	source: TPartNodesSource<TEntry, TKey>,
@@ -134,9 +127,5 @@ export function createPartNodes<TEntry, TKey>(
 		return shown
 	}
 
-	return createHeldMemo(
-		source,
-		(current) => draw(current.each() ?? []),
-		(current) => current.each(),
-	)
+	return createMemo(() => draw(source.each() ?? []))
 }

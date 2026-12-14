@@ -3,7 +3,7 @@ import {
 	TCollectionPreparation,
 	collectionPreparationConfig,
 } from '@soxa-ui/setup'
-import { useElevator } from '../elevator'
+import { useElevator } from '../elevator/useElevator'
 import type {
 	IAdapterContext,
 	IAdapterContextConfig,

@@ -58,7 +58,13 @@ export class TTabsExtension<TOwner extends ITabs = ITabs, TItem extends ITabsIte
 	 * и тот же `TRemoveEvent` в оба хука, а отменённое удаление того же таба
 	 * позже придёт с другим.
 	 */
-	private _pendingActivation?: { event: TRemoveEvent<TItem>; siblings: TItem[] }
+	private _pendingActivation?: {
+		event: TRemoveEvent<TItem>
+		siblings: TItem[]
+		defer?: (effect: () => void) => void
+	}
+
+	private _leaving?: { item: TItem; defer: (effect: () => void) => void }
 
 	constructor(options?: IBaseOwnerItemExtensionOptions<TItem, ITabsItemExtension<TItem>>) {
 		super(TTabsItemExtension, options)
@@ -156,7 +162,11 @@ export class TTabsExtension<TOwner extends ITabs = ITabs, TItem extends ITabsIte
 
 				if (!activation.isActive(e.item)) return
 
-				this._pendingActivation = { event: e, siblings: [...ctx.driver.valueOf()] }
+				this._pendingActivation = {
+					event: e,
+					siblings: [...ctx.driver.valueOf()],
+					defer: this._leaving?.item === e.item ? this._leaving.defer : undefined,
+				}
 			})
 
 			ctx.driver.events.on('item:removed', (e) => {
@@ -167,11 +177,18 @@ export class TTabsExtension<TOwner extends ITabs = ITabs, TItem extends ITabsIte
 				if (pending?.event === e) {
 					this._pendingActivation = undefined
 
-					// Сосед, который принял активацию: отменённую в
-					// `item:activate:before` пропускаем к следующему
-					this._neighbours(pending.siblings, e.item).find((item) =>
-						activation.activate(item),
-					)
+					// An explicit activation in the same update wins. A positional
+					// list can reuse a sibling for a different value in that update.
+					const activateNeighbour = () => {
+						if (activation.activeItem) return
+
+						this._neighbours(pending.siblings, e.item).find((item) =>
+							activation.activate(item),
+						)
+					}
+
+					if (pending.defer) pending.defer(activateNeighbour)
+					else activateNeighbour()
 				}
 
 				this._syncSelectedAria()
@@ -191,6 +208,18 @@ export class TTabsExtension<TOwner extends ITabs = ITabs, TItem extends ITabsIte
 		activation?.events.on('change:activation', () => this._syncTabStop())
 
 		this._syncTabStop()
+	}
+
+	/** Only removal by a markup owner can give the remaining tabs new inputs in the same update. */
+	removeMarkup(item: TItem, defer: (effect: () => void) => void): void {
+		const previous = this._leaving
+		this._leaving = { item, defer }
+
+		try {
+			this._ctx.execute(new TRemoveCommand(item))
+		} finally {
+			this._leaving = previous
+		}
 	}
 
 	private get _activation(): IActivationExtension<TItem> | undefined {
@@ -273,17 +302,34 @@ export class TTabsExtension<TOwner extends ITabs = ITabs, TItem extends ITabsIte
 	/** Повод пересчитать остановку: сменилось, можно ли перейти на таб. */
 	private readonly _onTabAvailability = (): void => this._syncTabStop()
 
+	/** Panels follow a value even when the same tab instance is reused for another record. */
+	private readonly _onTabValue = ({
+		oldValue,
+		newValue,
+	}: TValuePayload<TItem['value']>): void => {
+		this.events.emit('change:tabByValue', oldValue)
+		this.events.emit('change:tabByValue', newValue)
+	}
+
+	tabByValue(value: ITabsItem['value']): TItem | undefined {
+		return this._ctx.driver.valueOf().find((item) => item.value === value)
+	}
+
 	private _watchTab(item: TItem): void {
+		item.events.on('change:value', this._onTabValue)
 		item.events.on('change:disabled', this._onTabAvailability)
 		item.events.on('change:visible', this._onTabAvailability)
 		item.events.on('change:rendered', this._onTabAvailability)
+		this.events.emit('change:tabByValue', item.value)
 	}
 
 	/** Удалённый таб больше не двигает остановку списка, в котором его нет. */
 	private _unwatchTab(item: TItem): void {
+		item.events.off('change:value', this._onTabValue)
 		item.events.off('change:disabled', this._onTabAvailability)
 		item.events.off('change:visible', this._onTabAvailability)
 		item.events.off('change:rendered', this._onTabAvailability)
+		this.events.emit('change:tabByValue', item.value)
 	}
 
 	/**

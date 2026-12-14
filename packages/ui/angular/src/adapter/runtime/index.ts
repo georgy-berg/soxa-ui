@@ -6,7 +6,6 @@ export type {
 	TInputValue,
 	TModelEmitter,
 	TOutputEmitter,
-	TOutputOf,
 } from './useAdapter'
 export { TComponentBase, type TSetup, type TTemplateRef } from './component.base'
 export type { TRootSet, TRootSpec, TRootTeleport } from './root/spec'

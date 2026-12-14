@@ -21,6 +21,9 @@ export interface ITabsExtension<TItem extends ITabsItem = ITabsItem>
 	 */
 	readonly tabStop: TItem | undefined
 
+	/** The first tab matching a panel value. */
+	tabByValue(value: ITabsItem['value']): TItem | undefined
+
 	/** Проверить, есть ли в коллекции активные табы. */
 	hasEnabledTabs(): boolean
 	/**
@@ -42,5 +45,6 @@ export type TTabsEngineOptions<TOwner extends ITabs = ITabs> = {
  */
 export type TTabsExtensionEvents = {
 	'item:close': (item: ITabsItem) => void
+	'change:tabByValue': (value: ITabsItem['value']) => void
 	'change:closable': (payload: TValuePayload<boolean>) => void
 }

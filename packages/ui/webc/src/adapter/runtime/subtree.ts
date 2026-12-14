@@ -6,7 +6,7 @@
  * «Поддерево».
  */
 
-import { TPlaceContext } from '../context'
+import { TPlaceContext } from '../context/place-context.class'
 
 export class TSubtree {
 	private _present = true

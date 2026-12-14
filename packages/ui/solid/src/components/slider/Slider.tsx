@@ -1,4 +1,4 @@
-import type { Accessor, JSX } from 'solid-js'
+import { Index, Show, type Accessor, type JSX } from 'solid-js'
 import type { TSliderShownMark, TSliderThumb } from '@soxa-ui/core'
 import {
 	Elevate,
@@ -8,7 +8,6 @@ import {
 	fieldText,
 	resolveSlot,
 } from '../../adapter'
-import { Index, Show } from '../../adapter/runtime/flow'
 import { setupSlider } from './setup.component'
 import type { SliderProps } from './base.component'
 

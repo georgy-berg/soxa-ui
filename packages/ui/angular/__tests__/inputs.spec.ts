@@ -57,7 +57,7 @@ import {
 	type TExternalPluginProps,
 } from '@soxa-ui/setup'
 import { TButtonComponent, TComponentComponent, TComponentViewComponent } from '@soxa-ui/angular'
-import { useBooleanInputs, useInputs } from '../src/adapter/common/useInputs'
+import { surfaceOf } from '../src/codegen/surface'
 import { exportedDeclarations, type TDeclaration } from './declarations'
 
 @Component({
@@ -210,9 +210,15 @@ describe('тип входа · тип пропа дескриптора', () => 
  * transform. У пропа, где `Boolean` — один из типов, пустая строка — значение,
  * и transform его не получает.
  */
+function booleanInputs(descriptor: Parameters<typeof surfaceOf>[0]) {
+	return surfaceOf(descriptor)
+		.inputs.filter(([, boolean]) => boolean)
+		.map(([name]) => name)
+}
+
 describe('булев вход · критерий генератора', () => {
 	it('проп ровно Boolean', () => {
-		expect(useBooleanInputs(ButtonDescriptor())).toEqual([
+		expect(booleanInputs(ButtonDescriptor())).toEqual([
 			'rendered',
 			'visible',
 			'disabled',
@@ -221,8 +227,8 @@ describe('булев вход · критерий генератора', () => {
 	})
 
 	it('Boolean среди типов пропа — не булев вход', () => {
-		expect(useInputs(ValueControlDescriptor())).toContain('value')
-		expect(useBooleanInputs(ValueControlDescriptor())).not.toContain('value')
+		expect(surfaceOf(ValueControlDescriptor()).inputs).toContainEqual(['value', false])
+		expect(booleanInputs(ValueControlDescriptor())).not.toContain('value')
 	})
 
 	/** `value` у них переобъявлен ровно `Boolean`, как значение ядра, вместо типа полей. */
@@ -230,7 +236,7 @@ describe('булев вход · критерий генератора', () => {
 		['CheckBox', CheckBoxDescriptor],
 		['Switch', SwitchDescriptor],
 	])('value у %s — булев вход', (_name, descriptor) => {
-		expect(useBooleanInputs(descriptor())).toContain('value')
+		expect(booleanInputs(descriptor())).toContain('value')
 	})
 })
 
@@ -464,7 +470,7 @@ describe('вход в строгом шаблоне · хосты компоне
 	it('transform стоит ровно на булевых входах генератора', () => {
 		const button = components.find(({ name }) => name === 'TButtonComponent')
 
-		expect(button?.booleans).toEqual(useBooleanInputs(ButtonDescriptor()))
+		expect(button?.booleans).toEqual(booleanInputs(ButtonDescriptor()))
 	})
 
 	/**

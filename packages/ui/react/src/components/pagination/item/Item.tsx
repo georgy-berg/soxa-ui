@@ -1,17 +1,12 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
-import {
-	renderSlot,
-	toAriaProps,
-	toRootProps,
-	useClickAction,
-	withRenderBoundary,
-} from '../../../adapter'
+import { renderSlot, toAriaProps, toRootProps, useClickAction } from '../../../adapter'
 import { Button } from '../../button'
 import { useSetupPaginationItem } from './setup.component'
 import type { PaginationItemProps } from './base.component'
 
 /** PaginationItem — страница пагинации, внутренняя часть: её рисует только `Pagination`. */
-export const PaginationItem = withRenderBoundary(function PaginationItem(
+export const PaginationItem = memo(function PaginationItem(
 	props: PaginationItemProps,
 ): ReactElement | null {
 	const { ref, forwardProps, state, context } = useSetupPaginationItem(props)

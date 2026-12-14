@@ -15,12 +15,28 @@
 	type TPageProps = {
 		/** Движок табов — только у гидратации. */
 		engine?: TTabsCollection
+		onActive?: (value: string) => void
 	}
 
-	const { engine }: TPageProps = $props()
+	const { engine, onActive }: TPageProps = $props()
+	let active = $state('')
 </script>
 
-<Tabs {engine}>
+<b>{active}</b>
+<Tabs
+	{engine}
+	onItemActivated={(item) => {
+		active = String(item.value)
+		onActive?.(active)
+	}}
+>
+	{#snippet leading()}
+		<i>{active}</i>
+	{/snippet}
 	<Tabs.Item value="a" text="A" />
 	<Tabs.Item value="b" text="B" active />
+	{#snippet content()}
+		<Tabs.Content value="b">Panel B</Tabs.Content>
+	{/snippet}
 </Tabs>
+<em>{active}</em>

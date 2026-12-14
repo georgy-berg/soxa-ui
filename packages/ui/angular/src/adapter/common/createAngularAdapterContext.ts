@@ -3,7 +3,7 @@ import {
 	TCollectionPreparation,
 	collectionPreparationConfig,
 } from '@soxa-ui/setup'
-import { AngularElevatorFactory } from '../elevator'
+import { AngularElevatorFactory } from '../elevator/factory'
 import { nearestLocale } from '../locale/context'
 import { nextMountId } from './mount-id'
 

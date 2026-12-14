@@ -105,9 +105,9 @@ TEntity (uid, getProps, assign, toJSON)
 - **TMember**: a participant of the mount — an owner and its description (`IMemberSpec`: props and events). The owner is the mount's, the description is the type's: a plugin's definition, one description per descriptor for the instance and the binding. The instance, a descriptor plugin, an external plugin and the binding itself (`TExternalPlugins`, the owner of `pluginProps`) are members of the same kind
 - **TRouting**: the route table of a type — one per surface × composition of member descriptions, shared by all mounts. It holds the lines of the composition (`lines`, `readable` for the state, `writable` for the inputs — one rule for the exchange and the assembly's initial values) and says what to do with a member's event: which state values to re-read, which surface event and which models to send. The publisher of an event is the first member that declares it
 - **TTap**: one listener of all events (`TEvented.listen`) on each member's bus, shared by the state and the events of the exchange — set by the first of `state.subscribe` / `events.listen`, removed by the last one to leave (by reference, `unlisten`: a disposer per bus would hold one more closure with its own scope). The exchange has no `on` subscriptions at all. The order is one rule for all six adapters: the bus hands the event to the listener after its `on` handlers (the framework hears after the core subscribers), and inside the exchange the state is refreshed before the event and its model go out. Within one bus only: an event a facade got through `relayAll` reaches the framework before the source's own subscribers
-- **TStateStore** (core → framework): a value list, one per property with triggers, created on the first read; `subscribe` / `getSnapshot` (methods — React binds them in `TStableSnapshot`); holds the member listener while there is at least one subscriber; a change is decided by `sameValue` against the stored value
+- **TStateStore** (core → framework): a value list, one per property with triggers, created on the first read; `subscribe` / `getSnapshot` (methods — React binds them in `useAdapter.ts`); holds the member listener while there is at least one subscriber; a change is decided by `sameValue` against the stored value
 - **TInputPort** (framework → core): a value list, one per writable prop, seeded with the build props. `full(props)` / `delta(changes)` differ only in what counts as a change: a changed value or the mere presence of the key. The initial values are written by the static `TInputPort.seed(members, surface, buildProps)` — the same props reading, no memory: the assembly (`createAdapterContext`, step 5) and external plugins call it, and the assembly builds no exchange for that
-- **TEventRelay** (events out): the explicitly published event of a route, followed by its model updates; an internal trigger can send model updates without a public source event; holds the member listener while there is at least one sink
+- **TEventRelay** routes cancelable actions to the synchronous request handler. Notifications and model updates go to the notification handler in order. With one handler, both routes use it. Deferred events keep the recipients captured at emission.
 - **TExchange**: the members' owners (`owners`), the type's lines plus the three ports — everything an adapter sees (`adapter.connect(profile)`)
 
 Names in a framework's notation are computed by the surface — `TSurface.of(descriptor, profile)`, once per descriptor × profile (Layer 5b). The line gets its framework name from the surface entry, found by the identity of the `TName` object — not by a string key.
@@ -1527,24 +1527,24 @@ Both read the surface `TSurface.of(descriptor, VueProfile)` at module import (La
   - Returns `TBinding` — a view (`adapter/runtime/view.ts`): one `Proxy` per component with a module-wide handler that reads the fields `ctrl`, `plugins`, `rootElement` (only when the bundle has `TElementPlugin`) and then the state — props and plugin outputs — on every access. Not a spread: it would read the state once, in `setup()`
   - Core → Vue: one shallow reactive record (`shallowReactive`) per context. `state.subscribe` hands every property with triggers over through the same call a trigger uses — that is how the record gets all its keys before the first render; later it calls only on a change. A new key is defined on the plain record past the proxy (no reader yet, and a fast object rather than a dictionary), a change goes through the proxy and notifies the readers. Vue creates a `Dep` for a key only when the render reads it: a property the markup does not read costs a slot of the record, not a `RefImpl` and a `Dep` as a `shallowRef` per property did (benchmarks/pages/vue.md, 869fmjnaq). Presence and keys of the view come from the raw records, untracked: Vue resolves a template name with `hasOwn` once per instance, and a key valued `undefined` is present
   - Vue → core: `onBeforeUpdate` → `inputs.full(props)` when the parent handed the component a new vnode — a parent pass that changed the props; a render of the component's own state keeps the vnode and skips the inputs. Changes only: the starting values were applied by the assembly — AGENTS.md, «Две поверхности управления». No `watch` over the props: reading every input for tracking created a `Dep` and a `Link` per key and an effect on every component (benchmarks/pages/vue.md, 869fmhuag)
-  - Events: `events.listen` → `emit`, including `update:<prop>` for `v-model` (the binding emits it after the core event) — after `attach`: what the acceptance writes is the starting state. A collection binds its facades before the component, so what the facade writes into it (the months of Calendar's grids, Table's `dataset`) is not an event, as in React and Angular
+  - Events: `events.listen` → `emit`, including `update:<prop>` for `v-model` (the binding emits it after the core event) — after `attach`: what the acceptance writes is the starting state. Calendar and Table bind the facade first to seed the component. Tabs.Item binds the component first so its new value reaches the activation handler.
   - `rootElement` watch → `adapter.bindElement`
-  - На `onUnmounted`: снимает подписки связки, затем `adapter.destroy()`
+  - На `detach` снимает подписки связки. На `onUnmounted` вызывает `adapter.destroy()`. При ошибке `attach()` контекст сразу освобождает сборку.
 - `useCollectionAdapter()` - То же для контекста фасада коллекции — владельца и элемента: `ctrl` и `rootElement` не отдаёт — они принадлежат компоненту, — и корня с `watch` фасаду не заводит: набор у фасада общий с компонентом, своего узла нет (AGENTS.md, «Vue collection setup»)
-- `joinBindings(owner, ...facades)` - связка компонента с фасадами — один плоский вид: поля всех, у компонента приоритет, и состояния по порядку — компонента, затем фасадов (одноимённых нет — имена фасада префиксуются). Вызовы хуков идут в прежнем порядке: по нему `attach` и `onUnmounted`
+- `joinBindings(owner, ...facades)` - связка компонента с фасадами — один плоский вид: поля всех, у компонента приоритет, и состояния по порядку — компонента, затем фасадов (одноимённых нет — имена фасада префиксуются). Порядок хуков определяет подключение и передачу входов. Владелец освобождает фасады до уничтожения общего набора плагинов.
 - `extendBinding(binding, values)` - связка со своими значениями компонента — теги иконок, внутренний экземпляр, `useSplitAttrs()`; они перекрывают одноимённое свойство состояния, как прежний спред после связки. Спред связки в `setup.component.ts` запрещён, кроме `...useSplitAttrs()`: сторож — `__tests__/setup-spread.spec.ts`
 - `exposeRoot(expose, rootElement)` - `$el` экземпляра — корень из ссылки адаптера, у компонента, чей корень шаблона — `<teleport>` (Frame, Dialog, Drawer): иначе `$el` — якорь телепорта. Отдельная функция, а не флаг `useAdapter`: `expose()` зовётся раз на `setup()`, а связка у элемента коллекции собирается из двух хуков
 
 Дженерики `useAdapter` компонент не пишет: инстанс и выходы плагинов он берёт
 из контракта в типе контекста, `TProps` — из `props`. Граница рантайма и типа
-у Vue своя — `toBindingState` и вид связки (`bindingOf`): шаблону отдаётся
+у Vue своя — `useAdapterParts` и вид связки (`bindingOf`): шаблону отдаётся
 вид, а не `state`.
 
 **Отписка обязательна.** `adapter.destroy()` работает только с собственным
 `TEvented` адаптера и не трогает `instance.events`. При внешнем `ctrl`,
 переживающем компонент (документированный сценарий), хендлеры копились бы с
 каждым монтированием. Отписки отдаёт связка (`state.subscribe`,
-`events.listen`), `useAdapter` зовёт их на `onUnmounted`.
+`events.listen`), `useAdapter` зовёт их на `detach`.
 
 **`v-model`.** Профиль Vue объявляет модель (`update:<prop>`) для каждого
 записываемого свойства с триггерами, поверхность кладёт её в `exportEvents`,
@@ -1646,7 +1646,7 @@ There is no `adapter/static/`: React takes prop names from the descriptor types,
 - `adapter/common/` — `ReactProfile` (`naming: ReactNaming`, `defaultSlot: 'children'`) и `ReactNaming`, который целиком собран из общих стратегий: `prop: underscorePropNaming`, `event: callbackEventNaming`; `toAriaProps` (HTML-имена атрибутов наборов → имена пропов React: `tabindex` → `tabIndex`); `toRootProps` / `toRootLayout` (корень компонента в одном порядке, см. ниже), `toWrappedRootProps` (корень внутри своей обёртки — окно таблицы вокруг `table`: обёртке класс, стиль и `ref` потребителя и скрытие, корню классы, наборы, поверх них остальные атрибуты потребителя и `ref` адаптера); `toPartClass` (классы части без своего экземпляра строкой для `className` компонента, на котором она стоит: снимок ядро отдаёт списком, `TClasses` → `string[]`, — панель Menu и подменю, `panelClasses` на их Frame); `renderSlot` / `TSlotContent`
   - props: same as Vue (`namespace_name`); events: `onXxx` callbacks (`change:visible` → `onChangeVisible`, `element:ready` → `onElementReady`)
   - тип-зеркало `TCallbackEventProps` живёт в `packages/setup/protected/naming` (им же пользуются Svelte и Solid). **Descriptor = единственный источник типов**: React НЕ импортирует `IXxxProps`/`TXxxEvents`/`TXxxPluginEvents` из core/plugins. Component event props = `EventProps<typeof XxxDescriptor>` (`src/types.ts`) = `DescriptorCallbackEvents<typeof XxxDescriptor>` из `@soxa-ui/setup` — `TCallbackEventProps<DescriptorAllEvents<…>>`, где `DescriptorAllEvents` включает свои + namespaced события плагинов из tuple (`TPlugins` phantom на `IComponentDescriptor`).
-- `adapter/runtime/` — `useAdapterContext(factory)` (отдаёт фабрике `create` — `createAdapterContext` с основой `id` от `useId` — и лифт компонента; фабрика возвращает контекст или несколько — у коллекции свой и фасада; хук держит их одной единицей, уничтожает в обратном порядке и собирает заново фабрикой последнего рендера, когда React повторяет установку эффекта или сменилось прочитанное через лифт; без `ctrl` инстанс при этом новый; после сборки и каждой пересборки принимает контексты (`attach()`) в порядке сборки; возвращает `{ contexts, layer }`), `useAdapter(adapter, props)` (main hook over the exchange `adapter.connect(ReactProfile)` — takes a READY adapter; снимок состояния отдаёт React через `TStableSnapshot`: то же по содержимому остаётся прежним объектом, и повторное чтение при подписке не перерисовывает), `useComponent(factory, props)` (сборка одного контекста: `useAdapterContext` + `useAdapter` и слой лифта `layer`; фабрика — та же, что у `useAdapterContext`), `useCollectionAdapter(owner, facade, props)` (связка компонента вместе с фасадом коллекции: состояние обоих, `ctrl` и корень — компонента), `useRootElement(binding.root)` (корень значением рендера — `null` на сервере и до коммита, узел после, новый после смены тега: подписка `useSyncExternalStore` на ref корня `TRootRef`, своего хранилища нет; зовёт только разметка, которой корень нужен значением, — якорь панели Popover, Tooltip, Menu, пунктов меню со своей панелью и Select, — и остальные компоненты лишней перерисовки после монтирования не получают), `withRenderBoundary(component)` (граница перерисовки — `memo` без своего сравнения: родитель перерисовывает компонент, только когда сменился проп по идентичности, своё состояние — как обычно; под ней строки `Table` и их ячейки, AGENTS.md, «Механизмы фреймворка — только в адаптерном слое»)
+- `adapter/runtime/` — `useAdapterContext(factory)` (отдаёт фабрике `create` — `createAdapterContext` с основой `id` от `useId` — и лифт компонента; фабрика возвращает контекст или несколько — у коллекции свой и фасада; хук держит их одной единицей, уничтожает в обратном порядке и собирает заново фабрикой последнего рендера, когда React повторяет установку эффекта или сменилось прочитанное через лифт; без `ctrl` инстанс при этом новый; после сборки и каждой пересборки принимает контексты (`attach()`) в порядке сборки; возвращает `{ contexts, layer }`), `useAdapter(adapter, props)` (main hook over the exchange `adapter.connect(ReactProfile)` — takes a READY adapter; передаёт снимок обмена прямо в `useSyncExternalStore`), `useComponent(factory, props)` (сборка одного контекста: `useAdapterContext` + `useAdapter` и слой лифта `layer`; фабрика — та же, что у `useAdapterContext`), `useCollectionAdapter(owner, facade, props)` (связка компонента вместе с фасадом коллекции: состояние обоих, `ctrl` и корень — компонента), `useRootElement(binding.root)` (корень значением рендера — `null` на сервере и до коммита, узел после, новый после смены тега: подписка `useSyncExternalStore` на ref корня `TRootRef`, своего хранилища нет; зовёт только разметка, которой корень нужен значением, — якорь панели Popover, Tooltip, Menu, пунктов меню со своей панелью и Select, — и остальные компоненты лишней перерисовки после монтирования не получают), `memo(component)` (граница перерисовки — `memo` без своего сравнения: родитель перерисовывает компонент, только когда сменился проп по идентичности, своё состояние — как обычно; под ней строки `Table` и их ячейки, AGENTS.md, «Механизмы фреймворка — только в адаптерном слое»)
 - `adapter/elevator/` — лифт: один контекст React, его значение — неизменяемый слой «ключ → значение» (`TElevatorLayer`). Сборка получает лифт своего слоя (`TReactElevatorScope`, лифты ключей — `TReactElevator`): `up()` читает родительский слой, который компонент увидел на рендере, `down()` пишет в слой компонента; детям слой отдаёт `Elevate`. Глобальной фабрики лифтов нет: лифт привязан к сборке
 - `adapter/toasts/` — API тостов: `useToasts()` берёт его лифтом менеджера (`TOASTS_ELEVATOR`) — слой контекстом на рендере, значение `up()` той же фабрикой, что у сборки (`TReactElevatorScope`), — хуком под `<Toasts>`, без менеджера — ошибка. API — значение слоя: между перерисовками менеджера тот же, у пересобранного менеджера без движка снаружи — новый, поэтому эффект держит `show` в зависимостях. Своё содержимое тоста (`render`) — компонент React с пропом `toast` (`TToastRender`), разметка рисует его после проверки `isToastRender`: функция, класс или объект-компонент (`memo`, `forwardRef`, `lazy`), но не готовый элемент и не строка
 - `components/` — each component = up to 3 modules: `base.component.ts` (типы/props) + `setup.component.ts` (`useSetupXxx` hook) + view (`*.tsx`)
@@ -1656,11 +1656,11 @@ There is no `adapter/static/`: React takes prop names from the descriptor types,
 **Key design decisions (React-specific):**
 
 - `useSetupXxx(props)` hook (internal, not exported from the package) doesn't hold the adapter-context itself: it passes the factory `(create) => create(XxxDescriptor(), { ctrl: props.ctrl, props })` to `useComponent` (a single context) or to `useAdapterContext` (a collection: own context and the facade) — `create` is `createAdapterContext` with the mount id (`mountId`) from `useId`, and the eslint block `soxa/react-components-no-framework` forbids importing `createAdapterContext` in components (AGENTS.md, «`id` в разметке — от монтирования, в плагинах») (`adapter/runtime/`), which calls it once on the first render and returns the same context afterwards (`__tests__/adapter-context.spec.tsx`), then hands the context to `useAdapter`. Components call no React hooks of their own — AGENTS.md, «Механизмы фреймворка — только в адаптерном слое»
-- `useAdapterContext` also owns the context's lifetime: its effect cleanup destroys the context (`useAdapter` doesn't). React may set the effects of the same live component up again — StrictMode's extra cycle on mount, `<Activity>` on show. On such a setup the hook builds a new context with the factory from the latest render (`useEffectEvent`: props of the first render may have changed since) and re-renders the component with it. Without `ctrl` the instance is new, as on a fresh mount; with `ctrl` it is the same. Every context is destroyed exactly once, including one built but never rendered because the component unmounted first. The cleanup is the build's own arrow (`TBuilt.destroy`), not a closure created in the effect: a closure would hold the hook's scope, and with it the factory of the first render and the component's props
+- `useAdapterContext` owns the whole assembly. The insertion cleanup detaches it on removal or a change of layer. The layout cleanup stops the consumer and the passive cleanup releases the assembly. A child that read the parent layer keeps its registration through a synchronous effect replay. Otherwise the release completes in a microtask. This keeps late Suspense children from changing the parent's selection twice. Restoring a destroyed assembly uses the latest factory through `useEffectEvent`. Cleanup callbacks must release references to the original props.
 - `useAdapter` returns `{ ctrl, plugins, ref, bindRef, root, forwardProps, state }` — `root` = the root as a read-only source (`TRootSource`: subscription and snapshot) for `useRootElement`; `state` = exported props (incl. protected `classes`/`present`/`aria`/`dataset`/`attrs`) and plugin outputs, typed `TAdapterState<TInstance, TOutputs>` from the context type; `forwardProps` = `binding.forward(props)`: DOM attrs not consumed by the component (the surface consumes `ctrl`, `embedded`, `children` and prop, trigger, event and slot names)
 - `ref` — ref корня (`TRootRef`, `adapter/runtime/root-ref.class.ts`): `adapter.bindElement` (the context itself knows whether the bundle has `TElementPlugin`), then the same node goes to the consumer's `ref` prop — a function (with its React 19 cleanup) or an object, the way React would give it. It stays the same between renders, so a changed consumer `ref` doesn't rebind the root (no `removed` + `ready`). The same object is the source of `useRootElement` (`subscribe`, `getSnapshot` — arrow fields): subscribers hear only a change of the node itself, a destroyed ref keeps neither the node nor them, and the subscriber set is created with the first subscriber. `bindRef` only binds — for a root inside a wrapper (the table viewport, `toWrappedRootProps`), whose consumer `ref` goes to the wrapper (a11y.md, «`ref` потребителя — корень компонента»)
 - Core → React: `useSyncExternalStore(link.state.subscribe, link.state.getSnapshot)` — the render reads the immutable snapshot, the subscription happens at commit, and React compares the snapshot again after subscribing, so a core change between render and commit is not lost (the snapshot object stays the same while nothing changed, so nothing re-renders). `useEffect(() => link.inputs.full(props), [props, link])` = React → Core: the effect gets the full props set on every parent render, and `inputs.full` writes only the props whose value changed since the previous set (the input cell compares by content with `sameValue`, the same rule as the state: an array literal like `value={['a', 'b']}` is a new object on every render, not a change), so a repeated prop doesn't roll back what the core or code through the instance changed since. The input memory starts from the props the context was assembled with, so the first `inputs.full` writes nothing that the assembly already applied. When the context is rebuilt, `useAdapter` binds the new one (`adapter.connect(ReactProfile)`) and `useSyncExternalStore` switches to its store: a rebuild is a mount like any other, and the assembly applies the props again
-- Events: `binding.events.listen` in `useLayoutEffect` (so rAF `ready` from TElementPlugin isn't missed); the receiver is `TEventCallbacks.sink` (`adapter/runtime/event-callbacks.class.ts`), an arrow field of an object that holds the latest render's `props`, and the callback is read from them. Not a closure in the hook body: React keeps the cleanup of the first commit for the whole mount, and a closure holds the whole scope of its render with that render's props (AGENTS.md, «Адаптер обязан адаптировать»)
+- `useLayoutEffect` подписывает связку до `ready`. `useInsertionEffect` обновляет обработчики на коммите. До него прежний контроллер по-прежнему может отменить действие. `detach` завершает подписку.
 - Корень раскладывает `toRootProps` в одном порядке для всех компонентов: наборы ядра (`attrs`, `aria`, `dataset` — в порядке шаблона Vue), поверх — атрибуты снаружи, как у Vue, класс и стиль — `toRootLayout`, `ref` адаптера — последним: в React 19 `ref` — обычный проп, и `ref` потребителя из атрибутов выбил бы привязку к `TElementPlugin` (AGENTS.md, «Третий набор: `attrs`»). Стиль идёт слоями: выход плагина раскладки (`layout_styles`), поверх него стиль-выход самого компонента — стиль, который считает ядро (`fractionStyle` у ProgressSpinner); имя выхода у каждого компонента своё, и его называет разметка последним аргументом `toRootProps`, как наборы ядра, — затем место элемента коллекции (`order`), стиль потребителя и `display: none` скрытого корня. Имена по-CSS (`z-index`) раскладка переводит в camelCase, пользовательские свойства (`--*`) ставит как есть
 - Collections (ListBox, Tabs, Accordion, RadioGroup, Table, Pagination): `useSetupListBox` собирает два контекста одной фабрикой — `ListBoxDescriptor` и `ListBoxCollectionDescriptor` на общем наборе, с `TCollectionExtension` и `TDragAndDropCollectionExtension` на лифте компонента; разметка отдаёт слой детям через `Elevate`. Элемент (`ListBox.Item`) собирает свой контекст и фасада с `TCollectionItemExtension` и входит в коллекцию, когда хук принимает контексты при коммите, а не на рендере; пересобранный владелец — новый движок, и элемент пересобирается, потому что сменилось прочитанное через лифт. Цена: серверная разметка и первый кадр элемента из разметки — без того, что пишет ему коллекция; список из данных сервер рисует полностью (AGENTS.md, «Элемент входит в коллекцию при монтировании, а не при сборке»). Tabs и Accordion собраны тем же рецептом; `Elevate` у Tabs оборачивает и список, и слот `content`: панель (`Tabs.Content`) собирает свой контекст и фасада с `TTabsContentBindingExtension` на лифте компонента и находит таб разметки, когда хук принимает её контексты, — табы, стоящие в документе раньше, к этому времени уже в коллекции. Действие части по клику — активация таба, выбор опции, закрытие крестиком — нативный слушатель на узле части (`useClickAction`), а не `onClick`: React делегирует его корню, и он шёл бы после нативных слушателей `TActionPlugin` на корнях таба и набора — их `action:press` приходил бы раньше активации. Крестик таба гасит всплытие в том же слушателе, иначе нажатие по крестику дало бы корням `action:press` (packages/ui/react/AGENTS.md, «Клик части»). RadioGroup — тот же рецепт без drag-and-drop: радио одной группы стоят где угодно в разметке, поэтому и места в коллекции (`order`) у корня радио нет: из фасада `useSetupRadioGroupItem` отдаёт разметке только отметку (`active`). Отметку радио проводит поле адаптера (`NativeInput`), выбор пользователя приходит его `onChange` — как `@change` у Vue. React выводит `onChange` радио из клика и сверяет его с отметкой, записанной в узел, а с соседа отметку снимает браузер без записи свойства, — поэтому поле пишет отметку в узел на каждую смену состояния ядра, даже совпавшую с узлом (текст — только разошедшийся: запись того же текста сбросила бы каретку). Table — тот же рецепт с окном `Virtual` и без drag-and-drop: строки (`Table.Row`) входят в коллекцию лифтом при коммите, заголовок колонки (`Table.Column`) — один контекст над экземпляром колонки, без фасада. Чекбоксы колонки выбора — экземпляры, которые держит таблица, и ключ CheckBox над ними — сам экземпляр: пересобранная строка (StrictMode, `<Activity>`) отпускает чекбокс и берёт у таблицы новый, пересобранная таблица без движка снаружи — новый «выбрать все», а компонент собирается над `ctrl` один раз за монтирование. Pagination — тот же рецепт без drag-and-drop и без элементов разметки: страницы окна кладёт в коллекцию расширение пагинации ещё при сборке, поэтому окно и текущая есть и в серверной разметке, а разметка рисует по внутренней части `PaginationItem` на страницу окна (`cells`); текущей страницу делает активация коллекции по нажатию, как таб
 - Overlays (Popover, Tooltip, Dialog, Drawer): разметка — шаблоны Vue один к одному, поведение — плагины слоя оверлея. Popover и Tooltip отдают своему Frame якорем корень значением рендера — `useRootElement` в `useSetupPopover` и `useSetupTooltip`, как `:anchor_anchor="rootElement"` у Vue: на сервере и до коммита якоря нет, после коммита и после смены тега — свой корень. Dialog и Drawer рисуют подложку и панель соседями в `Teleport` адаптера; стиль слоя и скрытие подложки кладёт та же раскладка корня (`toRootLayout`), что и панели, а `ref` потребителя получает панель от ref корня сам — аналога `exposeRoot` у Vue не нужно. Портал `Teleport` рисует в свою обёртку — обычный `div` со стилем `display: contents`, один контейнер на всё монтирование, — а Teleport двигает её: в цель, с `contained` — в узел места (такой же `div`, его React рисует перед порталом), без цели — вон из документа. Поэтому смена `contained` и цели (Drawer, Frame, а с ним Popover) переносит панель тем же узлом, с содержимым; один раз панель собирается заново, только если начала на месте после серверной разметки и впервые уходит с места (docs/agents/overlay.md, «Телепорт — у каждого адаптера свой»)
@@ -1704,11 +1704,9 @@ There is no `adapter/static/`: React takes prop names from the descriptor types,
   имя `@Output` обязано быть валидным TS-идентификатором, `on`-префикса нет —
   его запрещает руководство Angular; префикс — т.к. на `(x)` у элемента
   Angular слушает и выход `x`, и событие DOM `x`, и он говорит, чьё событие, у
-  всей категории сразу), `useInputs`/`useBooleanInputs`/`useOutputs`
-  (**только для кодогенератора**: имена берутся из поверхности
-  `TSurface.of(descriptor, AngularProfile)`; `useBooleanInputs` — входы, чей
-  проп объявлен ровно `Boolean`; `useOutputs` отдаёт выход в паре с полным
-  именем события ядра — `soActionPress` и `action:press`);
+  всей категории сразу). Для генератора `codegen/surface.ts` получает из
+  `TSurface.of(descriptor, AngularProfile)` входы с признаком точного `Boolean`,
+  выходы с полным именем события ядра и выходы моделей.
   `createAngularAdapterContext` — сборка с локалью поддерева из DI и id
   монтирования приложения (`nextMountId`), в контексте инъекции компонента;
   контекст на чужом наборе (фасад коллекции) их не берёт;
@@ -1774,7 +1772,7 @@ Angular AOT статически анализирует декоратор: `inp
 Имена считаются заранее и сериализуются в `as const`-массивы.
 
 `manifest.ts` каждого компонента объявляет `name` + фабрику `descriptor`;
-`generate` прогоняет их через `useInputs`/`useOutputs`. Файлы закоммичены и
+`generate` получает их через `surfaceOf`. Файлы закоммичены и
 обновляются вручную — `npm run generate --workspace=@soxa-ui/angular` после
 правки дескриптора; CI проверяет дрейф.
 
@@ -1858,13 +1856,9 @@ Angular AOT статически анализирует декоратор: `inp
 потребителя (Angular подписывается на `instance[выход]` при создании
 шаблона) и подписка из кода, в том числе до `ngOnInit`.
 
-Приёмник событий ядра ставится в `ngOnInit`, как и раньше: `syncEvents`
-получает от базы поиск «эмиттер выхода, если он заведён» — собственное
-свойство под этим именем и `instanceof EventEmitter`, — и вызывает его на
-каждое событие. Поиск ничего не заводит: выход, который никто не читал,
-события не получает, отдавать его некому. Откладывать сам приёмник до
-первого чтения выхода незачем: шину участника обмен держит и так, ради
-подписки на состояние.
+В `ngOnInit` база подключает один обработчик к обмену. Он передаёт значения
+уже созданным эмиттерам и директиве форм. Для `valueChange` и потери фокуса
+форма использует тот же вызов. Чтение отдельного выхода создаёт его эмиттер.
 
 Заводит эмиттер `createOutput` в контексте инжектора компонента
 (`runInInjectionContext`). `EventEmitter` берёт из контекста `DestroyRef`, и
@@ -2389,7 +2383,7 @@ Svelte 5 на рунах. Структура зеркалит React, потом�
   раньше компонента: те же состояние, входы, события, приём и уничтожение, но
   без `ctrl` и привязки узла, и `forward` — что фасад оставляет из данных ему
   атрибутов, — и `joinBindings`, который сводит связку компонента с его
-  фасадами в одну: состояние одним видом (`joinState`, прокси), атрибуты
+  фасадами в одну: состояние одним видом (`collectionState`, прокси), атрибуты
   последнего фасада (цепочкой от остатка компонента), `ctrl` и корень
   компонента. Расширение `.svelte.ts` обязательно там, где используются руны
   (`$state`, `$effect`, `$derived`). Там же
@@ -2466,7 +2460,7 @@ Svelte 5 на рунах. Структура зеркалит React, потом�
   поле; его панель — Frame, и на сервере её нет.
   Петля — по ключу записи: записи `drawn` и ячейки строки новые на каждую
   смену, а узел живого ключа `{#each}` оставляет на месте и отдаёт ему новую
-  запись. Своей границы перерисовки, как `withRenderBoundary` у React и
+  запись. Своей границы перерисовки, как `memo` у React и
   `_TableRowCells` у Vue, ячейкам не нужно: выбор строки меняет её атрибуты,
   а содержимое ячейки читает только ячейку и сниппет `cell`. Table — тот же
   рецепт, что ListBox, с
@@ -2592,9 +2586,8 @@ Svelte 5 на рунах. Структура зеркалит React, потом�
   а `resolveSlot` по узлам; `relaySlot` — проброс слота элемента коллекции
   владельцем, scope элемента и сам элемент в нём — живыми полями;
   `chainHandler` — своё, затем обработчик потребителя, и в форме пары
-  `[handler, data]`; `hydration.ts` (вне бочки) — окна гидратации: открыто ли
-  окно (`hydrating`) и мемо, которое держит прежнее до конца окна
-  (`createHeldMemo`), одно на раскладку и на ветки и петли.
+  `[handler, data]`. `hydration.ts` определяет окно гидратации и удерживает
+  изменения внешних атрибутов до его завершения (`createAttributes`).
 - `adapter/runtime/` — `useAdapter` поверх связки
   `adapter.connect(SolidProfile)` (callback-ref корня `ref` и его половины:
   `bindRef` — только привязка к `TElementPlugin`, `consumerRef` — только `ref`
@@ -2605,13 +2598,9 @@ Svelte 5 на рунах. Структура зеркалит React, потом�
   события, приём и уничтожение, но без `ctrl` и привязки узла, и `forward` —
   что фасад оставляет из данных ему атрибутов, — и `joinBindings`, который
   сводит связку компонента с его фасадами в одну: состояние одним видом
-  (`joinState`, прокси поверх обоих состояний), атрибуты последнего фасада
+  (`collectionState`, прокси поверх обоих состояний), атрибуты последнего фасада
   (одним мемо, цепочкой от остатка компонента), `ctrl` и привязка узла —
-  компонента; `KeyedFor` — петля
-  по ключу записи;
-  `flow.ts` (вне бочки: имена как у Solid) — `Show`, `For` и `Index`
-  компонентов: вне окна гидратации это примитивы Solid, а сменившееся в окне
-  они строят и снимают после него;
+  компонента.
   `Root` — корень компонента по `tag` (строка или компонент Solid) без
   прокси и лишних вычислений `Dynamic`; `rootTag` — тег для него;
   `createPartNode` и `createPartNodes` — узлы частей без экземпляра (поле
@@ -2637,38 +2626,24 @@ Svelte 5 на рунах. Структура зеркалит React, потом�
 
 ### Solid-специфика
 
-- **Состояние — `createStore`, а не сигнал.** Store даёт реактивность на уровне
-  отдельных свойств, поэтому изменение одного пропа не перерисовывает всё, что
-  читает остальные. Запись — merge-формой `setState({ [name]: value })`:
-  путевая форма `setState(name, value)` трактовала бы значение-функцию как updater.
+- `TBindingState` хранит неглубокие значения. Сигнал создаётся при первом
+  отслеживаемом чтении ключа. Конец такта обмена публикует накопленные
+  изменения одним `batch`. При гидратации читатели оповещаются после окна.
 - **props не деструктурируются** — это объект геттеров. Несъеденные пропсы
   отбирает `forward` связки, общий с React и Svelte (здесь — в `createMemo`),
-  остальное читается напрямую. Поэтому проброс событий не нуждается в обёртке
-  вроде `TEventCallbacks` из React: колбэк читается из `props` в момент события.
+  остальное читается напрямую. Колбэк берётся из props при доставке события.
 - **Жизненный цикл — `onCleanup`**, подписки снимаются при уничтожении
   реактивного владельца.
 - **Атрибуты корня — мемо `createRootProps`**: спред читает их по одному, и
   мемо считает раскладку раз на смену. Имена HTML и `null` Solid понимает сам,
   стиль ставит по свойствам и не стирает того, что плагины пишут в узел сами.
-  Пока Solid гидратирует, в узлы он не пишет, а спред запоминает пропущенное
-  как записанное, поэтому мемо, пересчитанное во время гидратации, отдаёт то,
-  что уже в узле, а сменившееся за неё спред дописывает после
-  (`docs/agents/collections.md`, «Цена»). Окно гидратации — не только
-  основное: границу `Suspense`, которую сервер дослал потоком, браузер
-  гидратирует, когда пришли её данные, а остров — своим `hydrate()`, и мемо
-  держит то, что в узле, в любом окне — и собранное раньше него. Атрибуты
-  внутреннего узла (`for` подписи Field, `aria` поля на `<input>`) удерживает
-  так же аксессор `createPartProps`; спред на узле разметки мимо помощников
-  ловит блок eslint `soxa/solid-part-props`.
-- **Ветки и петли — `Show`, `For` и `Index` адаптера** (`adapter/runtime/flow.ts`)
-  и `KeyedFor`. В окне гидратации Solid структуру не меняет: новый узел ищет по
-  ключу текущего окна (`Hydration Mismatch`), а снятие узла пропускает. Вход
-  элемента — ниже по разметке или за границей `Suspense`, досланной потоком, —
-  меняет структуру, собранную раньше: панель таба, слот пустого списка, тосты
-  региона. Мемо условия и мемо отображения у примитивов адаптера держат
-  прежнее до конца окна, первое значение — живое (`docs/agents/collections.md`,
-  «Цена»). Импорт веток и петель из `solid-js` в компонентах ловит блок eslint
-  `soxa/solid-components-flow`.
+  `createAttributes` сохраняет первое чтение до окончания гидратации,
+  чтобы спред получил пропущенные изменения внешних атрибутов. Изменения
+  от связки, включая поздний `Suspense`, публикует `TBindingState`.
+- `Show`, `For` и `Index` импортируются из `solid-js`. При гидратации запросы
+  на отмену синхронны. Обычные уведомления на сервере пропускаются, на клиенте
+  доставляются в порядке поступления после гидратации. При снятии связки
+  её очередь очищается. Проверки в `consumer.hydration.spec.tsx`.
 - **DOM-биндинг — callback-ref** (`ref={binding.ref}`), как в React, —
   последним, после спреда раскладки: `ref` потребителя из атрибутов не выбьет
   привязку корня. Корень `ref` потребителя отдаёт он же, тем же вызовом, у
@@ -2722,7 +2697,7 @@ Svelte 5 на рунах. Структура зеркалит React, потом�
   сравнивал бы по ссылке и пересоздавал бы узлы вместе с фокусом поля и
   слотами. Где у Vue ключ — место (`:key="index"`, номер звезды, месяц сетки,
   день недели), петля идёт по месту — `Index` Solid; окно пагинации —
-  `KeyedFor` по ключу места (`cell.key`), части поля даты — по ключу части
+  `For` по ключу места (`cell.key`), части поля даты — по ключу части
   (тип части, у разделителя — место в формате), недели — по первой дате,
   ячейки — по дате. День — `Show` по элементу ячейки (`keyed`: `ctrl` день
   читает при сборке), без него — `td` заполнителя.
@@ -2764,13 +2739,11 @@ Svelte 5 на рунах. Структура зеркалит React, потом�
   коллекции два (свой и фасада), и элемент входит в коллекцию на `attach()` в
   `useAdapter`, на сервере тоже. Слоя `TDrafts` и пересборки, как у React,
   нет. Элементы из данных — `<For>` по `shown`: элементы — экземпляры, и
-  ссылка на них устойчива. У ListBox, Select и строк Table — `KeyedFor` по
-  `drawn`, с распорками окна: записи `drawn` новые на каждую смену, и
-  `<For>`, сравнивая их по ссылке, пересоздавал бы все элементы вместе с
-  узлами и фокусом; у ячеек строки — `KeyedFor` по колонке ячейки, по той же
-  причине. Заголовки
+  ссылка на них устойчива. У ListBox, Select и строк Table `For` получает
+  устойчивые ключи. Реактивный индекс указывает на актуальную запись.
+  Для ячеек со слотом ключ объединяет колонку и тег ячейки. Заголовки
   колонок — `<For>` по `shownColumns`: колонки — экземпляры. Своей границы
-  перерисовки, как `withRenderBoundary` у React и `_TableRowCells` у Vue,
+  перерисовки, как `memo` у React и `_TableRowCells` у Vue,
   ячейкам не нужно: выбор строки меняет её атрибуты, а содержимое ячейки
   читает только ячейку и слот `cell`. Table — тот же рецепт, что ListBox, с
   окном `Virtual` и без drag-and-drop; `Virtual` — обёртка без узла, слой
@@ -2786,7 +2759,7 @@ Svelte 5 на рунах. Структура зеркалит React, потом�
   контекста на одном `useElevator()` — фасад пункта читает `up()`, коллекцию
   меню над ним, фасад меню пишет `down()`, — и панель в своём `Elevate`.
   Пункты из данных — одна функция на меню и подменю (`drawItems` в модуле
-  подменю: оно рисует ею и свои уровни): `KeyedFor` по ключу секции —
+  подменю: оно рисует ею и свои уровни): `For` по ключу секции —
   записи `sections` новые на каждую смену, — `<For>` по пунктам секции и
   подменю из данных — `Show` по записи (`keyed`): запись у пункта устойчива,
   а `ctrl` и `engine` подменю читает при сборке.
@@ -2852,9 +2825,8 @@ Svelte 5 на рунах. Структура зеркалит React, потом�
   своему — тексту, отметке, крестику, стрелке, — как у Vue и React. Живой
   scope элемента проброс сливает с элементом живыми полями: спред прочёл бы
   scope в теле проброса и перезапускал бы слот владельца на каждый выбор.
-- **Состояние двух контекстов — прокси (`joinState`)**, а не геттеры по
-  ключам, как у Svelte: ключа со значением `undefined` в сторе Solid нет
-  вовсе, и свойство, незаданное к сборке, в вид не попало бы.
+- `collectionState` читает ключ у первого объявившего его источника. Владелец
+  имеет приоритет над фасадами, включая сброс в `undefined`.
 - **Серверный рендер** проверяет отдельный проект тестов
   (`*.server.spec.tsx`, `solid({ ssr: true })`, `renderToString`), гидратацию
   — третий (`*.hydration.spec.tsx`, JSX с метками гидратации): разметку
@@ -2893,11 +2865,13 @@ Svelte 5 на рунах. Структура зеркалит React, потом�
   компонент, и для приложения).
 - `adapter/runtime/` — `useAdapter` поверх связки
   `adapter.connect(WebcProfile)` (о пропе ядра она сообщает элементу колбэком
-  `onUpdate`, событие ядра уходит `CustomEvent` с элемента; событие «до», чей
-  аргумент `TActionEvent`, — отменяемое, как событие DOM:
-  `event.preventDefault()` отменяет и событие ядра, а `detail` — оно само;
+  `onUpdate`). Обмен направляет запрос с первым аргументом `TActionEvent`
+  в синхронный обработчик. Он отправляет отменяемое `CustomEvent` с элемента.
+  `event.preventDefault()` отменяет действие ядра. При одном аргументе
+  `detail` содержит его, при нескольких — все аргументы. Обычные события
+  и модели приходят в обработчик уведомлений. У `useAdapter`
   состояние связки — свойства инстанса с выходами плагинов дескриптора,
-  `TBindingState` с `TOutputs`, как у Angular),
+  `TBindingState` с `TOutputs`, как у Angular. Здесь же находятся
   `useCollectionAdapter` (связка фасада коллекции — без `ctrl` и узла) и
   `joinBindings` (две связки коллекционного компонента — одной, как у
   Angular, а у пункта с подменю — три: свой, фасад элемента и фасад
@@ -3955,7 +3929,7 @@ setup(props, { emit }) {
      - onBeforeUpdate with a new vnode from the parent → inputs.full(props) (changes only)
      - adapter.attach(), then events.listen → emit, update:<prop> for v-model included
      - rootElement watch → adapter.bindElement → TElementPlugin
-     - onUnmounted: unsubscribe, adapter.destroy()
+     - detach: unsubscribe. onUnmounted: adapter.destroy()
      ↓
   3. Return the view: { ctrl, plugins, rootElement } and the record, one Proxy
      (a collection: joinBindings(owner, ...facades); own values: extendBinding)
@@ -4076,9 +4050,9 @@ Framework-agnostic dependency injection:
 | @soxa-ui/plugins        | `TBasePlugin`, `TPluginBundle`, `IPlugin`, `IPluginContext`, `IPluginBundle`; plugin classes (`TElementPlugin`, `TReadyPlugin`, `TActionPlugin`, `TAriaPlugin`, `TAnchorPlugin`, `TDismissPlugin`, list, select, tabs and collection plugins, …); `toCssValue`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | @soxa-ui/vue            | Vue components (`Button`, `CheckBox`, …; collections with parts — `Tabs` with `Tabs.Item` / `Tabs.Content` and flat `TabsItem` / `TabsContent`; `Base*` declarations) + adapter (`createVueAdapterContext`, `useAdapter`, `useCollectionAdapter`, `joinBindings`, `extendBinding`, `useProps`, `useEmits`, `useExpose`, `exposeRoot`, `VueProfile`, `VueNaming`, `roleIcon`, `useSplitAttrs`, `TVueElevator`, `VueElevatorFactory`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | @soxa-ui/react          | Components (`Button`, `ComponentView`, …; collections with parts — `ListBox` with `ListBox.Item`, `Tabs` with `Tabs.Item` / `Tabs.Content`, `Accordion` with `Accordion.Item`, `RadioGroup` with `RadioGroup.Item`, `Table` with `Table.Column` / `Table.Row`, and flat `ListBoxItem`, `TabsItem`, `TabsContent`, `AccordionItem`, `RadioGroupItem`, `TableColumn`, `TableRow`), `useComponent`, `useAdapterContext`, `useAdapter`, `useCollectionAdapter`, `ReactProfile`, `ReactNaming`, `TReactElevator`, `Elevate`, `renderSlot`, `toAriaProps`, `toRootProps`, `toWrappedRootProps`, prop types (`UseProps`, `UseDomProps`, `EventProps`, `SlotProps`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| @soxa-ui/angular        | `TButtonComponent`, `TComponentViewComponent`, `TComponentComponent`, `TIconComponent`, `TProgressSpinnerComponent`, `TProgressLinearComponent`, `TSkeletonComponent`, `TFrameComponent`, `TLabelComponent`, `TInputComponent`, `TCheckBoxComponent`, `TSwitchComponent`, `TSliderComponent`, `TRatingComponent`, `TScrollerComponent`, `TPaginationComponent` (its page is an internal part), `TRadioGroupComponent` / `TRadioGroupItemComponent`, `TListBoxComponent` / `TListBoxItemComponent`, `TTabsComponent` / `TTabsItemComponent` / `TTabsContentComponent`, `TAccordionComponent` / `TAccordionItemComponent`, `setupXxx`, generated names and surfaces (`ButtonInputNames` / `ButtonOutputNames` / `TButtonSurface`, …), `createAngularAdapterContext`, `useAdapter` / `useCollectionAdapter` / `joinBindings`, `TInputValue` / `TOutputEmitter`, `TComponentBase`, `TRootSpec`, `SlotDirective`, `RoleIconDirective`, `LocaleProviderDirective`, `AngularProfile`, `AngularNaming`, `useInputs` / `useOutputs`, `TAngularElevator`, `AngularElevatorFactory`, `provideElevator`                                                                                                                                                                                                                                                                                                                |
+| @soxa-ui/angular        | `TButtonComponent`, `TComponentViewComponent`, `TComponentComponent`, `TIconComponent`, `TProgressSpinnerComponent`, `TProgressLinearComponent`, `TSkeletonComponent`, `TFrameComponent`, `TLabelComponent`, `TInputComponent`, `TCheckBoxComponent`, `TSwitchComponent`, `TSliderComponent`, `TRatingComponent`, `TScrollerComponent`, `TPaginationComponent` (its page is an internal part), `TRadioGroupComponent` / `TRadioGroupItemComponent`, `TListBoxComponent` / `TListBoxItemComponent`, `TTabsComponent` / `TTabsItemComponent` / `TTabsContentComponent`, `TAccordionComponent` / `TAccordionItemComponent`, `setupXxx`, generated names and surfaces (`ButtonInputNames` / `ButtonOutputNames` / `TButtonSurface`, …), `createAngularAdapterContext`, `useAdapter` / `useCollectionAdapter` / `joinBindings`, `TInputValue` / `TOutputEmitter`, `TComponentBase`, `TRootSpec`, `SlotDirective`, `RoleIconDirective`, `LocaleProviderDirective`, `AngularProfile`, `AngularNaming`, `TAngularElevator`, `AngularElevatorFactory`, `provideElevator`                                                                                                                                                                                                                                                                                                                                            |
 | @soxa-ui/svelte         | `Button`, `ComponentView`, `setupXxx`, `useAdapter`, `SvelteProfile`, `SvelteNaming`, `TSvelteElevator`, `useElevator`, prop types (`UseProps`, `UseDomProps`, `EventProps`, `SlotProps`, `TSnippetSlots`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| @soxa-ui/solid          | `Button`, `ComponentView`, `Icon`, `Frame`, `ProgressSpinner`, `ProgressLinear`, `Skeleton`, `Slider`, `Rating`, `Scroller`, `DateInput`, `DatePicker`, `Pagination` (its page is an internal part), `Virtual`, collections with parts (`ListBox` with `ListBox.Item`, `Tabs` with `Tabs.Item` / `Tabs.Content`, `Accordion` with `Accordion.Item`, `RadioGroup` with `RadioGroup.Item`, `Tags` with `Tags.Item`, `Select` with `Select.Item` / `Select.Group`, `Calendar` with `Calendar.Item`, `Table` with `Table.Column` / `Table.Row`, and flat `ListBoxItem`, `TabsItem`, `TabsContent`, `AccordionItem`, `RadioGroupItem`, `TagsItem`, `SelectItem`, `SelectGroup`, `CalendarItem`, `TableColumn`, `TableRow`), `setupXxx`, `createSolidAdapterContext`, `useAdapter`, `useCollectionAdapter`, `joinBindings`, `joinState`, `LocaleProvider`, `Teleport`, `KeyedFor`, `roleIcon`, `createRootProps`, `createWrappedRootProps`, `toRootProps`, `rootTag`, `SolidProfile`, `SolidNaming`, `TSolidElevator`, `useElevator`, `Elevate`, `renderSlot`, `resolveSlot`, `liveScope`, `relaySlot`, `ResolvedSlot`, `chainHandler`, prop types (`UseProps`, `UseDomProps`, `EventProps`, `SlotProps`)                                                                                                                                                                                                        |
+| @soxa-ui/solid          | `Button`, `ComponentView`, `Icon`, `Frame`, `ProgressSpinner`, `ProgressLinear`, `Skeleton`, `Slider`, `Rating`, `Scroller`, `DateInput`, `DatePicker`, `Pagination` (its page is an internal part), `Virtual`, collections with parts (`ListBox` with `ListBox.Item`, `Tabs` with `Tabs.Item` / `Tabs.Content`, `Accordion` with `Accordion.Item`, `RadioGroup` with `RadioGroup.Item`, `Tags` with `Tags.Item`, `Select` with `Select.Item` / `Select.Group`, `Calendar` with `Calendar.Item`, `Table` with `Table.Column` / `Table.Row`, and flat `ListBoxItem`, `TabsItem`, `TabsContent`, `AccordionItem`, `RadioGroupItem`, `TagsItem`, `SelectItem`, `SelectGroup`, `CalendarItem`, `TableColumn`, `TableRow`), `setupXxx`, `createSolidAdapterContext`, `useAdapter`, `useCollectionAdapter`, `joinBindings`, `LocaleProvider`, `Teleport`, `For`, `roleIcon`, `createRootProps`, `createWrappedRootProps`, `toRootProps`, `rootTag`, `SolidProfile`, `SolidNaming`, `TSolidElevator`, `useElevator`, `Elevate`, `renderSlot`, `resolveSlot`, `liveScope`, `relaySlot`, `ResolvedSlot`, `chainHandler`, prop types (`UseProps`, `UseDomProps`, `EventProps`, `SlotProps`)                                                                                                                                                                                                                          |
 | @soxa-ui/webc           | `<button is="so-button">` (`TButtonElement`), `<div is="so-component-view">` (`TComponentViewElement`), `<span is="so-icon">` (`TIconElement`), `<span is="so-progress-spinner">` (`TProgressSpinnerElement`), `<div is="so-skeleton">` (`TSkeletonElement`), `<so-locale-provider>` (`TLocaleProviderElement`), `setupXxx`, templates (`buttonTemplate`, `componentViewTemplate`, `iconTemplate`, `progressSpinnerTemplate`, `skeletonTemplate`), `SoxaElement`, `TRootSpec`, `defineElement`, `createWebcAdapterContext`, `useAdapter`, `HOST_PROPS`, `bind`, `roleIcon`, `drawRoleIcon`, `WebcProfile`, `WebcNaming`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | @soxa-ui/theme-base     | CSS: `src/index.css` as source — the shared layer every theme imports first (reset of the library nodes, direction sign, structure of the parts); `theme-variables.json` — the variable contract; `@soxa-ui/theme-base/setup` — the layout plugins `TTabsViewPlugin`, `TTableHeadPlugin`, `TToastsFrontPlugin`, installed by a theme in its `defineTheme`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | @soxa-ui/theme-oren     | CSS: `dist/index.css` (built by `npm run build --workspace=@soxa-ui/theme-oren`); types: `index.d.ts` — theme values of the appearance registries; `@soxa-ui/theme-oren/setup` — the theme object for `useTheme`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |

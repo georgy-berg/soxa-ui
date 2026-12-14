@@ -1,7 +1,7 @@
 import { StepperContentDescriptor, TStepperContentExtension } from '@soxa-ui/setup'
 import type { IStepperContent } from '@soxa-ui/core'
 import { createWebcAdapterContext, useAdapter, type TUpdateListener } from '../../../adapter'
-import { createWebcElevator } from '../../../adapter/elevator'
+import { createWebcElevator } from '../../../adapter/elevator/factory'
 
 export function setupStepperContent(
 	host: HTMLElement,

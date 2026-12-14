@@ -1,24 +1,8 @@
 /**
- * Компонент над `ctrl` и движком снаружи не оставляет на них ничего — ни после
- * размонтирования, ни после сборок, которые React выбросил.
- *
- * `ctrl` и движок, переданные снаружи, живут дольше монтирования. Обычное
- * снятие освобождает их само: плагины снимают свои подписки, а фасады и
- * item-адаптеры держат движок, только пока их слушают (`TEvented`). Но React
- * собирает компонент на рендере и вправе выбросить рендер, ничего не сообщив:
- * сосед в той же группе `Suspense` ждёт данных. У выброшенной сборки нет ни
- * эффектов, ни `destroy()`, а её плагины уже подписаны. Поэтому следующая
- * сборка того же `ctrl` или движка сначала уничтожает непринятую (`TDrafts`).
- *
- * Идёт по всем компонентам адаптера: компонент без строки в таблице роняет
- * сторож. Каждый — тремя сценариями: три монтирования подряд, `StrictMode`
- * (лишний цикл эффектов) и `Suspense` (две выброшенные сборки).
- *
- * Движок без `ctrl` — своя группа: каждое монтирование собирает своего
- * владельца, и привязку владельца к движку держит последнее принятое. Смена
- * `key`, она же в `Suspense` и два живых компонента на одном движке: ошибки
- * нет, сборки, которые React отбросил, привязку не берут, снятие держателя
- * отдаёт её предыдущему живому, а на шинах движка после снятия ничего.
+ * External controllers and engines outlive their React components. Track the
+ * actual subscriptions left behind after repeated mounts, StrictMode replays
+ * and Suspense, including abandonment without another render. A shared engine
+ * belongs to its latest accepted owner until that owner unmounts.
  */
 
 import { describe, it, expect, vi } from 'vitest'
@@ -364,6 +348,31 @@ async function renderSuspended(node: ReactNode): Promise<() => void> {
 
 	return unmount
 }
+
+it('releases the external controller when Suspense is removed without a retry', async () => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+
+	try {
+		const ctrl = new TButton()
+		const live = watchBuses([ctrl.events])
+		const unmount = await render(
+			<Suspense fallback="Waiting">
+				<Button ctrl={ctrl} />
+				<Wait promise={new Promise<void>(() => {})} />
+			</Suspense>,
+		)
+
+		expect(document.body.textContent).toContain('Waiting')
+		expect(live()).toContain('change:focused')
+
+		unmount()
+		vi.advanceTimersByTime(1000)
+
+		expect(live()).toEqual([])
+	} finally {
+		vi.useRealTimers()
+	}
+})
 
 const SCENARIOS: Readonly<Record<string, TScenario>> = {
 	'три монтирования подряд': async (node) => {

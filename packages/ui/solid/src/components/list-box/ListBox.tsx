@@ -1,8 +1,7 @@
-import type { Accessor, JSX } from 'solid-js'
+import { Show, For, type Accessor, type JSX } from 'solid-js'
 import type { IListBoxItem, TDrawnEntry, TDrawnSection } from '@soxa-ui/core'
 import {
 	Elevate,
-	KeyedFor,
 	ResolvedSlot,
 	createPartProps,
 	createRootProps,
@@ -11,7 +10,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { ListBoxItem } from './item'
 import { ListBoxGroup } from './group'
 import { setupListBox } from './setup.component'
@@ -45,6 +43,7 @@ export type TListBoxBinding = Pick<
 /** List box markup over its binding. */
 export function renderListBox(binding: TListBoxBinding, props: ListBoxProps): JSX.Element {
 	const state = binding.state
+	const sections = () => state.drawnSections ?? []
 	const root = createRootProps(() => ({
 		state,
 		sets: [state.attrs, state.dataset],
@@ -84,9 +83,9 @@ export function renderListBox(binding: TListBoxBinding, props: ListBoxProps): JS
 
 	/** Записи секции по порядку — по ключу записи. */
 	const drawEntries = (section: Accessor<TDrawnSection<IListBoxItem>>) => (
-		<KeyedFor each={section().entries} by={(entry) => entry.key}>
-			{drawEntry}
-		</KeyedFor>
+		<For each={section().entries.map((entry) => entry.key)}>
+			{(_, index) => drawEntry(() => section().entries[index()])}
+		</For>
 	)
 
 	/** Первая ли секция: перед ней разделителя нет. */
@@ -120,9 +119,9 @@ export function renderListBox(binding: TListBoxBinding, props: ListBoxProps): JS
 						<ResolvedSlot
 							content={props.children}
 							fallback={
-								<KeyedFor each={state.drawnSections} by={(section) => section.key}>
-									{drawSection}
-								</KeyedFor>
+								<For each={sections().map((section) => section.key)}>
+									{(_, index) => drawSection(() => sections()[index()])}
+								</For>
 							}
 						/>
 						<Show when={state.shown?.length === 0}>{renderSlot(props.empty)}</Show>

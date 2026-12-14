@@ -10,7 +10,7 @@
 // and the native classes, so it comes before any registration — the locale
 // provider registers without the element base
 import '@ungap/custom-elements'
-import { TPlaceContext } from '../context'
+import { TPlaceContext } from '../context/place-context.class'
 import { TDeferral } from './deferral'
 
 type TBuiltIn = {

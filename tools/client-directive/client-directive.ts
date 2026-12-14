@@ -31,7 +31,7 @@ import { specifiersOf } from '../published-imports/published-imports.ts'
  *   owner: a Server Component writes `Tabs.Item` as a Client Component does.
  *   With the mark on the module of parts it would get the owner as a
  *   reference of that module, without the parts. Every argument is a name,
- *   since a call there (`withRenderBoundary(Impl)`) would call a reference on
+ *   since a call there (`bounded(Impl)`) would call a reference on
  *   the server, and a reference throws when called: a module with any other
  *   code stays a client one, and its parts are gone again.
  *

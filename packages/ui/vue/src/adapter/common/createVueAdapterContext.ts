@@ -1,21 +1,38 @@
-import { inject, toRaw, useId } from 'vue'
+import { getCurrentInstance, inject, toRaw, useId } from 'vue'
 import {
 	createAdapterContext,
 	TCollectionPreparation,
 	collectionPreparationConfig,
-	type IAdapterContextConfig,
-	type IAdapterContextOptions,
+	collectionInitialSourceOf,
 } from '@soxa-ui/setup'
 import { LOCALE_KEY } from '../locale/key'
-import { VueElevatorFactory } from '../elevator'
-import { initialAssemblyProps } from '../runtime/collection-initial'
+import { VueElevatorFactory } from '../elevator/factory'
 
-/**
- * Опции и конфиг — те же, что у `createAdapterContext`: setup их экспортирует,
- * и копии здесь больше нет. Имена оставлены прежними — их ждут компоненты.
- */
-export type IVueAdapterContextOptions<TInstance extends object> = IAdapterContextOptions<TInstance>
-export type IVueAdapterContextConfig = IAdapterContextConfig
+/** Vue's generated Boolean defaults are not explicitly supplied model inputs. */
+function initialAssemblyProps<T extends object>(props: T): T {
+	const source = collectionInitialSourceOf(VueElevatorFactory)
+	const ctrl: unknown = toRaw(Reflect.get(props, 'ctrl'))
+
+	if (
+		Reflect.get(props, 'initial') === undefined &&
+		(typeof ctrl !== 'object' || ctrl === null || source?.ordinal(ctrl) === undefined)
+	)
+		return props
+
+	const raw = getCurrentInstance()?.vnode.props ?? {}
+
+	return new Proxy(props, {
+		get(target, key, receiver) {
+			if (typeof key !== 'string') return Reflect.get(target, key, receiver)
+
+			const kebab = key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase())
+
+			return Object.hasOwn(raw, key) || Object.hasOwn(raw, kebab)
+				? toRaw(Reflect.get(target, key, receiver))
+				: undefined
+		},
+	})
+}
 
 /** Снимает Vue-прокси со значений верхнего уровня объекта, не заглядывая внутрь. */
 function stripTopLevelProxies<T extends object>(value: T): T {
@@ -55,7 +72,7 @@ export const createVueAdapterContext: typeof createAdapterContext = (descriptor,
 		descriptor,
 		{
 			...options,
-			ctrl: options.ctrl !== undefined ? toRaw(options.ctrl) : undefined,
+			ctrl: toRaw(options.ctrl),
 			options:
 				options.options !== undefined ? stripTopLevelProxies(options.options) : undefined,
 			mountId: options.mountId ?? useId(),

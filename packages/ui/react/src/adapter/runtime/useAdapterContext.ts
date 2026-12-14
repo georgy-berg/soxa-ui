@@ -1,13 +1,21 @@
 /**
  * useAdapterContext — keeps the component's contexts between renders and owns
  * their whole life: assembly on the first render, acceptance at the commit,
- * reassembly when the effect is set up again, destruction in its cleanup. The
- * first moment of the teardown, `detach`, is the layout cleanup of the
- * consumer's subscription (`TEventCallbacks.release`). AGENTS.md (React),
- * «Срок жизни контекста».
+ * and removal on a committed change of layer or unmount. An effect replay
+ * can repeat without changing the child's place in its parent's collection.
+ * AGENTS.md (React), «Срок жизни контекста».
  */
 
-import { useContext, useEffect, useEffectEvent, useId, useMemo, useReducer, useRef } from 'react'
+import {
+	useContext,
+	useEffect,
+	useEffectEvent,
+	useId,
+	useInsertionEffect,
+	useMemo,
+	useReducer,
+	useRef,
+} from 'react'
 import {
 	createAdapterContext,
 	TCollectionPreparation,
@@ -20,7 +28,6 @@ import { ElevatorContext, type TElevatorLayer } from '../elevator/layer'
 import { LocaleContext } from '../locale/context'
 import { TReactElevatorScope } from '../elevator/scope.class'
 import { TDrafts } from './drafts.class'
-import { accepting } from './accepting'
 
 /** The context assembly the hook gives the factory: the signature of `createAdapterContext`. */
 export type TCreateAdapterContext = typeof createAdapterContext
@@ -48,35 +55,24 @@ function listOf(contexts: TAdapterContexts): readonly IAdapterContext[] {
 	return isList(contexts) ? contexts : [contexts]
 }
 
-/** In assembly order: the facade is assembled on the owner's bundle and accepted after it. */
-function attachAll(contexts: TAdapterContexts): void {
-	for (const context of listOf(contexts)) context.attach()
+const accepting = new Set<IAdapterContext>()
+
+/** Each context's own acceptance supplies its initial state. Its parent hears the entry. */
+export function isAccepting(context: IAdapterContext): boolean {
+	return accepting.has(context)
 }
 
-/** All before any is destroyed: the component's consumer hears nothing of its facade leaving. */
-function detachAll(contexts: TAdapterContexts): void {
-	for (const context of listOf(contexts)) context.detach()
-}
-
-/** Detached, then in reverse order: the facade goes before the owner. */
-function destroyAll(contexts: TAdapterContexts): void {
-	detachAll(contexts)
-
-	for (const context of [...listOf(contexts)].reverse()) context.destroy()
-}
-
-/**
- * The assembly the hook holds: the contexts, the elevator and what they took
- * from outside. The effect's cleanup is the `destroy` arrow: AGENTS.md
- * (React), «Функции дольше рендера — в классах».
- */
+/** One owner for drafts, committed contexts and their collection membership. */
 class TBuilt<T extends TAdapterContexts> {
-	private _destroyed = false
+	private _phase: 'live' | 'suspended' | 'detached' | 'destroyed' = 'live'
 	private _receipt?: ICollectionTransaction
 
 	/** Preparation tracks resources; native acceptance alone confirms this attempt. */
 	prepare(preparation: TCollectionPreparation | undefined): void {
 		this._receipt = preparation?.pending(listOf(this.contexts), this.destroy)
+
+		// Prepared collections already own a rollback deadline.
+		if (!this._receipt && this._held?.length) drafts.expire(this._held)
 	}
 
 	/**
@@ -91,7 +87,7 @@ class TBuilt<T extends TAdapterContexts> {
 	) {}
 
 	get destroyed(): boolean {
-		return this._destroyed
+		return this._phase === 'destroyed'
 	}
 
 	/**
@@ -104,18 +100,56 @@ class TBuilt<T extends TAdapterContexts> {
 	 * children before the owner, whose consumer has to hear them enter.
 	 */
 	accept(): void {
-		this._releaseDraft()?.commit()
+		if (this.suspended) {
+			this._phase = 'live'
+			return
+		}
 
-		accepting(this.contexts, () => attachAll(this.contexts))
+		this._releaseDraft()?.commit()
+		const contexts = listOf(this.contexts)
+
+		for (const context of contexts) accepting.add(context)
+		try {
+			for (const context of contexts) context.attach()
+		} catch (error) {
+			// A failed effect never returns its release callback to React.
+			this.destroy()
+			throw error
+		} finally {
+			for (const context of contexts) accepting.delete(context)
+		}
+	}
+
+	get suspended(): boolean {
+		return this._phase === 'suspended'
+	}
+
+	detach(): void {
+		if (this.destroyed || this._phase === 'detached') return
+
+		this._phase = 'detached'
+		for (const context of listOf(this.contexts)) context.detach()
+	}
+
+	/** Removing an item from a live parent can change selection. Keep the registration
+	 * through a synchronous effect replay. A real deletion detaches at commit. */
+	readonly release = (): void => {
+		if (this._phase !== 'live' || !this.scope.readsLayer) return this.destroy()
+
+		this._phase = 'suspended'
+		queueMicrotask(() => {
+			if (this._phase !== 'live') this.destroy()
+		})
 	}
 
 	readonly destroy = (): void => {
-		if (this._destroyed) return
+		if (this.destroyed) return
 
-		this._destroyed = true
+		this.detach()
+		this._phase = 'destroyed'
 		this._releaseDraft()?.cancel()
 
-		destroyAll(this.contexts)
+		for (const context of [...listOf(this.contexts)].reverse()) context.destroy()
 	}
 
 	private _releaseDraft(): ICollectionTransaction | undefined {
@@ -129,6 +163,10 @@ class TBuilt<T extends TAdapterContexts> {
 
 		return receipt
 	}
+}
+
+function onRemoval<T extends TAdapterContexts>(ref: { current: TBuilt<T> | null }) {
+	return () => ref.current?.detach()
 }
 
 export function useAdapterContext<T extends TAdapterContexts>(
@@ -201,8 +239,13 @@ export function useAdapterContext<T extends TAdapterContexts>(
 	// A stale read layer sets the effect up again with the new one
 	const source = built.scope.isStale(parent) ? parent : settled.current
 
+	useInsertionEffect(() => onRemoval(ref), [source])
+
+	const suspended = built.suspended
 	useEffect(() => {
 		settled.current = source
+
+		if (suspended) built.destroy()
 
 		// A repeated setup: the component is alive, but its contexts are destroyed
 		if (ref.current?.destroyed) {
@@ -216,7 +259,7 @@ export function useAdapterContext<T extends TAdapterContexts>(
 
 		current.accept()
 
-		return current.destroy
+		return current.release
 	}, [source])
 
 	const layer = useMemo(() => built.scope.layerOver(parent), [built, parent])

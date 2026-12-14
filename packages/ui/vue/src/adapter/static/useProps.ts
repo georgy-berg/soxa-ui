@@ -6,7 +6,7 @@
  */
 
 import { TSurface, type IComponentDescriptor } from '@soxa-ui/setup'
-import { VueProfile } from '../common'
+import { VueProfile } from '../common/profile'
 
 export function useProps(descriptor: IComponentDescriptor): Record<string, unknown> {
 	const vueProps: Record<string, unknown> = {}

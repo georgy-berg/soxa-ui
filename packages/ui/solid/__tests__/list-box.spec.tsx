@@ -1,21 +1,4 @@
-/**
- * ListBox in Solid, the adapter's first collection.
- *
- * The collection engine, its extensions and plugins are shared unchanged, and
- * these tests check that the core's mechanics are not written for Vue and
- * React. The scenarios are those of React (`list-box.spec.tsx`) and Svelte
- * (`list-box.spec.ts`): selection, composition, the indicator and slots.
- *
- * What is Solid's own is when an item joins the collection: as the component
- * body runs (the context's `attach` in `useAdapter`), as in Vue and Svelte.
- * The elevator is a layer of values `Elevate` gives the children; it is
- * covered by `collection-elevator.spec.tsx`.
- *
- * And the loop. The `drawn` records are new on every change, and `<For>`
- * would recreate every list item with its nodes and focus. The adapter's loop
- * keeps a node by the record's key (`KeyedFor`): an item added to the list
- * leaves its siblings alone.
- */
+/** ListBox navigation, slots and windowing. Each For key preserves the focused item across updates. */
 
 import { describe, it, expect, expectTypeOf, vi } from 'vitest'
 import { createSignal, For, Show, type JSX } from 'solid-js'

@@ -7,7 +7,7 @@
 	 * the state the same way, so the effects stand for markup.
 	 */
 	import type { TButton } from '@soxa-ui/core'
-	import { ButtonDescriptor } from '@soxa-ui/setup'
+	import { ButtonDescriptor, collectionState } from '@soxa-ui/setup'
 	import { createSvelteAdapterContext } from '../src/adapter/common/createSvelteAdapterContext'
 	import { useAdapter } from '../src/adapter/runtime/useAdapter.svelte'
 
@@ -15,6 +15,7 @@
 		ctrl: TButton
 		reads: readonly (readonly string[])[]
 		onRun: (effect: number, values: unknown[]) => void
+		onPresence?: (own: boolean, joined: boolean, present: boolean) => void
 	}
 
 	const props: THarnessProps = $props()
@@ -29,6 +30,16 @@
 		}),
 		getProps,
 	)
+
+	const joined = collectionState(binding.state, {})
+
+	$effect(() => {
+		props.onPresence?.(
+			Object.hasOwn(binding.state, 'text'),
+			Object.hasOwn(joined, 'text'),
+			'text' in joined,
+		)
+	})
 
 	reads().forEach((names, effect) => {
 		$effect(() => {

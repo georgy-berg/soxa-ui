@@ -68,9 +68,7 @@ export class TRootRef implements TRootSource {
 	constructor(adapter: IAdapterContext) {
 		this._context = adapter
 
-		adapter.events.listen((event) => {
-			if (event === 'destroy') this._destroy()
-		})
+		adapter.events.on('destroy', () => this._destroy())
 	}
 
 	/** Ref корня: привязка к `TElementPlugin`, затем тот же узел — `ref` потребителя. */

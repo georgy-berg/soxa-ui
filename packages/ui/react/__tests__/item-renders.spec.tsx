@@ -2,7 +2,7 @@
  * Re-renders of collection items in React.
  *
  * A collection item stands under the adapter's render boundary
- * (`withRenderBoundary`), as Table's rows do: the owner redraws itself on
+ * (`memo`), as Table's rows do: the owner redraws itself on
  * every change of its own state — the open panel, the calendar's props — and
  * the items it draws are redrawn only by their own subscription and by a
  * change of their inputs (the instance and the relayed slots). Without the
@@ -17,16 +17,63 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { act } from 'react'
-import { Accordion, Calendar, Select } from '@soxa-ui/react'
+import { act, useLayoutEffect } from 'react'
+import { createEngineTabs } from '@soxa-ui/core'
+import { Accordion, Calendar, Select, Tabs } from '@soxa-ui/react'
 import { useSetupAccordionItem } from '../src/components/accordion/item/setup.component'
 import { useSetupCalendarItem } from '../src/components/calendar/item/setup.component'
+import { useSetupTabsItem } from '../src/components/tabs/item/setup.component'
 import { useSetupSelectItem } from '../src/components/select/item/setup.component'
 import { find, mount, nextFrame } from './mount'
 
 vi.mock('../src/components/accordion/item/setup.component', { spy: true })
 vi.mock('../src/components/calendar/item/setup.component', { spy: true })
 vi.mock('../src/components/select/item/setup.component', { spy: true })
+vi.mock('../src/components/tabs/item/setup.component', { spy: true })
+
+it.each([false, true])(
+	'preserves the first prepared tab render only for matching ARIA, changed=%s',
+	(changed) => {
+		const initial = {
+			items: [{ value: 'a', text: 'A', _: { active: true } }],
+			panels: [{ value: 'a' }],
+		}
+		const engine = createEngineTabs({ items: initial.items })
+		const renders = vi.mocked(useSetupTabsItem)
+		renders.mockClear()
+
+		// A layout effect runs between render and acceptance of the prepared item.
+		function BeforeAcceptance() {
+			useLayoutEffect(() => {
+				if (changed) engine.extensions.batch.items[0].aria.add('aria-label', 'At commit')
+			}, [])
+			return null
+		}
+
+		const { container } = mount(
+			<Tabs
+				initial={initial}
+				engine={engine}
+				content={<Tabs.Content initial={0}>Panel</Tabs.Content>}
+			>
+				<Tabs.Item initial={0} />
+				<BeforeAcceptance />
+			</Tabs>,
+		)
+		const tab = find(container, '[role=tab]', HTMLElement)
+		expect(tab.getAttribute('aria-controls')).toBe(
+			container.querySelector('[role=tabpanel]')?.id,
+		)
+		expect(tab.getAttribute('aria-label')).toBe(changed ? 'At commit' : null)
+		expect(renders).toHaveBeenCalledTimes(changed ? 2 : 1)
+
+		act(() => {
+			engine.extensions.batch.items[0].aria.add('aria-label', 'New label')
+		})
+		expect(tab.getAttribute('aria-label')).toBe('New label')
+		expect(renders).toHaveBeenCalledTimes(changed ? 3 : 2)
+	},
+)
 
 const sectionRenders = vi.mocked(useSetupAccordionItem)
 const dayRenders = vi.mocked(useSetupCalendarItem)

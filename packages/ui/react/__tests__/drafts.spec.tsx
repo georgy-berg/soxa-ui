@@ -1,13 +1,6 @@
 /**
- * TDrafts — сборки, которые React ещё не принял, и освобождение тех, что он
- * отбросил.
- *
- * React об отброшенной сборке не сообщает, поэтому её освобождает следующая
- * сборка того же `ctrl` или движка. Сборка, отброшенная без следующей, живёт
- * до неё — и освобождается, как только тот же `ctrl` или движок собирают
- * снова. Сборка на месте отброшенной над тем же `ctrl` берёт её id
- * монтирования. Настоящий цикл React сторожат `external-lifetime.spec.tsx` и
- * `remount-ctrl.spec.tsx`, здесь — правила без фреймворка.
+ * Drafts retain a retry's mount id until acceptance, destruction or expiry.
+ * Real Suspense lifetimes are covered in external-lifetime.spec.tsx.
  */
 
 import { describe, it, expect, vi } from 'vitest'
@@ -26,7 +19,7 @@ describe('TDrafts', () => {
 		expect(destroy).toHaveBeenCalledTimes(1)
 	})
 
-	it('отброшенная без следующей сборка живёт, пока тот же ctrl не соберут снова', () => {
+	it('keeps an unrelated draft until its own retry or rollback', () => {
 		const drafts = new TDrafts()
 		const ctrl = {}
 		const destroy = vi.fn()

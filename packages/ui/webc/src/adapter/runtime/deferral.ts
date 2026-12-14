@@ -5,7 +5,7 @@
  * Components), «Отсрочка первой сборки».
  */
 
-import { TPlaceContext } from '../context'
+import { TPlaceContext } from '../context/place-context.class'
 import { runAll } from './waiting'
 
 type TDeferred = {
@@ -128,10 +128,8 @@ export class TDeferral {
 	private *_rounds(): Generator<() => void> {
 		for (let round = this._take(); round.length > 0; round = this._take()) {
 			for (const { element, resume } of round) {
-				yield () => {
-					TDeferral._waiting.delete(element)
-					resume()
-				}
+				TDeferral._waiting.delete(element)
+				yield resume
 			}
 		}
 	}

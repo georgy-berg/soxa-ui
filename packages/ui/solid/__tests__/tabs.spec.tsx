@@ -20,8 +20,8 @@
  */
 
 import { describe, it, expect, expectTypeOf, vi, afterEach } from 'vitest'
-import { createSignal, Show, type JSX } from 'solid-js'
-import type { ITabsItem } from '@soxa-ui/core'
+import { createSignal, Index, Show, type JSX } from 'solid-js'
+import { createEngineTabs, type ITabsItem } from '@soxa-ui/core'
 import {
 	Tabs,
 	TabsContent,
@@ -34,6 +34,33 @@ import { find, mount, nextFrame } from './mount'
 
 afterEach(() => {
 	vi.restoreAllMocks()
+})
+
+it('rolls back a failed item attachment and allows another mount on the same engine', () => {
+	const engine = createEngineTabs()
+	const { meta, batch, activation } = engine.extensions
+	const apply = meta.apply.bind(meta)
+	vi.spyOn(meta, 'apply').mockImplementationOnce((item, values) => {
+		apply(item, values)
+		throw new Error('failed activation')
+	})
+
+	const render = () =>
+		mount(() => (
+			<Tabs engine={engine}>
+				<Tabs.Item value="a" active />
+			</Tabs>
+		))
+	expect(render).toThrow('failed activation')
+	expect(batch.items).toHaveLength(0)
+	expect(activation.activeItem).toBeUndefined()
+
+	const mounted = render()
+	expect(batch.items).toHaveLength(1)
+	expect(activation.activeItem).toBe(batch.items[0])
+
+	mounted.destroy()
+	expect(batch.items).toHaveLength(0)
 })
 
 const tabs = () => [...document.querySelectorAll('[role="tab"]')]
@@ -68,6 +95,37 @@ function closeOf(text: string): HTMLElement {
 }
 
 const panels = () => [...document.querySelectorAll('.so-tabs-content')]
+
+it('activates the new value of a reused position even when the previous active node leaves', async () => {
+	const [values, setValues] = createSignal(['a', 'b', 'c'])
+	const activated: ITabsItem['value'][] = []
+	const view = mount(() => (
+		<Tabs
+			onItemActivated={(item) => activated.push(item.value)}
+			content={<TabsContent value="b">B</TabsContent>}
+		>
+			<Index each={values()}>
+				{(value) => <TabsItem value={value()} text={value()} active={value() === 'b'} />}
+			</Index>
+		</Tabs>
+	))
+
+	const second = tabs()[1]
+	for (const order of ['acb', 'ab']) {
+		setValues([...order])
+		await Promise.resolve()
+		expect(tabs()[1]).toBe(second)
+		const active = tabs()[order.indexOf('b')]
+		expect(active.getAttribute('aria-selected')).toBe('true')
+		expect(panels().map((panel) => panel.getAttribute('aria-labelledby'))).toEqual([active.id])
+	}
+
+	expect(activated).toEqual(['b', 'b', 'b'])
+	setValues(['a'])
+	view.destroy()
+	await Promise.resolve()
+	expect(activated).toEqual(['b', 'b', 'b'])
+})
 
 /** Ряд набора — ребёнок корня: список табов и слоты по его краям. */
 const barIn = (root: HTMLElement) => find(root, ':scope > .so-tabs__bar', HTMLElement)

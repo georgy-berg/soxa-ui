@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
 import {
 	renderSlot,
@@ -6,7 +7,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 	toRootProps,
-	withRenderBoundary,
 } from '../../../adapter'
 import { Button } from '../../button'
 import { ItemRow } from '../../item-row'
@@ -21,9 +21,7 @@ const CloseIcon = roleIcon('close')
  * TagsItem — тег: корень-пилюля по `tag`, в нём строка — `ItemRow` на `div` — и крестик рядом
  * со строкой, а не в ней: потомки опции для скринридера презентационны.
  */
-export const TagsItem = withRenderBoundary(function TagsItem(
-	props: TagsItemProps,
-): ReactElement | null {
+export const TagsItem = memo(function TagsItem(props: TagsItemProps): ReactElement | null {
 	return renderTagsItem(useSetupTagsItem(props), props)
 })
 

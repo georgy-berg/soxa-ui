@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import {
 	Root,
 	Teleport,
@@ -9,7 +9,6 @@ import {
 	resolveSlot,
 	roleIcon,
 } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { Backdrop } from '../../adapter/backdrop/Backdrop'
 import { Button } from '../button'
 import { Icon } from '../icon'

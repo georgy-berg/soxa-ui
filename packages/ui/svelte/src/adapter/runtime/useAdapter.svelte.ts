@@ -2,8 +2,7 @@
  * useAdapter — binds an adapter context to Svelte, the counterpart of Vue's
  * `useAdapter`.
  *
- * 1. Core → Svelte: a subscription to the binding state; a property read in a
- *    tracking context keeps its value in a raw rune
+ * 1. Core → Svelte: a subscription to the binding state; one raw rune per property
  * 2. Svelte → Core: input props in an effect
  * 3. The component is accepted: `adapter.attach()` at initialisation
  * 4. Events go to the `onXxx` callback props, after the acceptance and until
@@ -12,22 +11,23 @@
  *    `ref` and to the `rootElement` rune
  * 6. Cleanup on destroy
  *
- * The collection facade is bound by `useCollectionAdapter`, before the
- * component, and `joinBindings` joins it with the component's binding.
+ * The collection facade is bound by `useCollectionAdapter`.
+ * `joinBindings` joins it with the component's binding.
  * AGENTS.md (Svelte), «Связка».
  */
 
 import { onDestroy, untrack } from 'svelte'
 import { BROWSER } from 'esm-env'
 import {
+	collectionState,
+	type TJoinedState,
 	collectionInitialInputs,
 	collectionInitialPrepared,
 	collectionInitialState,
 	toInstanceState,
 } from '@soxa-ui/setup'
 import type { IAdapterContext, IComponentContract, TAdapterState, TExchange } from '@soxa-ui/setup'
-import { SvelteProfile } from '../common'
-import { joinState, type TJoinedState } from './state'
+import { SvelteProfile } from '../common/profile'
 
 /** The props the component did not take; it takes `ref` from `$props()` itself. */
 type TForwardProps<TProps extends object> = Omit<Partial<TProps>, 'children' | 'ctrl' | 'ref'>
@@ -64,104 +64,32 @@ export type TCollectionBinding<TState extends object, TProps extends object = ob
 	forward: (props: TForwardProps<TProps>) => TForwardProps<TProps>
 }
 
-/**
- * The own rune of a binding property a tracking context has read: a raw rune
- * (`$state.raw`). The core hands out values, not handles on live state, and
- * reports a change with a new value (AGENTS.md, «Контракт границы core →
- * ui»). The deep `$state` rune wrapped everything composite in a proxy (the
- * array of a table row's cells, each cell, its `aria` and `dataset`) with a
- * source per key read, and there is nothing to watch: nobody changes them in
- * place. In the table that was a third of a row's memory
- * (benchmarks/table/svelte.md, 869fmcau7).
- *
- * `born` is the binding's version when the rune was made (see `TValues`).
- */
-class TRawValue {
+/** Subscription seeds every key before rendering. Each rune exists before its first tracked read. */
+class TProperty {
 	value = $state.raw<unknown>()
 
-	constructor(
-		value: unknown,
-		readonly born: number,
-	) {
+	constructor(value: unknown) {
 		this.value = value
 	}
 }
 
-/**
- * Binding properties by name, behind the proxy of its state. A property no
- * tracking context has read holds its bare value: a rune per property cost the
- * button 18 runes, and its markup reads about 10 of them (benchmarks/pages/
- * svelte.md, 869fmjpgj). The first tracked read gives the property its rune.
- *
- * A running reaction does not track a rune it made itself in the same run, so
- * that read also reads `version`, made with the binding. The first change of a
- * rune made since the last bump bumps the version: the reactions that made
- * runes since then run again and from then on track the runes themselves. A
- * change of a property nobody has read wakes nobody.
- *
- * A type, not the class: the proxy over it is the state record, and a class
- * type has no index signature.
- */
-type TValues = {
-	readonly values: Map<string, unknown>
-	version: number
-}
+type TValues = Record<PropertyKey, TProperty>
 
-/** `TValues` with the version in a raw rune. */
-class TValueStore implements TValues {
-	readonly values = new Map<string, unknown>()
-	version = $state.raw(0)
-}
-
-/** Whether the property has arrived; as an object property, a symbol never has. */
-function has({ values }: TValues, name: string | symbol): name is string {
-	return typeof name === 'string' && values.has(name)
-}
-
-/** Value of the property; read in a tracking context, a property without a rune gets one. */
-function valueOf(target: TValues, name: string | symbol): unknown {
-	if (!has(target, name)) return undefined
-
-	const entry = target.values.get(name)
-
-	if (entry instanceof TRawValue) return entry.value
-
-	if ($effect.tracking()) target.values.set(name, new TRawValue(entry, target.version))
-
-	return entry
-}
-
-/** New value from the subscription; the caller writes it untracked (see `useExchange`). */
-function write(target: TValues, name: string, value: unknown): void {
-	const entry = target.values.get(name)
-
-	if (!(entry instanceof TRawValue)) {
-		target.values.set(name, value)
-	} else if (entry.value !== value) {
-		if (entry.born === target.version) target.version++
-
-		entry.value = value
-	}
-}
-
-/**
- * Binding state: a proxy over its properties, one handler for all bindings.
- * A getter per property (a closure, its scopes and a pair of accessors) cost
- * a table row kilobytes (benchmarks/table/svelte.md).
- */
 const STATE: ProxyHandler<TValues> = {
-	get: valueOf,
-	has,
-	ownKeys: ({ values }) => [...values.keys()],
-	getOwnPropertyDescriptor: (target, name) =>
-		has(target, name)
+	get: (values, name) => values[name]?.value,
+	getOwnPropertyDescriptor: (values, name) =>
+		Object.hasOwn(values, name)
 			? {
-					value: valueOf(target, name),
+					// Looking up the owner of a collection key must not subscribe to its value.
+					value: untrack(() => values[name].value),
 					enumerable: true,
 					configurable: true,
 					writable: false,
 				}
 			: undefined,
+	set: () => false,
+	deleteProperty: () => false,
+	defineProperty: () => false,
 }
 
 /** What `useAdapter` and `useCollectionAdapter` share. */
@@ -175,46 +103,27 @@ function useExchange(
 	if (!BROWSER && collectionInitialPrepared(adapter))
 		return { exchange, state: collectionInitialState(adapter, exchange.state).getSnapshot() }
 
-	const values = new TValueStore()
+	const values: TValues = Object.create(null)
 
 	// 1. Subscribe right away, not in an effect: there are no effects on the
 	// server. The write is untracked: the core changes in the middle of
 	// rendering too
 	const release = exchange.state.subscribe((name, value) => {
-		untrack(() => write(values, name, value))
-	})
+		const property = values[name]
 
-	onDestroy(release)
+		if (property)
+			untrack(() => {
+				property.value = value
+			})
+		else values[name] = new TProperty(value)
+	})
 
 	// 2. The effect reads all props, the binding writes only the changed ones
 	$effect(() => {
 		exchange.inputs.full(collectionInitialInputs(adapter, getProps()))
 	})
 
-	// 3. The component's initialisation, on the server too, is its mount: a
-	// collection item joins the collection by the server markup, in DOM order
-	adapter.attach()
-
-	// 4. Events after the acceptance: what it writes is the starting state, as
-	// in the other adapters (benchmarks/parity/README.md). A component with
-	// collection facades binds them first: the facade, accepted, writes into
-	// the component (the months of Calendar's grids, Table's `dataset`). One
-	// subscription for the whole life, at initialisation, like the state: in an
-	// effect it began after the children, and the markup items that joined the
-	// collection while mounting never reached the consumer. The callback is
-	// read lazily and called untracked: an event comes in the middle of
-	// rendering too (an item joins inside the owner's block), and a consumer
-	// writing its state there would be an unsafe mutation for Svelte.
-	// `onDestroy` unsubscribes on the server, where effects do not run
-	const stop = exchange.events.listen((exportName, args) => {
-		untrack(() => {
-			const callback: unknown = Reflect.get(getProps(), exportName)
-
-			if (typeof callback === 'function') callback(...args)
-		})
-	})
-
-	onDestroy(stop)
+	let stop: (() => void) | undefined
 
 	// The consumer stops on `detach`: it hears nothing once the teardown began,
 	// as in the other adapters (benchmarks/parity/README.md). `detach` comes
@@ -230,15 +139,36 @@ function useExchange(
 	// while the siblings leave. One listener for both: a second turns the
 	// event's handler into a set
 	adapter.events.on('detach', () => {
-		stop()
+		stop?.()
+		stop = undefined
 		release()
 	})
 	$effect.pre(() => () => adapter.detach())
 
-	// 6. One effect that tracks nothing: its teardown destroys the adapter
-	$effect(() => () => adapter.destroy())
+	// Server rendering also owns a context, even though no client effects run.
+	onDestroy(() => adapter.destroy())
+	adapter.attach()
 
-	return { exchange, state: new Proxy<TValues>(values, STATE) }
+	// 4. Events after the acceptance: what it writes is the starting state, as
+	// in the other adapters (benchmarks/parity/README.md). Calendar and Table bind
+	// their facades first to seed the component. A tab writes its value
+	// before the facade applies its activation. One
+	// subscription for the whole life, at initialisation, like the state: in an
+	// effect it began after the children, and the markup items that joined the
+	// collection while mounting never reached the consumer. The callback is
+	// read lazily and called untracked: an event comes in the middle of
+	// rendering too (an item joins inside the owner's block), and a consumer
+	// writing its state there would be an unsafe mutation for Svelte.
+
+	stop = exchange.events.listen((exportName, args) => {
+		untrack(() => {
+			const callback: unknown = Reflect.get(getProps(), exportName)
+
+			if (typeof callback === 'function') callback(...args)
+		})
+	})
+
+	return { exchange, state: new Proxy(values, STATE) }
 }
 
 /**
@@ -314,8 +244,7 @@ export function useAdapter<C extends IComponentContract, TProps extends object>(
 /**
  * The adapter of a collection facade: its state and what it leaves of the
  * attributes. No `ctrl` and no root: they are the component's, whose binding
- * `joinBindings` joins the facade with. Bound before the component: the
- * facade, accepted, writes into it, and that is its starting state.
+ * `joinBindings` joins the facade with.
  */
 export function useCollectionAdapter<F extends IComponentContract, TProps extends object>(
 	facade: IAdapterContext<F>,
@@ -343,7 +272,7 @@ export function joinBindings<
 >(
 	owner: TBinding<C, TProps, TState>,
 	facade: TCollectionBinding<TFacade, TProps>,
-): TBinding<C, TProps, TJoinedState<TFacade, TState>>
+): TBinding<C, TProps, TJoinedState<TState, TFacade>>
 export function joinBindings<
 	C extends IComponentContract,
 	TProps extends object,
@@ -354,7 +283,7 @@ export function joinBindings<
 	owner: TBinding<C, TProps, TState>,
 	facade: TCollectionBinding<TFacade, TProps>,
 	ownerFacade: TCollectionBinding<TOwnerFacade, TProps>,
-): TBinding<C, TProps, TJoinedState<TOwnerFacade, TJoinedState<TFacade, TState>>>
+): TBinding<C, TProps, TJoinedState<TJoinedState<TState, TFacade>, TOwnerFacade>>
 export function joinBindings(
 	owner: TBinding<IComponentContract, object, object>,
 	...facades: TCollectionBinding<object, object>[]
@@ -365,7 +294,7 @@ export function joinBindings(
 
 	return {
 		ctrl: owner.ctrl,
-		state: facades.reduce((state, facade) => joinState(facade.state, state), owner.state),
+		state: collectionState(owner.state, ...facades.map((facade) => facade.state)),
 		attachElement: owner.attachElement,
 		bindRef: owner.bindRef,
 		consumerRef: owner.consumerRef,

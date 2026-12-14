@@ -1,6 +1,6 @@
 import type { IToastsApi } from '@soxa-ui/core'
 import { TOASTS_ELEVATOR } from '@soxa-ui/setup'
-import { VueElevatorFactory } from '../elevator'
+import { VueElevatorFactory } from '../elevator/factory'
 import type { TToastRender } from './types'
 
 /**

@@ -2,7 +2,7 @@ import { TVirtualExtension, VirtualDescriptor } from '@soxa-ui/setup'
 import type { IVirtual } from '@soxa-ui/core'
 import { createWebcAdapterContext, useAdapter } from '../../adapter'
 import type { TBinding, TUpdateListener } from '../../adapter'
-import { createWebcElevator } from '../../adapter/elevator'
+import { createWebcElevator } from '../../adapter/elevator/factory'
 
 /** Окно опускается лифтом хоста; ListBox и Table в свете находят его вверх по документу. */
 export function setupVirtual(

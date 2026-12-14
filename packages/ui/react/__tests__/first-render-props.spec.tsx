@@ -1,37 +1,6 @@
-/**
- * Пропсы первого рендера после перерисовок не держит ни одна функция адаптера.
- *
- * Функция, созданная в теле хука, держит всю область его вызова: V8 заводит
- * одну область на все замыкания вызова, и в области хука адаптера лежат
- * пропсы рендера — их ловит эффект входов, а область `useAdapterContext` —
- * фабрику компонента, замкнутую на его пропсы. Эффект с устойчивыми
- * зависимостями хранит очистку первого коммита всё монтирование: `inst`
- * эффекта у React общий для всех рендеров. Так пропсы первого рендера держали
- * две функции — приёмник событий связки (`useExchange`) и очистка эффекта
- * `useAdapterContext`, — и таблица после замены данных держала прежний список
- * строк со всеми записями (benchmarks/table/history.md, «React, пропсы первого рендера в
- * функциях адаптера»). Теперь обе — стрелки в полях объектов классов
- * (`TEventCallbacks`, `TBuilt` в `useAdapterContext`).
- *
- * Без `WeakRef` и `--expose-gc`: `queryObjects` из `node:v8` сам собирает
- * мусор целиком и синхронно считает, сколько объектов класса осталось
- * достижимо. API у Node экспериментальное, и на первый вызов процесс печатает
- * `ExperimentalWarning` — предупреждение процесса, не консоли теста. Маркер —
- * экземпляр класса из спека в пропе, которого дескриптор не знает: его держат
- * только пропсы рендера. У первого рендера класс маркера свой, у следующих —
- * другой, и не наследник первого: `queryObjects` считает объекты по цепочке
- * прототипов. После двух перерисовок React держит пропсы двух последних
- * рендеров — текущего и прошлого (`alternate`), — и маркера первого не держит
- * никто.
- *
- * Сторож — на харнессе, а не на таблице. В dev-сборке React узел дерева
- * хранит `_debugStack` элемента, из которого создан, и при обновлении его не
- * меняет; неотформатированный `Error` держит функции своих кадров, и JSX в
- * стрелке компонента держал бы область его первого рендера. Поэтому JSX здесь
- * — прямо в теле функций модуля, а маркер создаёт функция, которая собирает
- * элемент: ни в стрелках, ни в переменных теста его нет. Таблицу, собранную
- * для продакшена, проверяет снимок кучи `tools/bench-table` (`npm run heap --
- * 500 mounted …`).
+/** Long-lived subscriptions must release old render props. A marker captured by the first
+ * render must be gone once both the current and alternate trees have been replaced.
+ * Keep JSX outside the marker factory so React debug stacks cannot retain it.
  */
 
 import { describe, it, expect } from 'vitest'
@@ -39,7 +8,7 @@ import { StrictMode } from 'react'
 import type { ReactElement } from 'react'
 import { queryObjects } from 'node:v8'
 import { ButtonDescriptor } from '@soxa-ui/setup'
-import { useAdapter, useAdapterContext } from '../src/adapter/runtime'
+import { useAdapter, useAdapterContext } from '../src/adapter'
 import { mount } from './mount'
 
 /** Маркер пропсов первого рендера. */

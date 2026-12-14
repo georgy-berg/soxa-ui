@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
 import {
 	renderSlot,
@@ -5,14 +6,13 @@ import {
 	toControlAttrs,
 	toRootForward,
 	toRootProps,
-	withRenderBoundary,
 } from '../../../adapter'
 import { ItemRow } from '../../item-row'
 import { useSetupMenuRadioItem } from './setup.component'
 import type { MenuRadioItemAttributes, MenuRadioItemProps } from './base.component'
 
 /** MenuRadioItem — переключатель меню: строка пункта с точкой-отметкой в начале, как у флажка. */
-export const MenuRadioItem = withRenderBoundary(function MenuRadioItem(
+export const MenuRadioItem = memo(function MenuRadioItem(
 	props: MenuRadioItemProps,
 ): ReactElement | null {
 	return renderMenuRadioItem(useSetupMenuRadioItem(props), props)

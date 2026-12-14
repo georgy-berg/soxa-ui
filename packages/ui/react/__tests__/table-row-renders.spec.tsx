@@ -1,18 +1,4 @@
-/**
- * Перерисовки строк Table в React.
- *
- * Строка — под границей перерисовки адаптера (`withRenderBoundary`). Таблица
- * перерисовывается от смены своего пропа и на каждый выбор — счёт выбора её
- * состояние, — а строку перерисовывают только её собственная подписка (выбор
- * пишет строке `data-selected`) и смена её входов: экземпляра и слота `cell`.
- * Без границы React перерисовывал бы вместе с таблицей все её строки.
- *
- * Рендер строки считает хук её сборки (`useSetupTableRow`): строка зовёт его
- * ровно раз за рендер. Шпиона на нём ставит `vi.mock` с `spy: true` — хук
- * работает как есть, — а мок действует на весь файл, поэтому группа живёт
- * отдельно от `table.spec.tsx`. Ячейки и слот `cell` — там, в группе
- * «перерисовка ячеек».
- */
+/** Count actual row renders under React.memo, including the first subscription. */
 
 import { describe, it, expect, vi } from 'vitest'
 import { act, type ReactElement } from 'react'
@@ -95,6 +81,31 @@ async function renderCounted(element: ReactElement): Promise<TMounted> {
 }
 
 describe('перерисовка строк', () => {
+	it.each([{ price: 10, cost: 10 }, {}])(
+		'refreshes a stable slot when only the column field changes, data=%j',
+		(data) => {
+			const engine = createEngineTable({ items: [{ data }] })
+			engine.extensions.columns.columns = [{ field: 'price' }]
+			const [column] = engine.extensions.columns.columns
+
+			const cell = vi.fn(
+				({ column, value }: { column: { field: string }; value: unknown }) =>
+					`${column.field} ${String(value)}`,
+			)
+
+			mount(<Table engine={engine} cell={cell} />)
+			expect(find('.so-table-row').textContent).toBe(`price ${String(data.price)}`)
+			cell.mockClear()
+
+			act(() => {
+				column.field = 'cost'
+			})
+
+			expect(cell).toHaveBeenCalledOnce()
+			expect(find('.so-table-row').textContent).toBe(`cost ${String(data.cost)}`)
+		},
+	)
+
 	it('монтирование — каждая строка по разу', async () => {
 		rowRenders.mockClear()
 		mount(<Table engine={engineOf('none')} />)

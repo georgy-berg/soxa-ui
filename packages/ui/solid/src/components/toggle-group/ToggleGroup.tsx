@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { For, Show, type JSX } from 'solid-js'
 import { Elevate, ResolvedSlot, Root, createRootProps, relaySlot, renderSlot } from '../../adapter'
-import { For, Show } from '../../adapter/runtime/flow'
 import { ToggleGroupItem } from './item'
 import { setupToggleGroup } from './setup.component'
 import type { ToggleGroupProps } from './base.component'

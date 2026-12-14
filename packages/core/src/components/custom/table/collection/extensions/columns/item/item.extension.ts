@@ -1,6 +1,5 @@
 import { TBaseItemExtension } from '../../../../../../base/collection'
 import { toText } from '../../../../../../../common/utility/to-text'
-import type { ITableColumn } from '../../../../column/types'
 import type { ITableRow } from '../../../../row/types'
 import type {
 	ITableColumnsExtension,
@@ -10,64 +9,80 @@ import type {
 } from '../types'
 
 /**
- * Item-адаптер колонок — ячейки строки.
- *
- * Ячеек не хранит никто: на каждое чтение это запись строки, разложенная по
- * показанным колонкам, — по ячейке на колонку, в их порядке: значение поля и
- * оно же текстом (`toText`), который ячейка рисует без слота. Своего
- * состояния у адаптера нет: колонки знает родитель, запись и набор
- * заголовка — сама строка.
- *
- * **Заголовок строки** — ячейка колонки `rowHeader`. Таких колонок бывает
- * несколько (имя и фамилия), и заголовками рисуются все, но набор заголовка
- * строки (`headerAria`, в нём `id`) получает только первая показанная: `id` в
- * документе один. На него ссылается имя чекбокса выбора строки
- * (`rowHeaderId`), и ссылка есть, только пока ячейка показана.
- *
- * `change:cells` без аргумента — «перечитай `cells` и `rowHeaderId`».
- * Источников у него два: родитель сообщает о колонках (показанные, поле,
- * выравнивание и признак заголовка показанной), строка — о своей записи и
- * наборе своего заголовка.
+ * Each read projects the visible columns in order. Only the first visible
+ * row header carries the row's ARIA id. Reuse unchanged, immutable cells so
+ * the exchange can compare a row by identity, including on subscription.
  */
 export class TTableColumnsItemExtension<TRow extends ITableRow = ITableRow>
 	extends TBaseItemExtension<TRow, ITableColumnsExtension<TRow>, TTableColumnsItemEvents>
 	implements ITableColumnsItemExtension<TRow>
 {
+	private _cells?: { field: string; cell: TTableCell }[]
+
 	constructor(row: TRow, parent: ITableColumnsExtension<TRow>) {
 		super(row, parent)
 
 		this.events.relay(parent.events, ['change:cells'])
 		this.events.relay(row.events, [
-			{ from: 'change:data', as: 'change:cells' },
+			// A slot may read any field through row.data, including hidden columns.
+			{
+				from: 'change:data',
+				as: 'change:cells',
+				then: () => {
+					this._cells = undefined
+				},
+			},
 			{ from: 'change:headerAria', as: 'change:cells' },
 		])
 	}
 
 	get cells(): TTableCell[] {
 		const data = this._item.data
-		const header = this._header
+		const columns = this._parent.shownColumns
+		const header = columns.find((column) => column.rowHeader)
+		const previous = this._cells
 
-		return this._parent.shownColumns.map((column) => {
-			// Поле записи, как `data[field]`: записи нет — нет и значения
+		const cells = columns.map((column, index) => {
 			const value: unknown = data === undefined ? undefined : Reflect.get(data, column.field)
+			const text = toText(value)
+			const aria = column === header ? this._item.headerAria.toObject() : {}
+			const entry = previous?.[index]
+			const cell = entry?.cell
+
+			if (
+				// A slot can read the field even when both lookups return the same value.
+				entry?.field === column.field &&
+				cell?.column === column &&
+				Object.is(cell.value, value) &&
+				cell.text === text &&
+				cell.rowHeader === column.rowHeader &&
+				cell.dataset['data-align'] === column.align &&
+				Object.keys(cell.aria).length === Object.keys(aria).length &&
+				Object.entries(aria).every(([key, value]) => cell.aria[key] === value)
+			)
+				return entry
 
 			return {
-				column,
-				value,
-				text: toText(value),
-				rowHeader: column.rowHeader,
-				aria: column === header ? this._item.headerAria.toObject() : {},
-				dataset: { 'data-align': column.align },
+				field: column.field,
+				cell: Object.freeze({
+					column,
+					value,
+					text,
+					rowHeader: column.rowHeader,
+					aria: Object.freeze(aria),
+					dataset: Object.freeze({ 'data-align': column.align }),
+				}),
 			}
 		})
+
+		this._cells = cells
+
+		return cells.map(({ cell }) => cell)
 	}
 
 	get rowHeaderId(): string | undefined {
-		return this._header ? this._item.headerAria.get('id') : undefined
-	}
-
-	/** Первая показанная колонка заголовка строки: ей достаётся набор заголовка. */
-	private get _header(): ITableColumn | undefined {
-		return this._parent.shownColumns.find((column) => column.rowHeader)
+		return this._parent.shownColumns.some((column) => column.rowHeader)
+			? this._item.headerAria.get('id')
+			: undefined
 	}
 }

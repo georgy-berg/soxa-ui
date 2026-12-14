@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import {
 	Elevate,
 	ResolvedSlot,
@@ -8,7 +8,6 @@ import {
 	renderSlot,
 	toPartClass,
 } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { Frame } from '../frame'
 import { drawItems } from './submenu/Submenu'
 import { setupMenu } from './setup.component'

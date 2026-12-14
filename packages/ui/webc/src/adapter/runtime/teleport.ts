@@ -8,7 +8,7 @@
  * «Телепорт слоя» и «Панель ходит с местом».
  */
 
-import { TPlaceContext } from '../context'
+import { TPlaceContext } from '../context/place-context.class'
 import { isPlaceOwner } from './marks'
 import { isRelocating, owe, rebuild, relocate } from './relocation'
 import { connecting } from './waiting'

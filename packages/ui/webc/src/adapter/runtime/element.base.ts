@@ -33,14 +33,22 @@ import {
 	toAttributeName,
 	type IAttributeBinding,
 	type THostProp,
-	WebcProfile,
-} from '../common'
+} from '../common/attributes'
+import { WebcProfile } from '../common/profile'
 import type { ITemplate, ITemplateContext, TTemplateParts } from '../template'
 import { TDeferral } from './deferral'
 import { isUnderUpgrade, isUpgradedOnRegistration } from './defineElement'
 import { TLight } from './light'
 import { markPlaceOwner } from './marks'
-import { TElementAttributes, TPaint, classesOf, orderOf, setOf, stylesOf } from './paint'
+import {
+	TElementAttributes,
+	TPaint,
+	classesOf,
+	orderOf,
+	setOf,
+	stylesOf,
+	type TAttributeLayers,
+} from './paint'
 import { TPropStore } from './props'
 import { NATIVE_INPUT } from './native-input'
 import { keepsBinding } from './relocation'
@@ -265,9 +273,7 @@ export function ElementBase<
 		private readonly _light = new TLight(this)
 		private readonly _dirty = new Set<string>()
 		private _flushQueued = false
-		private _connected = false
-		/** In the deferral queue or waiting for another element's connection. */
-		private _deferred = false
+		private _connection: 'idle' | 'waiting' | 'connected' = 'idle'
 
 		/** The node that gets what the core writes and goes to `TElementPlugin`. */
 		private _root: HTMLElement = this
@@ -313,20 +319,15 @@ export function ElementBase<
 			if (!this.isConnected) return
 
 			// A live binding: a move made by the base
-			if (this._connected || this._deferred) return
+			if (this._connection !== 'idle') return
 
 			const deferral = this._light.built ? undefined : this._deferralOf()
 
-			if (deferral) {
-				this._deferred = true
-				deferral.defer(this, this._resume)
+			if (deferral || isConnecting()) {
+				this._connection = 'waiting'
 
-				return
-			}
-
-			if (isConnecting()) {
-				this._deferred = true
-				wait(this._resume)
+				if (deferral) deferral.defer(this, this._resume)
+				else wait(this._resume)
 
 				return
 			}
@@ -337,7 +338,7 @@ export function ElementBase<
 		disconnectedCallback(): void {
 			if (keepsBinding(this)) return
 
-			this._connected = false
+			if (this._connection === 'connected') this._connection = 'idle'
 			this._above?.stop()
 			this._above = undefined
 			this._binding?.detach()
@@ -403,9 +404,9 @@ export function ElementBase<
 		}
 
 		private readonly _resume = (): void => {
-			this._deferred = false
+			this._connection = 'idle'
 
-			if (this.isConnected) this.connectedCallback()
+			this.connectedCallback()
 		}
 
 		/** A parsing document wins; under a waiting element, its queue; upgraded on registration, the registration's. */
@@ -425,7 +426,8 @@ export function ElementBase<
 		private _connect(): void {
 			const again = this._light.built
 
-			this._connected = true
+			this._connection = 'connected'
+			TLight.project(this)
 
 			if (!again) {
 				this._readAttributes()
@@ -558,14 +560,14 @@ export function ElementBase<
 		}
 
 		private _queueFlush(): void {
-			if (this._flushQueued || !this._connected) return
+			if (this._flushQueued || this._connection !== 'connected') return
 
 			this._flushQueued = true
 
 			queueMicrotask(() => {
 				this._flushQueued = false
 
-				if (this._connected) this._flush()
+				if (this._connection === 'connected') this._flush()
 			})
 		}
 
@@ -609,11 +611,13 @@ export function ElementBase<
 
 			if (changed('classes')) paint.classes('own', classesOf(state['classes']))
 
+			let layers: TAttributeLayers | undefined
+
 			for (const [layer, output] of plan.sets) {
-				if (changed(output)) {
-					TElementAttributes.of(this._root).set(layer, setOf(state[output]), inputs)
-				}
+				if (changed(output)) (layers ??= {})[layer] = setOf(state[output])
 			}
+
+			if (layers) TElementAttributes.of(this._root).set(layers, inputs)
 
 			if (
 				changed('layout_styles') ||

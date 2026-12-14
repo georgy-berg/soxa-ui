@@ -22,8 +22,10 @@
  * переставленный к другому владельцу, входит в его коллекцию.
  */
 
-import { describe, it, expect, afterEach } from 'vitest'
-import { TTabsItem } from '@soxa-ui/core'
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { createEngineTabs, TTabsItem } from '@soxa-ui/core'
+import { setupTabs } from '../src/components/tabs/setup.component'
+import { setupTabsItem } from '../src/components/tabs/item/setup.component'
 import type { IElevatorKey } from '@soxa-ui/setup'
 import {
 	TAccordionElement,
@@ -37,14 +39,34 @@ import {
 	type TTabsItemElementProps,
 } from '@soxa-ui/webc'
 import { defineElement } from '../src/adapter/runtime/defineElement'
-import { createWebcElevator } from '../src/adapter/elevator'
-import { TPlaceContext } from '../src/adapter/context'
+import { createWebcElevator } from '../src/adapter/elevator/factory'
+import { TPlaceContext } from '../src/adapter/context/place-context.class'
 
 /** Отрисовка коалесцируется в микротаске — ждём её перед проверкой. */
 const flush = () => new Promise<void>((resolve) => queueMicrotask(() => resolve()))
 
 afterEach(() => {
 	document.body.innerHTML = ''
+})
+
+it('removes a partially attached item before the host retries', () => {
+	const host = document.createElement('div')
+	const item = host.appendChild(document.createElement('button'))
+	const engine = createEngineTabs()
+	const { meta, batch } = engine.extensions
+	const tabs = setupTabs(host, undefined, { engine }, vi.fn())
+	const attach = () => setupTabsItem(item, undefined, { value: 'a' }, vi.fn())
+	vi.spyOn(meta, 'apply').mockImplementationOnce(() => {
+		throw new Error('failed activation')
+	})
+
+	expect(attach).toThrow('failed activation')
+	expect(batch.items).toHaveLength(0)
+
+	const retry = attach()
+	expect(batch.items).toEqual([retry.ctrl])
+	retry.destroy()
+	tabs.destroy()
 })
 
 /** Владелец коллекции, как его видит тест: состав по значениям. */

@@ -19,8 +19,10 @@ Frame без якоря и модальные Dialog/Drawer этим механ�
 Проверки — `plugins/__tests__/frame-theme.plugin.spec.ts` и
 `playground/vue/browser/layer-theme.spec.ts`.
 
-Инвентарь компонентов, воспроизведение #888 и контракт `target` для слоёв
-без якоря — в [аудите наследования темы](../overlay-theme-audit.md).
+Для Frame без якоря, Dialog, AlertDialog, Drawer и Toasts тема наследуется
+по DOM. Чтобы использовать локальную тему, передайте в `target` селектор
+смонтированного контейнера внутри нужной границы `data-so-theme`.
+Воспроизведение исходной ошибки сохранено в [issue #888](https://github.com/youra-h/soxa-ui/issues/888).
 
 **Видимость владельца скрывает и его панель.** У Popover, Tooltip, Select,
 DatePicker и меню `visible` управляет всем компонентом, а `open` — раскрытием

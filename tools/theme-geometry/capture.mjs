@@ -6,20 +6,18 @@ import { gzipSync, gunzipSync } from 'node:zlib'
 import { resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '../..')
-const phase = process.argv[2]
-if (!['before', 'after'].includes(phase))
-	throw new Error('Use: node tools/theme-geometry/capture.mjs before|after')
-const output = resolve(root, 'reports/theme-geometry/2026-11-21', process.argv[3] ?? phase)
+const [, , phase, snapshot, baseline] = process.argv
+if ((phase === 'before' && (!snapshot || !baseline)) || (phase !== 'before' && phase !== 'after'))
+	throw new Error(
+		'Use: node tools/theme-geometry/capture.mjs before <snapshot> <baseline.css[.gz]> | after [snapshot]',
+	)
+const output = resolve(root, 'reports/theme-geometry/2026-11-21', snapshot ?? phase)
 if (existsSync(output))
 	throw new Error('Snapshot already exists; choose a new snapshot name as the third argument.')
-mkdirSync(output, { recursive: true })
-const css = resolve(
-	root,
-	phase === 'before'
-		? 'reports/theme-geometry/2026-11-21/before/theme.css.gz'
-		: 'packages/themes/oren/dist/index.css',
-)
+const css =
+	phase === 'before' ? resolve(baseline) : resolve(root, 'packages/themes/oren/dist/index.css')
 const cssBytes = css.endsWith('.gz') ? gunzipSync(readFileSync(css)) : readFileSync(css)
+mkdirSync(output, { recursive: true })
 writeFileSync(resolve(output, 'theme.css.gz'), gzipSync(cssBytes, { level: 9 }))
 const server = await createServer({
 	configFile: resolve(root, 'packages/playground/vue/vite.config.ts'),

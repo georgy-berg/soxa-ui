@@ -49,8 +49,7 @@ benchmarks/ai/results.v1.json
 # Owner-exported screen reader observations are immutable evidence.
 benchmarks/ai/manual-runs
 
-# Archived theme CSS is immutable screenshot evidence; SHA-256 records its original bytes.
-reports/theme-geometry/**/theme.css
+/reports/
 # Headless comparison evidence is preserved byte-for-byte.
 benchmarks/headless/results
 tools/bench-headless/.cache

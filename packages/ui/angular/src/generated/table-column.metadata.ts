@@ -21,14 +21,7 @@ export const TableColumnInputNames = [
 	'visible',
 	'direction',
 ] as const
-export const TableColumnOutputNames = [
-	'soChangeText',
-	'soChangeDisabled',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
-] as const
+export const TableColumnOutputNames = ['soChangeText', 'soChangeDisabled'] as const
 
 @Directive({
 	inputs: [

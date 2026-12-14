@@ -128,6 +128,7 @@ export {
 	type TInputValue as ɵTInputValue,
 	type TModelEmitter as ɵTModelEmitter,
 	type TOutputEmitter as ɵTOutputEmitter,
+	type TOutputOf as ɵTOutputOf,
 	type TRootSet as ɵTRootSet,
 	type TRootSpec as ɵTRootSpec,
 	type TRootTeleport as ɵTRootTeleport,

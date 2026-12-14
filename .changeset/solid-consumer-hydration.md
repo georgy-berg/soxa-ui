@@ -6,7 +6,7 @@
 '@soxa-ui/react': patch
 '@soxa-ui/solid': patch
 '@soxa-ui/svelte': patch
-'@soxa-ui/angular': minor
+'@soxa-ui/angular': patch
 '@soxa-ui/webc': patch
 ---
 
@@ -23,8 +23,6 @@ React releases abandoned drafts with external controllers or engines after one s
 React keeps collection membership stable when StrictMode replays the effects of a late Suspense child. A restored tab no longer emits extra activations.
 
 Tabs panels follow their value when positional lists reuse existing tab nodes. When markup removes the active tab, an explicit activation in the same render wins. Otherwise the collection activates a neighbour in a microtask. Explicit close and removal commands still choose a neighbour synchronously.
-
-In custom Angular bindings, replace the `TOutputOf` (or `ɵTOutputOf`) emitter lookup passed to `syncEvents` with a callback that emits the value directly, for example `(name, value) => outputOf(name)?.emit(value)`.
 
 Treat Table cells and their attribute records as read-only. Update the row or column through the model instead of mutating a returned cell.
 

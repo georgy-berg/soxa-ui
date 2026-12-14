@@ -50,10 +50,10 @@
   видно только по неверному значению, которое прошло.
 
   **Выходы, общие для всех визуальных компонентов, объявляет предок
-  `TViewSurface`.** Это события `ComponentViewDescriptor` — `soShow`,
-  `soChangeVisible` и ещё 19, — и повторённые в каждой поверхности, в
-  определении директивы и в списке имён, они весили 20,7 КБ на странице
-  прогона установки из шести компонентов (`benchmarks/install/angular.md`).
+  `TViewSurface`.** Генератор берёт у `ComponentViewDescriptor` события
+  и выходы моделей, включая `renderedChange`, `visibleChange`, `tagChange`
+  и `directionChange`. Так их имена не дублируются в определении каждой
+  директивы и в списке имён для геттеров.
   Генератор пишет их один раз — `generated/view.metadata.ts`: список
   `ViewOutputNames` и абстрактную директиву `TViewSurface` с
   `@Directive({ outputs: [...ViewOutputNames] })`, параметры типа и

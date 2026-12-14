@@ -20,12 +20,7 @@ export const ComponentViewInputNames = [
 	'visible',
 	'direction',
 ] as const
-export const ComponentViewOutputNames = [
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
-] as const
+export const ComponentViewOutputNames = [] as const
 
 @Directive({
 	inputs: [

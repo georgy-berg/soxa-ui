@@ -21,9 +21,6 @@ export interface ITabsExtension<TItem extends ITabsItem = ITabsItem>
 	 */
 	readonly tabStop: TItem | undefined
 
-	/** The first tab matching a panel value. */
-	tabByValue(value: ITabsItem['value']): TItem | undefined
-
 	/** Проверить, есть ли в коллекции активные табы. */
 	hasEnabledTabs(): boolean
 	/**

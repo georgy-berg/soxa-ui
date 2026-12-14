@@ -33,10 +33,6 @@ export const PaginationItemOutputNames = [
 	'soChangeValue',
 	'soChangeName',
 	'soChangeText',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
 ] as const
 
 @Directive({

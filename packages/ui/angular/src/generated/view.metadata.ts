@@ -17,6 +17,10 @@ export const ViewOutputNames = [
 	'soChangeDirection',
 	'soElementReady',
 	'soElementRemoved',
+	'renderedChange',
+	'visibleChange',
+	'tagChange',
+	'directionChange',
 ] as const
 
 @Directive({ outputs: [...ViewOutputNames] })

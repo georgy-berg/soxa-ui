@@ -109,14 +109,16 @@ export type TBindingState<
 	TInstanceState<TOutputs> &
 	TInstanceState<TOwnerFacade>
 
-type TEmit = (name: string, value: unknown) => void
+/** The created emitter of an output by name, otherwise `undefined`. */
+export type TOutputOf = (name: string) => EventEmitter<unknown> | undefined
 
 /** The binding of one context. */
 type TExchange<TState> = {
 	readonly state: Signal<TState>
 	syncInputs(inputs: object): void
 	resetInputs(names: readonly string[]): void
-	syncEvents(emit: TEmit): void
+	/** Returns the unsubscription. */
+	syncEvents(outputOf: TOutputOf): () => void
 	/** The teardown began: the consumer hears nothing from then on. */
 	detach(): void
 	destroy(): void
@@ -161,17 +163,12 @@ function useExchange<C extends IComponentContract>(
 	if (serverInitial)
 		state.set(toInstanceState<C>(collectionInitialState(adapter, binding.state).getSnapshot()))
 
-	let stopEvents: (() => void) | undefined
 	const teardown = appTeardown()
 
-	// The consumer and the state stop on `detach`: after it the component
-	// only comes down, and its siblings leaving a collection one by one would
-	// refresh it for nothing. One listener for both: a second turns the
-	// event's handler into a set. The application's teardown detaches every
-	// context before any view goes (`appTeardown`)
+	// Stop state updates before siblings leave the collection. A failed
+	// attachment also detaches, even when Angular never receives the binding.
 	adapter.events.on('detach', () => {
 		teardown.delete(adapter)
-		stopEvents?.()
 		unsubscribe()
 	})
 
@@ -200,10 +197,20 @@ function useExchange<C extends IComponentContract>(
 		// creates it. The consumer stops on `detach`, which comes from
 		// `ngOnDestroy` or, for a collection item, from its collection before
 		// the siblings go one by one (`TCollectionMembers`)
-		syncEvents(emit: TEmit): void {
-			if (serverInitial) return
+		syncEvents(outputOf: TOutputOf): () => void {
+			if (serverInitial) return () => {}
 
-			stopEvents = binding.events.listen((name, args) => emit(name, payloadOf(args)))
+			const stop = binding.events.listen((exportName, args) =>
+				outputOf(exportName)?.emit(payloadOf(args)),
+			)
+
+			// Template outputs and forms subscribe independently to the same binding.
+			adapter.events.on('detach', stop)
+
+			return () => {
+				adapter.events.off('detach', stop)
+				stop()
+			}
 		},
 
 		detach(): void {
@@ -263,9 +270,12 @@ export function joinBindings<TInstance, TFacade, TOutputs, TOwnerFacade = unknow
 			for (const each of facades) each.resetInputs(names)
 		},
 
-		syncEvents(emit: TEmit): void {
-			owner.syncEvents(emit)
-			for (const each of facades) each.syncEvents(emit)
+		syncEvents(outputOf: TOutputOf): () => void {
+			const stops = [owner, ...facades].map((each) => each.syncEvents(outputOf))
+
+			return () => {
+				for (const stop of stops) stop()
+			}
 		},
 
 		bindElement: owner.bindElement,

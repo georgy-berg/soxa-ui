@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Root, createPartNode, createRootProps } from '../../../adapter'
-import { Show } from '../../../adapter/runtime/flow'
 import { CheckBox } from '../../check-box'
 import { TableRowCells } from './Cells'
 import { setupTableRow } from './setup.component'

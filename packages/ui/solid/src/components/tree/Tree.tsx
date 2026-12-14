@@ -1,7 +1,6 @@
-import type { Accessor, JSX } from 'solid-js'
+import { Show, For, type Accessor, type JSX } from 'solid-js'
 import type { TTreeRenderEntry, TTreeRenderItem } from '@soxa-ui/core'
-import { Elevate, KeyedFor, Root, createRootProps, resolveSlot } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
+import { Elevate, Root, createRootProps, resolveSlot } from '../../adapter'
 import { TreeItem } from './item'
 import { setupTree } from './setup.component'
 import type { TreeProps } from './base.component'
@@ -25,6 +24,7 @@ export type TTreeBinding = Pick<
 
 export function renderTree(binding: TTreeBinding, props: TreeProps): JSX.Element {
 	const state = binding.state
+	const layout = () => state.layout ?? []
 	const root = createRootProps(() => ({
 		state,
 		sets: [state.attrs, state.aria, state.dataset],
@@ -44,9 +44,9 @@ export function renderTree(binding: TTreeBinding, props: TreeProps): JSX.Element
 		>
 			{(item) => (
 				<TreeItem ctrl={item().item} entry={item()} slots={props}>
-					<KeyedFor each={item().children} by={(child) => child.key}>
-						{drawEntry}
-					</KeyedFor>
+					<For each={item().children.map((child) => child.key)}>
+						{(_, index) => drawEntry(() => item().children[index()])}
+					</For>
 				</TreeItem>
 			)}
 		</Show>
@@ -57,9 +57,9 @@ export function renderTree(binding: TTreeBinding, props: TreeProps): JSX.Element
 			<Root tag={state.tag} attributes={root} ref={binding.ref}>
 				<Elevate layer={binding.layer}>
 					<Show when={state.layout?.length} fallback={empty()}>
-						<KeyedFor each={state.layout} by={(entry) => entry.key}>
-							{drawEntry}
-						</KeyedFor>
+						<For each={layout().map((entry) => entry.key)}>
+							{(_, index) => drawEntry(() => layout()[index()])}
+						</For>
 					</Show>
 				</Elevate>
 			</Root>

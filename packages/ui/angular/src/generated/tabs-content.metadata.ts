@@ -33,10 +33,6 @@ export const TabsContentOutputNames = [
 	'soChangeValue',
 	'soChangeId',
 	'soChangeActive',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
 	'valueChange',
 	'idChange',
 ] as const

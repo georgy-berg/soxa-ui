@@ -1,4 +1,5 @@
 export { TExchange } from './exchange.class'
+export { sameValue } from './value'
 export { TMember } from './member.class'
 export type { TInputPort } from './input-port.class'
 export type { TStateStore } from './state-store.class'

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
 import {
 	NativeInput,
@@ -6,13 +7,12 @@ import {
 	toControlAttrs,
 	toRootForward,
 	toRootProps,
-	withRenderBoundary,
 } from '../../../adapter'
 import { useSetupRadioGroupItem } from './setup.component'
 import type { RadioGroupItemAttributes, RadioGroupItemProps } from './base.component'
 
 /** RadioGroupItem — радио на нативном `<input type="radio">`: AGENTS.md (React), «Поля ввода». */
-export const RadioGroupItem = withRenderBoundary(function RadioGroupItem(
+export const RadioGroupItem = memo(function RadioGroupItem(
 	props: RadioGroupItemProps,
 ): ReactElement | null {
 	return renderRadioGroupItem(useSetupRadioGroupItem(props), props)

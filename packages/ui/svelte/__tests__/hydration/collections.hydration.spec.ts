@@ -36,6 +36,32 @@ const attributeOf = (rows: readonly Element[], name: string) =>
 	rows.map((row) => row.getAttribute(name))
 
 describe('Tabs · гидратация', () => {
+	it('updates the earlier slot and the surrounding app exactly once per activation', () => {
+		const container = serve(markupOf('tabs-active-second'))
+		const served = rowsOf(container, 'tab')
+		const events: string[] = []
+		hydrateServed(container, TabsActiveSecond, {
+			onActive: (value: string) => events.push(value),
+		})
+
+		for (const [step, value] of ['b', 'a', 'b'].entries()) {
+			if (step) {
+				const tab = served[step - 1]
+				if (!(tab instanceof HTMLElement)) throw new Error('Missing tab')
+				flushSync(() => tab.click())
+			}
+
+			expectServedNodes(rowsOf(container, 'tab'), served)
+			expect(
+				[...container.querySelectorAll('b, i, em')].map((node) => node.textContent),
+			).toEqual([value, value, value])
+			expect(rowsOf(container, 'tabpanel').map((node) => node.textContent?.trim())).toEqual(
+				value === 'b' ? ['Panel B'] : [],
+			)
+			expect(events).toEqual(['b', 'a', 'b'].slice(0, step + 1))
+		}
+	})
+
 	it('табы разметки, активный вторым: у сервера остановок Tab две, после гидратации — одна, у активного', () => {
 		const engine = createEngineTabs()
 		const container = serve(markupOf('tabs-active-second'))

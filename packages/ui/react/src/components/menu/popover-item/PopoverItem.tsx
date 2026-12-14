@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
 import {
 	renderSlot,
@@ -6,7 +7,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 	toRootProps,
-	withRenderBoundary,
 } from '../../../adapter'
 import { ItemRow } from '../../item-row'
 import { Frame } from '../../frame'
@@ -21,7 +21,7 @@ const ArrowIcon = roleIcon('arrowRight')
  * MenuPopoverItem — пункт со своей панелью сбоку с любым содержимым. Текст строки — слот
  * `header`: `default` — содержимое панели, как у `Accordion.Item` и `Popover`.
  */
-export const MenuPopoverItem = withRenderBoundary(function MenuPopoverItem(
+export const MenuPopoverItem = memo(function MenuPopoverItem(
 	props: MenuPopoverItemProps,
 ): ReactElement | null {
 	return renderMenuPopoverItem(useSetupMenuPopoverItem(props), props)

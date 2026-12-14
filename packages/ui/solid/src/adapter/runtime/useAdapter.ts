@@ -2,7 +2,7 @@
  * useAdapter — binds an adapter context to Solid, the counterpart of Vue's
  * `useAdapter`.
  *
- * - state is shallow, a signal per property read (`createShallowState`),
+ * - state is shallow, a signal per property read (`TBindingState`),
  *   filled by the subscription to the binding;
  * - inputs: an effect over all props, the binding writes the changed ones;
  * - the component body runs once, on the server too: that is the acceptance
@@ -12,8 +12,8 @@
  *
  * The adapter's `ref` binds the root to `TElementPlugin` and hands the same
  * node to the consumer's `ref`. A collection has two contexts: the facade is
- * bound by `useCollectionAdapter`, before the component, and `joinBindings`
- * joins it with the component's binding. AGENTS.md (Solid), «Связка».
+ * bound by `useCollectionAdapter`. `joinBindings` combines both bindings.
+ * AGENTS.md (Solid), «Связка».
  */
 
 import {
@@ -29,14 +29,16 @@ import {
 } from 'solid-js'
 import { isServer } from 'solid-js/web'
 import {
+	collectionState,
+	type TJoinedState,
 	collectionInitialInputs,
 	collectionInitialPrepared,
 	collectionInitialState,
 	toInstanceState,
 } from '@soxa-ui/setup'
 import type { IAdapterContext, IComponentContract, TAdapterState, TExchange } from '@soxa-ui/setup'
-import { SolidProfile } from '../common'
-import { createShallowState, joinState, type TJoinedState } from './state'
+import { SolidProfile } from '../common/profile'
+import { TBindingState } from './state'
 
 /**
  * The consumer's `ref` gets the component's root: a function, or a variable
@@ -97,49 +99,46 @@ function useExchange(
 	if (isServer && collectionInitialPrepared(adapter)) {
 		return {
 			binding,
-			state: { ...collectionInitialState(adapter, binding.state).getSnapshot() },
+			state: collectionInitialState(adapter, binding.state).getSnapshot(),
 		}
 	}
 
-	const [state, write, updates] = createShallowState()
-
-	onCleanup(binding.updates.listen(updates))
-
-	const release = binding.state.subscribe(write)
-
-	onCleanup(release)
+	const values = new TBindingState()
+	const stopUpdates = binding.updates.listen(values)
+	const release = binding.state.subscribe(values.write)
 
 	createEffect(() => binding.inputs.full(collectionInitialInputs(adapter, props)))
 
-	// Children run in document order, so items join the collection in DOM order
+	let stop: (() => void) | undefined
+
+	// A collection can detach its members before Solid disposes their owners.
+	adapter.events.on('detach', () => {
+		stop?.()
+		stop = undefined
+		release()
+		stopUpdates()
+		values.detach()
+	})
+	detachFirst(adapter)
+
+	onCleanup(() => adapter.destroy())
 	adapter.attach()
 
 	// Events after the acceptance: what it writes is the starting state, as in
-	// the other adapters (benchmarks/parity/README.md). A component with
-	// collection facades binds them first: the facade, accepted, writes into
-	// the component (the months of Calendar's grids, Table's `dataset`)
-	const stop = binding.events.listen((exportName, args) => {
-		const callback: unknown = Reflect.get(props, exportName)
+	// the other adapters (benchmarks/parity/README.md). Calendar and Table bind
+	// their facades first to seed the component. A tab writes its value
+	// before the facade applies its activation
+	const dispatch = (name: string, args: readonly unknown[]) => {
+		const callback: unknown = Reflect.get(props, name)
 
 		if (typeof callback === 'function') callback(...args)
-	})
+	}
+	stop = binding.events.listen(
+		(name, args) => values.notify(() => dispatch(name, args)),
+		dispatch,
+	)
 
-	// The consumer stops on `detach`, which comes from the teardown's first
-	// moment (`detachFirst`) or, for a collection item, from its collection
-	// before the siblings go one by one (`TCollectionMembers`). The state stops
-	// with it: the rest would refresh for nothing while the siblings leave. One
-	// listener for both: a second turns the event's handler into a set
-	adapter.events.on('detach', () => {
-		stop()
-		release()
-	})
-	onCleanup(stop)
-	detachFirst(adapter)
-
-	// Solid runs cleanups in reverse order of registration
-	onCleanup(() => adapter.destroy())
-
-	return { binding, state }
+	return { binding, state: values.state }
 }
 
 /**
@@ -151,7 +150,7 @@ function useExchange(
  * component's body. A computation made on mount, when the children already
  * exist, is the owner's last one, and its cleanup is the first of the
  * teardown. Before the mount, and on the server, where effects do not run,
- * `onCleanup(stop)` unsubscribes and `destroy` detaches.
+ * destroying the context detaches the binding.
  */
 function detachFirst(adapter: IAdapterContext): void {
 	const owner = getOwner()
@@ -205,8 +204,7 @@ export function useAdapter<C extends IComponentContract, TProps extends object>(
  * The adapter of a collection facade: the facade takes its inputs and events
  * from `props` and leaves the attributes that are not its own (`forward`).
  * No `ctrl` and no `ref`: `joinBindings` joins the facade with the
- * component's binding. Bound before the component: the facade, accepted,
- * writes into it, and that is its starting state.
+ * component's binding.
  */
 export function useCollectionAdapter<C extends IComponentContract, TProps extends object>(
 	adapter: IAdapterContext<C>,
@@ -222,7 +220,7 @@ export function useCollectionAdapter<C extends IComponentContract, TProps extend
 
 /**
  * The binding of a component with its facades — one, for the markup: the
- * state of all of them as one view (`joinState`), the attributes of the last
+ * state of all of them as one view (`collectionState`), the attributes of the last
  * facade (each takes its own from the rest of the previous one, the first —
  * from the component's), the rest — the component's.
  */
@@ -250,7 +248,7 @@ export function joinBindings(
 ): TJoinable<object> {
 	return {
 		...owner,
-		state: facades.reduce((state, facade) => joinState(state, facade.state), owner.state),
+		state: collectionState(owner.state, ...facades.map((facade) => facade.state)),
 		forwardProps: createMemo(() =>
 			facades.reduce((rest, facade) => facade.forward(rest), owner.forwardProps()),
 		),

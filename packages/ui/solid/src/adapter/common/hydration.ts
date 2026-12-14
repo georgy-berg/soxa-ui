@@ -1,10 +1,11 @@
-/**
- * Окна гидратации и мемо, которое их переживает: раскладка корня и частей
- * (`root.ts`), ветки и петли (`../runtime/flow.ts`, `KeyedFor`).
- * AGENTS.md (Solid), «Окна гидратации».
- */
-
-import { createEffect, createMemo, createSignal, sharedConfig, type Accessor } from 'solid-js'
+import {
+	createEffect,
+	createMemo,
+	createSignal,
+	sharedConfig,
+	untrack,
+	type Accessor,
+} from 'solid-js'
 import { isServer } from 'solid-js/web'
 
 /**
@@ -16,38 +17,23 @@ export function hydrating(): boolean {
 	return !isServer && Boolean(sharedConfig.context) && !sharedConfig.done
 }
 
-/** Метка «ещё не считали»: значение мемо бывает и пустым. */
-const UNCOMPUTED = Symbol('uncomputed')
-
-/** Конец окна — один сигнал на документ, как `sharedConfig` у Solid. */
-const [hydrationEnd, endHydration] = createSignal<void>(undefined, { equals: false })
-
-function announceHydrationEnd(): void {
-	endHydration()
-}
-
 /**
- * Мемо, которое переживает окна гидратации: первое значение — `live`, а
- * пересчёт в любом окне читает источники (`track`) и до конца окна отдаёт
- * прежнее. Конец объявляет эффект, заведённый в этом пересчёте: Solid
- * выполняет его, уже сняв контекст гидратации.
- *
- * `track` по умолчанию — сам `live`; петля только читает список, чтобы в окне
- * не строить строк. Вычисление — функция над `source`, а не замыкание: мемо
- * раскладки стоит у каждой строки таблицы.
+ * A consumer can supply attributes from a signal outside the exchange. A DOM
+ * spread remembers writes even while Solid skips them during hydration.
+ * Track the source once and let Solid's user effect publish after the window.
  */
-export function createHeldMemo<S, T>(
-	source: S,
-	live: (source: S) => T,
-	track: (source: S) => unknown = live,
-): Accessor<T> {
-	return createMemo<T, typeof UNCOMPUTED>((previous) => {
-		if (previous === UNCOMPUTED || !hydrating()) return live(source)
+export function createAttributes<T>(read: Accessor<T>): Accessor<T> {
+	const source = createMemo(read)
 
-		track(source)
-		hydrationEnd()
-		createEffect(announceHydrationEnd)
+	if (!hydrating()) return source
 
-		return previous
-	}, UNCOMPUTED)
+	const [current, publish] = createSignal(untrack(source))
+
+	createEffect(() => {
+		const next = source()
+
+		publish(() => next)
+	})
+
+	return current
 }

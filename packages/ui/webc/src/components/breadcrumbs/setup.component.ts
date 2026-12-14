@@ -13,7 +13,7 @@ import {
 	useCollectionAdapter,
 } from '../../adapter'
 import type { TBinding, TUpdateListener } from '../../adapter'
-import { createWebcElevator } from '../../adapter/elevator'
+import { createWebcElevator } from '../../adapter/elevator/factory'
 
 /** Share one bundle between the landmark model and the standard collection facade. */
 export function setupBreadcrumbs(

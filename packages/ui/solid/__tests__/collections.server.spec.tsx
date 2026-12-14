@@ -32,15 +32,19 @@
  * `hydration/collections.hydration.spec.tsx`.
  */
 
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { For, type JSX } from 'solid-js'
 import { renderToString } from 'solid-js/web'
 import {
 	createEngineListBox,
+	createEngineTabs,
+	TAlertDialog,
+	type TActionEvent,
 	createEngineToasts,
 	type ITagsItem,
 	type TTableColumnSource,
 } from '@soxa-ui/core'
+import { setupAlertDialog } from '../src/authoring'
 import { ruRU } from '@soxa-ui/plugins'
 import {
 	Accordion,
@@ -995,5 +999,50 @@ describe('id и name — от createUniqueId()', () => {
 		]) {
 			expect(id).not.toMatch(/^s-\d+-/)
 		}
+	})
+})
+
+describe('SSR event delivery', () => {
+	it('keeps external collection state live while rendering both sides of Tabs', () => {
+		const engine = createEngineTabs()
+		const activated = vi.fn()
+		const body = render(() => (
+			<div>
+				<span>{activated.mock.calls.length}</span>
+				<Tabs engine={engine} onItemActivated={activated}>
+					<Tabs.Item value="a" text="A" />
+					<Tabs.Item value="b" text="B" active />
+				</Tabs>
+				<span>{activated.mock.calls.length}</span>
+			</div>
+		))
+
+		expect(activated).not.toHaveBeenCalled()
+		expect(engine.extensions.tabs.tabStop?.value).toBe('b')
+		expect(textOf(body)).toBe('0AB0')
+	})
+
+	it('answers requests synchronously and reflects controller changes without calling client notifications', () => {
+		const ctrl = new TAlertDialog({ visible: true })
+		const changed = vi.fn()
+		const confirm = vi.fn((action: TActionEvent) => action.preventDefault())
+
+		render(() => {
+			const { state } = setupAlertDialog({
+				ctrl,
+				onConfirm: confirm,
+				onChangeVisible: changed,
+			})
+
+			ctrl.confirm()
+			expect(ctrl.visible).toBe(true)
+			ctrl.visible = false
+			expect(state.visible).toBe(false)
+
+			return null
+		})
+
+		expect(confirm).toHaveBeenCalledTimes(1)
+		expect(changed).not.toHaveBeenCalled()
 	})
 })

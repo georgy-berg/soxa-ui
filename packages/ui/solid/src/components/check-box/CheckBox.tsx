@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import {
 	Elevate,
 	Root,
@@ -9,7 +9,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { setupCheckBox } from './setup.component'
 import type { CheckBoxAttributes, CheckBoxProps } from './base.component'
 

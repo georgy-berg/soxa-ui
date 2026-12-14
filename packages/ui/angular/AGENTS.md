@@ -50,10 +50,10 @@
   видно только по неверному значению, которое прошло.
 
   **Выходы, общие для всех визуальных компонентов, объявляет предок
-  `TViewSurface`.** Это события `ComponentViewDescriptor` — `soShow`,
-  `soChangeVisible` и ещё 19, — и повторённые в каждой поверхности, в
-  определении директивы и в списке имён, они весили 20,7 КБ на странице
-  прогона установки из шести компонентов (`benchmarks/install/angular.md`).
+  `TViewSurface`.** Генератор берёт у `ComponentViewDescriptor` события
+  и выходы моделей, включая `renderedChange`, `visibleChange`, `tagChange`
+  и `directionChange`. Так их имена не дублируются в определении каждой
+  директивы и в списке имён для геттеров.
   Генератор пишет их один раз — `generated/view.metadata.ts`: список
   `ViewOutputNames` и абстрактную директиву `TViewSurface` с
   `@Directive({ outputs: [...ViewOutputNames] })`, параметры типа и
@@ -173,7 +173,7 @@
 - **Булев вход принимает атрибут без значения**, как в остальных адаптерах:
   `<button so-button disabled>` выключает кнопку. Атрибут без значения Angular
   отдаёт входу пустой строкой, поэтому вход, чей проп объявлен ровно `Boolean`
-  (`useBooleanInputs`), генератор объявляет в декораторе `T<Имя>Surface`
+  (`surfaceOf`), генератор объявляет в декораторе `T<Имя>Surface`
   объектом с `transform: booleanInput`
   (`packages/ui/angular/src/adapter/runtime/boolean-input.ts`): `''`
   становится `true`, остальное проходит как есть. Transform Angular
@@ -311,7 +311,7 @@
   AOT Angular 22 он по умолчанию, а декоратор `@Component` под JIT ставит
   `Eager`. Тег база берёт у элемента
   (`localName`) и отдаёт ядру пропом при сборке, внешнему `ctrl` тоже: входа
-  `tag` нет (`useInputs`). Статический атрибут с именем входа (`text`, `size`,
+  `tag` нет (`surfaceOf`). Статический атрибут с именем входа (`text`, `size`,
   `disabled`) — запись входа, но Angular ставит его и на элемент, до
   конструктора: база такие атрибуты с хоста снимает, и нативный `disabled`
   ведут только `attrs` ядра. Скрытие — привязка хоста `[style.display]` базы:
@@ -1672,7 +1672,7 @@
 The `so` prefix applies to ordinary public events. Writable properties with triggers also
 expose `<exportName>Change` outputs through `AngularProfile.model`, without `so`, for native
 Angular two-way bindings (`[(value)]`, `[(aria_label)]`). Models emit property values, while
-ordinary events retain their payloads. `useModels` derives these outputs from `TSurface.props`;
+ordinary events retain their payloads. `surfaceOf` derives these outputs from `TSurface.props`,
 the code generator declares their names and types, and the base creates their emitters lazily.
 Model types use the snapshot of an instance property where available, otherwise the input type.
 CheckBox uses `value` (boolean or undefined), and ListBox uses `value` for selection.
@@ -1681,9 +1681,9 @@ CheckBox uses `value` (boolean or undefined), and ListBox uses `value` for selec
 
 Surfaces with a writable `value` model inherit the generated host directive
 `ValueAccessorDirective`. It provides `NG_VALUE_ACCESSOR`; component classes contain no
-form hooks. The base seeds writes received before assembly, then connects the directive to
-the existing binding. Form writes suppress the return notification; model values reach
-`onChange`, and focus leaving the host calls `onTouched`. Null resets to the descriptor
+form hooks. The base seeds writes received before assembly. A single exchange subscription
+feeds the existing output emitters and the directive. Form writes suppress the return
+notification. Model changes call `onChange` and focus leaving the host calls `onTouched`. Null resets to the descriptor
 default. The private AOT export is `ɵValueAccessorDirective`.
 
 The integration is checked by `__tests__/forms.spec.ts`: reactive and template-driven forms

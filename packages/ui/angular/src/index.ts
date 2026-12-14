@@ -65,15 +65,15 @@ export {
 
 export { AttributesDirective, TextPipe, SlotDirective, ɵSubtreeDirective } from './adapter/runtime'
 
-export { LocaleProviderDirective } from './adapter/locale'
+export { LocaleProviderDirective } from './adapter/locale/locale-provider.directive'
 
-export { provideAttrs } from './adapter/attrs'
+export { provideAttrs } from './adapter/attrs/provide'
 
-export { useToasts } from './adapter/toasts'
+export { useToasts } from './adapter/toasts/useToasts'
 
-export { RoleIconDirective } from './adapter/common'
+export { RoleIconDirective } from './adapter/common/role-icon.directive'
 
-export type { TToastRender } from './adapter/toasts'
+export type { TToastRender } from './adapter/toasts/render'
 
 // Host directives must be reachable from the package entry for Angular AOT.
 export { ValueAccessorDirective as ɵValueAccessorDirective } from './adapter/runtime/value-accessor.directive'

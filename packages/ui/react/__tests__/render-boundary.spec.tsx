@@ -1,6 +1,5 @@
 /**
- * The render boundary (`withRenderBoundary`) — a mechanism of React's adapter
- * layer.
+ * Native memo preserves the props and behaviour of a bound Button.
  *
  * The parent redraws a component under the boundary only when a prop changed
  * by identity, and its own state — the component's binding — redraws it as
@@ -13,14 +12,13 @@
  */
 
 import { describe, it, expect, expectTypeOf, vi } from 'vitest'
-import { act, type ComponentProps, type CSSProperties } from 'react'
+import { act, memo, type ComponentProps, type CSSProperties } from 'react'
 import { TButton } from '@soxa-ui/core'
 import { Button, type ButtonProps } from '@soxa-ui/react'
-import { withRenderBoundary } from '../src/adapter/runtime/withRenderBoundary'
 import { mount, nextFrame } from './mount'
 
 /** Button under the boundary. */
-const BoundedButton = withRenderBoundary(Button)
+const BoundedButton = memo(Button)
 
 /**
  * A button over `ctrl` under the boundary; the slot is a spy, cleared after

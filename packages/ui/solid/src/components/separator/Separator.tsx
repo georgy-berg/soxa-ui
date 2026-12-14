@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Root, createRootProps } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { setupSeparator } from './setup.component'
 import type { SeparatorProps } from './base.component'
 

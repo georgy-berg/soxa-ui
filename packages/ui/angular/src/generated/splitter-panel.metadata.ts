@@ -21,14 +21,7 @@ export const SplitterPanelInputNames = [
 	'direction',
 	'panel',
 ] as const
-export const SplitterPanelOutputNames = [
-	'soChangePanel',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
-	'panelChange',
-] as const
+export const SplitterPanelOutputNames = ['soChangePanel', 'panelChange'] as const
 
 @Directive({
 	inputs: [

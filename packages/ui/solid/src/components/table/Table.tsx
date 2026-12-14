@@ -1,15 +1,13 @@
-import type { Accessor, JSX } from 'solid-js'
+import { For, Show, type Accessor, type JSX } from 'solid-js'
 import type { ITableRow, TDrawnEntry } from '@soxa-ui/core'
 import {
 	Elevate,
-	KeyedFor,
 	Root,
 	createPartProps,
 	createWrappedRootProps,
 	relaySlot,
 	renderSlot,
 } from '../../adapter'
-import { For, Show } from '../../adapter/runtime/flow'
 import { CheckBox } from '../check-box'
 import { TableColumn } from './column'
 import { TableRow } from './row'
@@ -44,6 +42,7 @@ export type TTableBinding = Pick<
 /** Table markup over its binding. */
 export function renderTable(binding: TTableBinding, props: TableProps): JSX.Element {
 	const state = binding.state
+	const entries = () => state.drawn ?? []
 	const facade = binding.facade
 	const layout = createWrappedRootProps(() => ({
 		state,
@@ -103,9 +102,9 @@ export function renderTable(binding: TTableBinding, props: TableProps): JSX.Elem
 							</tr>
 						</thead>
 						<tbody class="so-table__body">
-							<KeyedFor each={state.drawn} by={(entry) => entry.key}>
-								{drawEntry}
-							</KeyedFor>
+							<For each={entries().map((entry) => entry.key)}>
+								{(_, index) => drawEntry(() => entries()[index()])}
+							</For>
 							<Show when={state.shown?.length === 0}>
 								<tr class="so-table__empty-row">
 									<td class="so-table__empty" colspan={state.columnCount}>

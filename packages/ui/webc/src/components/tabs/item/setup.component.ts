@@ -11,7 +11,7 @@ import {
 	useCollectionAdapter,
 } from '../../../adapter'
 import type { TBinding, TUpdateListener } from '../../../adapter'
-import { createWebcElevator } from '../../../adapter/elevator'
+import { createWebcElevator } from '../../../adapter/elevator/factory'
 
 export function setupTabsItem(
 	host: HTMLElement,
@@ -28,7 +28,7 @@ export function setupTabsItem(
 		{ bundle: adapter.bundle },
 	).use(TCollectionItemExtension, { adapter, elevator: createWebcElevator(host) })
 
-	// Фасад первым, как у Vue: в коллекцию таб входит, когда его контекст принят
+	// Register before forwarding events. Later property deltas go to the owner first.
 	const item = useCollectionAdapter(itemAdapter, host, onUpdate)
 	const owner = useAdapter(adapter, host, onUpdate)
 

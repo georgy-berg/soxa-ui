@@ -1,7 +1,0 @@
-export { VueProfile } from './profile'
-export { VueNaming } from './naming'
-export * from './icon'
-export * from './useSplitAttrs'
-export * from './createVueAdapterContext'
-export * from './slot-container'
-export type { SetupContext } from 'vue'

@@ -150,6 +150,8 @@ describe.each(FRAMEWORKS)('Splitter geometry · $id', ({ id }) => {
 		})
 		mounts.push({ root, preview })
 
+		// The root announces readiness on a frame. Finish mounting before changing its geometry.
+		await expect.poll(() => ready).toBe(true)
 		await expect.poll(() => root.querySelectorAll('.so-splitter__grip').length).toBe(2)
 		const inspect = (axis: TOrientation) => {
 			const first = part(root, '.so-splitter__panel').getBoundingClientRect()
@@ -174,7 +176,6 @@ describe.each(FRAMEWORKS)('Splitter geometry · $id', ({ id }) => {
 		expect(part(root, '.so-splitter').classList.contains('so-splitter--view-none')).toBe(true)
 		expect(root.querySelectorAll('.so-splitter__grip')).toHaveLength(0)
 
-		await expect.poll(() => ready).toBe(true)
 		const separator = part(root, '[role="separator"]')
 		separator.focus()
 		expect(document.activeElement).toBe(separator)

@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { For, Show, type JSX } from 'solid-js'
 import { Elevate, Root, Teleport, createRootProps, relaySlot, renderSlot } from '../../adapter'
-import { For, Show } from '../../adapter/runtime/flow'
 import { ToastsItem } from './item'
 import { setupToasts } from './setup.component'
 import type { ToastsProps } from './base.component'

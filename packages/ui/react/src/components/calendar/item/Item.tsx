@@ -1,10 +1,11 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
-import { renderSlot, toRootProps, withRenderBoundary } from '../../../adapter'
+import { renderSlot, toRootProps } from '../../../adapter'
 import { useSetupCalendarItem } from './setup.component'
 import type { CalendarItemProps } from './base.component'
 
 /** CalendarItem — день календаря, корень — ячейка сетки: docs/agents/dates.md, «Даты». */
-export const CalendarItem = withRenderBoundary(function CalendarItem(
+export const CalendarItem = memo(function CalendarItem(
 	props: CalendarItemProps,
 ): ReactElement | null {
 	return renderCalendarItem(useSetupCalendarItem(props), props)

@@ -9,6 +9,7 @@ export type {
 	TCollectionOwner,
 	TCollectionAdapterExtension,
 	TMemberAdapter,
+	TJoinedState,
 } from './types'
 
 export { TCollectionInitialSource } from './initial-source.class'
@@ -41,3 +42,5 @@ export type {
 
 export { TCollectionAriaState } from './aria-state.class'
 export type { TCollectionStatePort } from './aria-state.types'
+
+export { collectionState } from './state'

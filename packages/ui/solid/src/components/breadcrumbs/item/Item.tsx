@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { For, Show, type JSX } from 'solid-js'
 import {
 	type TRootState,
 	Root,
@@ -8,7 +8,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 } from '../../../adapter'
-import { For, Show } from '../../../adapter/runtime/flow'
 import { ItemRow } from '../../item-row'
 import { Button } from '../../button'
 import { Menu } from '../../menu'

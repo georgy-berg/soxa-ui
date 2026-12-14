@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest'
-import { TButton, TFrame, TIcon, TSelect, TSlider, TTabsItem } from '@soxa-ui/core'
+import { TActionEvent, TButton, TFrame, TIcon, TSelect, TSlider, TTabsItem } from '@soxa-ui/core'
 import { TAnchorPlugin, TAriaPlugin, TBasePlugin, TIconLayoutPlugin } from '@soxa-ui/plugins'
 import type { TPluginEvents } from '@soxa-ui/plugins'
 import {
@@ -33,6 +33,23 @@ import { CallbackProfile, installResizeObserverStub, required } from './helpers'
 /** Дескриптор с одним пропом — чтобы проверить конфиг статического слоя. */
 const single = (prop: Record<string, unknown>) =>
 	defineComponent({ ctor: class {}, contribution: { props: { [prop.name as string]: prop } } })
+
+it('publishes the original argument list and routes cancelable requests separately', () => {
+	const context = createAdapterContext(ButtonDescriptor(), {})
+	const { events } = context.connect(CommonProfile)
+	const notify = vi.fn()
+	const action = new TActionEvent()
+	const stop = events.listen(notify, (_, [event]) => event.preventDefault())
+
+	events.publish({ event: 'changed', cells: [], models: [] }, [1, 2])
+	events.request({ event: 'before', cells: [], models: [] }, [action])
+
+	expect(notify).toHaveBeenCalledExactlyOnceWith('changed', [1, 2])
+	expect(action.defaultPrevented).toBe(true)
+
+	stop()
+	context.destroy()
+})
 
 describe('поверхность', () => {
 	it('одна на пару «дескриптор × профиль»', () => {

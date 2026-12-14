@@ -8,7 +8,7 @@ export {
 	joinBindings,
 	bind,
 } from './adapter'
-export { createWebcElevator } from './adapter/elevator'
+export { createWebcElevator } from './adapter/elevator/factory'
 export type { ITemplate, TElementClassOf, TElementType, TUpdateListener } from './adapter'
 
 /**

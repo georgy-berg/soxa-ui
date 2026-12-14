@@ -13,7 +13,7 @@ import {
 	useCollectionAdapter,
 } from '../../adapter'
 import type { TBinding, TUpdateListener } from '../../adapter'
-import { createWebcElevator } from '../../adapter/elevator'
+import { createWebcElevator } from '../../adapter/elevator/factory'
 
 export function setupPagination(
 	host: HTMLElement,

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement, NamedExoticComponent } from 'react'
 import {
 	renderSlot,
@@ -6,7 +7,6 @@ import {
 	toRootForward,
 	toRootProps,
 	useClickAction,
-	withRenderBoundary,
 } from '../../../adapter'
 import { ItemRow } from '../../item-row'
 import { useSetupBreadcrumbsOverflowItem } from './setup.component'
@@ -15,10 +15,8 @@ import type {
 	BreadcrumbsOverflowItemProps,
 } from './base.component'
 
-export const BreadcrumbsOverflowItem: NamedExoticComponent<BreadcrumbsOverflowItemProps> =
-	withRenderBoundary(function BreadcrumbsOverflowItem(
-		props: BreadcrumbsOverflowItemProps,
-	): ReactElement | null {
+export const BreadcrumbsOverflowItem: NamedExoticComponent<BreadcrumbsOverflowItemProps> = memo(
+	function BreadcrumbsOverflowItem(props: BreadcrumbsOverflowItemProps): ReactElement | null {
 		const { ref, forwardProps, state, context } = useSetupBreadcrumbsOverflowItem(props)
 		const choose = useClickAction((event) => {
 			if (!event.defaultPrevented) context?.adapters.menu.choose()
@@ -52,4 +50,5 @@ export const BreadcrumbsOverflowItem: NamedExoticComponent<BreadcrumbsOverflowIt
 				</ItemRow>
 			</Tag>
 		)
-	})
+	},
+)

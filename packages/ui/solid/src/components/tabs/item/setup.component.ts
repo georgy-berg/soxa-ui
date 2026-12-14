@@ -22,8 +22,8 @@ export function setupTabsItem(props: TabsItemProps) {
 		{ bundle: adapter.bundle },
 	).use(TCollectionItemExtension, { adapter, elevator })
 
-	const itemBinding = useCollectionAdapter(item, props)
 	const owner = useAdapter(adapter, props)
+	const itemBinding = useCollectionAdapter(item, props)
 
 	return { ...joinBindings(owner, itemBinding), context: item.instance.context }
 }

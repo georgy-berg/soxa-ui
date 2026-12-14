@@ -1,5 +1,6 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
-import { toAriaProps, toRootProps, withRenderBoundary } from '../../../adapter'
+import { toAriaProps, toRootProps } from '../../../adapter'
 import { CheckBox } from '../../check-box'
 import { TableRowCells } from './Cells'
 import { useSetupTableRow } from './setup.component'
@@ -9,9 +10,7 @@ import type { TableRowProps } from './base.component'
  * TableRow — строка таблицы (`Table.Row`) под границей перерисовки. Ключ
  * чекбокса — его экземпляр: AGENTS.md (React), «Пересобранный инстанс и `key`».
  */
-export const TableRow = withRenderBoundary(function TableRow(
-	props: TableRowProps,
-): ReactElement | null {
+export const TableRow = memo(function TableRow(props: TableRowProps): ReactElement | null {
 	return renderTableRow(useSetupTableRow(props), props)
 })
 

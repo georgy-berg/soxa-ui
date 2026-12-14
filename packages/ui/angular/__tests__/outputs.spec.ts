@@ -72,7 +72,7 @@ import { ComponentViewOutputNames } from '../src/generated/component-view.metada
 import { ListBoxOutputNames } from '../src/generated/list-box.metadata'
 import { TComponentBase } from '../src/adapter/runtime/component.base'
 import { TViewSurface, ViewOutputNames } from '../src/generated/view.metadata'
-import { useModels, useOutputs } from '../src/adapter/common/useOutputs'
+import { surfaceOf } from '../src/codegen/surface'
 import { exportedDeclarations, type TDeclaration } from './declarations'
 
 /** All outputs of a visual component: those of `TViewSurface` and its own. */
@@ -548,7 +548,9 @@ describe('выходы компонентов экспорта · геттер �
 
 			expect(new Set(outputs)).toEqual(
 				new Set(
-					[...useOutputs(descriptor), ...useModels(descriptor)].map(([output]) => output),
+					[...surfaceOf(descriptor).outputs, ...surfaceOf(descriptor).models].map(
+						([output]) => output,
+					),
 				),
 			)
 		}
@@ -635,7 +637,7 @@ const pascal = (event: string): string =>
  *
  * Descriptors are iterated, not Angular components: the unported ones are
  * checked at once too — Select with `close`, collections with `reset`. The
- * output names are those the codegen writes (`useOutputs`), the DOM events —
+ * output names are those the codegen writes (`surfaceOf`), the DOM events —
  * from the schema of the Angular compiler. Compared by the exact name:
  * `addEventListener` is case-sensitive.
  */
@@ -648,14 +650,14 @@ describe('имя выхода · so и имя ядра в camelCase', () => {
 		expect(descriptors.map(([name]) => name)).toEqual(
 			expect.arrayContaining(['InputDescriptor', 'SelectDescriptor', 'ListBoxDescriptor']),
 		)
-		expect(useOutputs(InputDescriptor()).map(([output]) => output)).toEqual(
+		expect(surfaceOf(InputDescriptor()).outputs.map(([output]) => output)).toEqual(
 			expect.arrayContaining(['soChangeValue']),
 		)
 	})
 
 	it('каждый выход каждого дескриптора — so и полное имя ядра в camelCase', () => {
 		const wrong = descriptors.flatMap(([name, descriptor]) =>
-			useOutputs(descriptor).flatMap(([output, event]) =>
+			surfaceOf(descriptor).outputs.flatMap(([output, event]) =>
 				output === `so${pascal(event)}` ? [] : [`${name}: ${event} → ${output}`],
 			),
 		)
@@ -665,7 +667,7 @@ describe('имя выхода · so и имя ядра в camelCase', () => {
 
 	/** The button's outputs as the consumer's template sees them: one scheme, none without the prefix. */
 	it('Button: событие из одного слова и составное — под одной схемой', () => {
-		const outputs = useOutputs(ButtonDescriptor()).map(([output]) => output)
+		const outputs = surfaceOf(ButtonDescriptor()).outputs.map(([output]) => output)
 
 		expect(outputs).toEqual(
 			expect.arrayContaining([
@@ -685,8 +687,8 @@ describe('имя выхода · so и имя ядра в camelCase', () => {
 
 	it('ни один выход ни одного дескриптора не совпадает с событием DOM', () => {
 		const clashes = descriptors.flatMap(([name, descriptor]) =>
-			useOutputs(descriptor)
-				.filter(([output]) => events.has(output))
+			surfaceOf(descriptor)
+				.outputs.filter(([output]) => events.has(output))
 				.map(([output, event]) => `${name}: ${output} ← ${event}`),
 		)
 

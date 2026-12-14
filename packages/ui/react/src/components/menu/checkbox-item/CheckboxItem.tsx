@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
 import {
 	renderSlot,
@@ -6,7 +7,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 	toRootProps,
-	withRenderBoundary,
 } from '../../../adapter'
 import { ItemRow } from '../../item-row'
 import { Icon } from '../../icon'
@@ -20,7 +20,7 @@ const CheckIcon = roleIcon('check')
  * MenuCheckboxItem — флажок меню: строка пункта с отметкой в начале. Обёртка отметки — прямой
  * ребёнок строки и у неотмеченного: по ней тема узнаёт колонку отметок.
  */
-export const MenuCheckboxItem = withRenderBoundary(function MenuCheckboxItem(
+export const MenuCheckboxItem = memo(function MenuCheckboxItem(
 	props: MenuCheckboxItemProps,
 ): ReactElement | null {
 	return renderMenuCheckboxItem(useSetupMenuCheckboxItem(props), props)

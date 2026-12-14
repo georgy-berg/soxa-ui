@@ -1,18 +1,4 @@
-/**
- * Помощник части (`createPartProps`) при гидратации: набор внутреннего узла,
- * которого у сервера не было.
- *
- * Набора у узла может и не быть (`undefined`), пока его не задал вход соседа
- * ниже: узел напечатан раньше, чем сосед вошёл, — у сервера в разметке, у
- * браузера во время гидратации. Первое значение мемо раскладки тогда
- * `undefined`, и мемо обязано отличить его от «ещё не считали»: иначе набор,
- * пришедший за гидратацию, оно приняло бы за первое значение, спред запомнил
- * бы его как записанный, и до узла он не дошёл бы
- * (`src/adapter/common/hydration.ts`, `createHeldMemo`).
- *
- * Разметку сервера рисует перед прогоном его `globalSetup` (`server.tsx`);
- * страница — та же (`pages.tsx`).
- */
+/** An initially missing attribute set can appear after server markup has already been claimed. */
 
 import { describe, it, expect } from 'vitest'
 import { PartProbe } from './pages'

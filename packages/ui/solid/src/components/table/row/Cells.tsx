@@ -1,7 +1,6 @@
-import type { Accessor, JSX } from 'solid-js'
+import { For, type Accessor, type JSX } from 'solid-js'
 import type { ITableRow, TAriaAttributes, TTableCell } from '@soxa-ui/core'
 import {
-	KeyedFor,
 	createPartNode,
 	createPartNodes,
 	liveScope,
@@ -74,6 +73,7 @@ export function TableRowCells(props: TTableRowCellsProps): JSX.Element {
 		return renderSlot(slot, scope) ?? cell().text
 	}
 
+	const cells = () => props.cells ?? []
 	const drawCell = (cell: Accessor<TTableCell>): JSX.Element =>
 		createPartNode(
 			tagOf(cell()),
@@ -81,9 +81,5 @@ export function TableRowCells(props: TTableRowCellsProps): JSX.Element {
 			() => content(cell),
 		)
 
-	return (
-		<KeyedFor each={props.cells} by={keyOf}>
-			{drawCell}
-		</KeyedFor>
-	)
+	return <For each={cells().map(keyOf)}>{(_, index) => drawCell(() => cells()[index()])}</For>
 }

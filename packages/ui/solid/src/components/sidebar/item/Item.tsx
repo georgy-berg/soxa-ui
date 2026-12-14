@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Root, createRootProps, renderSlot } from '../../../adapter'
-import { Show } from '../../../adapter/runtime/flow'
 import type { SidebarItemProps } from './base.component'
 import { setupSidebarItem } from './setup.component'
 

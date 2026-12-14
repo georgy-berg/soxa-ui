@@ -384,13 +384,60 @@ describe('ячейки', () => {
 		])
 	})
 
-	it('ячейки — значение: каждое чтение собирает их заново', () => {
+	it('returns independent lists with stable, immutable cells', () => {
 		const engine = rows([ANNA])
 		const facade = facadeOf(engine, rowOf(engine.extensions.batch.items, 1))
 		const first = facade.cells
 
 		expect(facade.cells).not.toBe(first)
 		expect(facade.cells).toEqual(first)
+		expect(facade.cells[0]).toBe(first[0])
+		first.pop()
+		expect(facade.cells).toHaveLength(first.length + 1)
+	})
+
+	it('updates slots for a new record and preserves the earlier snapshot', () => {
+		const engine = rows([ANNA])
+		const row = rowOf(engine.extensions.batch.items, 1)
+		const facade = facadeOf(engine, row)
+		const updates = watchCells(facade)
+		const first = facade.cells
+
+		row.data = { ...ANNA, age: 31 }
+		const next = facade.cells
+
+		expect(updates).toHaveBeenCalledOnce()
+		expect(next[0]).not.toBe(first[0])
+		expect(next[1]).not.toBe(first[1])
+		expect(first[1].value).toBe(ANNA.age)
+		expect(next[1].value).toBe(31)
+
+		next[0].column.align = 'end'
+		expect(facade.cells[0].dataset['data-align']).toBe('end')
+		expect(facade.cells[0]).not.toBe(next[0])
+	})
+
+	it('preserves the identity of opaque values and never traverses consumer data', () => {
+		class TValue {
+			readonly self = this
+		}
+
+		const value = new TValue()
+		const engine = rows([{ ...ANNA, name: value }])
+		const row = rowOf(engine.extensions.batch.items, 1)
+		const facade = facadeOf(engine, row)
+		const first = facade.cells[0]
+		const other = new TValue()
+
+		row.data = { ...ANNA, name: other }
+		expect(first.value).toBe(value)
+		expect(facade.cells[0].value).toBe(other)
+
+		row.data = { ...ANNA, name: ['a'] }
+		const array = facade.cells[0]
+
+		row.data = { ...ANNA, name: { 0: 'a' } }
+		expect(facade.cells[0]).not.toBe(array)
 	})
 
 	it('вне коллекции у строки ячеек нет', () => {

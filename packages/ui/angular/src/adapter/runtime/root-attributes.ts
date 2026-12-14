@@ -13,7 +13,7 @@
  * `Map`: раскладчик стоит на каждой ячейке таблицы, и `Map` на каждую — своя
  * хеш-таблица.
  */
-export type TAppliedAttributes = Readonly<Record<string, string>>
+type TAppliedAttributes = Readonly<Record<string, string>>
 export type TAppliedClasses = ReadonlySet<string>
 /** Стиль: имя свойства, как в CSS (`z-index`, `--*`), → значение. */
 export type TRootStyles = ReadonlyMap<string, string>
@@ -21,7 +21,7 @@ export type TAppliedStyles = TRootStyles
 
 // Пустые значения — одни на всех: тот же объект не будит эффект зря
 export const NO_ATTRIBUTES: object = Object.freeze({})
-export const NO_APPLIED_ATTRIBUTES: TAppliedAttributes = Object.freeze({})
+const NO_APPLIED_ATTRIBUTES: TAppliedAttributes = Object.freeze({})
 const NO_CLASSES: readonly string[] = Object.freeze([])
 
 /** Набор из состояния — объект, иначе пустой: база читает состояние по именам. */
@@ -40,10 +40,12 @@ export function classesOf(value: unknown): readonly string[] {
  * Наборы снизу вверх: из одноимённых действует верхний. Значение не строкой
  * (`null` у наборов ядра) имя не называет и нижний слой не перекрывает.
  */
-export function sumLayers(layers: Iterable<object>): Record<string, string> {
+export function sumLayers(layers: Iterable<object | undefined>): Record<string, string> {
 	const sum: Record<string, string> = {}
 
 	for (const layer of layers) {
+		if (layer === undefined) continue
+
 		for (const [name, value] of Object.entries(layer)) {
 			if (typeof value === 'string') sum[name] = value
 		}
@@ -94,26 +96,6 @@ function reconcile(
 	return next
 }
 
-export function applyAttributes(
-	element: Element,
-	set: object,
-	applied: TAppliedAttributes,
-): TAppliedAttributes {
-	const next = sumLayers([set])
-
-	for (const [name, value] of Object.entries(next)) {
-		if (!Object.hasOwn(applied, name) || applied[name] !== value) {
-			element.setAttribute(name, value)
-		}
-	}
-
-	for (const name of Object.keys(applied)) {
-		if (!Object.hasOwn(next, name)) element.removeAttribute(name)
-	}
-
-	return next
-}
-
 export function applyClasses(
 	element: Element,
 	classes: readonly string[],
@@ -153,22 +135,17 @@ function hasInlineStyle(element: Element): element is Element & ElementCSSInline
 	return 'style' in element
 }
 
-/**
- * Слои атрибутов элемента снизу вверх: наборы ядра его компонента, выходы
- * плагинов на корне, набор разметки владельца (`[so-attributes]`), набор,
- * который хост отдал своему узлу (`TForwardedHost`). Внешний главнее, как
- * атрибут снаружи у Vue и React.
- */
-export const ATTRIBUTE_LAYERS = [
-	'attrs',
-	'aria',
-	'dataset',
-	'plugins',
-	'markup',
-	'forwarded',
-] as const
+/** Insertion order defines priority. All layers share a single DOM diff. */
+const LAYERS = {
+	attrs: NO_ATTRIBUTES,
+	aria: NO_ATTRIBUTES,
+	dataset: NO_ATTRIBUTES,
+	plugins: NO_ATTRIBUTES,
+	markup: NO_ATTRIBUTES,
+	forwarded: NO_ATTRIBUTES,
+}
 
-export type TAttributeLayer = (typeof ATTRIBUTE_LAYERS)[number]
+export type TAttributeLayers = Partial<typeof LAYERS>
 
 /**
  * Раскладчик — свойством самого элемента, а не в таблице модуля: таблица
@@ -195,14 +172,23 @@ export class TElementAttributes {
 		return attributes
 	}
 
-	/** Слои по местам `ATTRIBUTE_LAYERS`. */
-	private readonly _layers: object[] = ATTRIBUTE_LAYERS.map(() => NO_ATTRIBUTES)
+	private readonly _layers = { ...LAYERS }
 	private _applied: TAppliedAttributes = NO_APPLIED_ATTRIBUTES
 
 	private constructor(private readonly _element: Element) {}
 
-	set(layer: TAttributeLayer, set: object): void {
-		this._layers[ATTRIBUTE_LAYERS.indexOf(layer)] = set
-		this._applied = applyAttributes(this._element, sumLayers(this._layers), this._applied)
+	set(layers: TAttributeLayers): void {
+		Object.assign(this._layers, layers)
+		const next = sumLayers(Object.values(this._layers))
+
+		for (const [name, value] of Object.entries(next)) {
+			if (this._applied[name] !== value) this._element.setAttribute(name, value)
+		}
+
+		for (const name of Object.keys(this._applied)) {
+			if (!Object.hasOwn(next, name)) this._element.removeAttribute(name)
+		}
+
+		this._applied = next
 	}
 }

@@ -1,5 +1,5 @@
 import type { ILocaleSource } from '@soxa-ui/plugins'
-import { TPlaceContext } from '../context'
+import { TPlaceContext } from '../context/place-context.class'
 
 const LOCALE = new TPlaceContext<ILocaleSource>()
 

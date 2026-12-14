@@ -10,7 +10,7 @@
  *   effects that read that property.
  */
 
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { TButton } from '@soxa-ui/core'
 import StateReads from './StateReads.test.svelte'
@@ -35,6 +35,15 @@ function act(change: () => void): void {
 }
 
 describe('руны состояния', () => {
+	it('does not track a rune when checking the presence of a binding or collection key', () => {
+		const ctrl = new TButton({ text: 'a' })
+		const onPresence = vi.fn()
+		mount(StateReads, { ctrl, reads: [], onRun: vi.fn(), onPresence })
+
+		act(() => (ctrl.text = 'b'))
+		expect(onPresence.mock.calls).toEqual([[true, true, true]])
+	})
+
 	it('свойство, впервые прочитанное эффектом, будит его своей сменой', () => {
 		const ctrl = new TButton({ text: 'a' })
 		const runs = renderReads(ctrl, [['text']])

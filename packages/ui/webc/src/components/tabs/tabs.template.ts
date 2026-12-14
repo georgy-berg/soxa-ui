@@ -74,7 +74,11 @@ export const tabsTemplate: ITemplate<ITabs, TTabsCollectionFacade> = {
 		return {
 			slots: {
 				leading: { mode: 'append', node: leading },
-				default: { mode: 'append', node: list },
+				default: {
+					mode: 'append',
+					node: list,
+					acceptsLate: (node) => node instanceof TTabsItemElement,
+				},
 				trailing: { mode: 'append', node: trailing },
 				// Панели — после ряда: в `default` они оказались бы внутри `[role=tablist]`
 				content: { mode: 'append', node: root },
@@ -101,7 +105,24 @@ export const tabsTemplate: ITemplate<ITabs, TTabsCollectionFacade> = {
 		}),
 
 		bind('shown', (ctx) => {
-			loops.get(ctx.root)?.draw(ctx.state.shown ?? [], (item) => tabOf(ctx, item))
+			const loop = loops.get(ctx.root)
+			if (!loop) return
+
+			// A list initially empty can receive markup after the data loop was created.
+			const markup = new Set<ITabsItem>()
+			for (const node of ctx.content.children) {
+				if (
+					node instanceof TTabsItemElement &&
+					node.ctrl &&
+					loop.elementOf(node.ctrl) !== node
+				)
+					markup.add(node.ctrl)
+			}
+
+			const shown = ctx.state.shown ?? []
+			loop.draw(markup.size ? shown.filter((item) => !markup.has(item)) : shown, (item) =>
+				tabOf(ctx, item),
+			)
 		}),
 	],
 }

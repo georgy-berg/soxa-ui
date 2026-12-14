@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Root, createRootProps, renderSlot, ResolvedSlot } from '../../../adapter'
-import { Show } from '../../../adapter/runtime/flow'
 import { setupAvatarGroup } from './setup.component'
 import type { AvatarGroupProps } from './base.component'
 

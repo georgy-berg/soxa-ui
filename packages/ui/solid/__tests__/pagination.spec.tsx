@@ -1,18 +1,4 @@
-/**
- * Pagination в Solid — проводка на настоящей разметке.
- *
- * Окно, текущую страницу и её связь со значением проверяет ядро, раскладку и
- * фокус — браузер (`playground/vue/browser/pagination.spec.ts`). Здесь важно,
- * что выходы доезжают туда, куда должны: окно — в список, наборы страницы —
- * на её кнопку и место, выключенность и имена — на стрелки, а нажатия на
- * настоящей разметке доходят до модели и возвращаются значением. Сценарии —
- * те же, что у Vue (`pagination.spec.ts`); `v-model` Vue здесь — `value` с
- * `onChangeValue`. Серверную разметку проверяет
- * `collections.server.spec.tsx`.
- *
- * Своё у Solid — петля по ключу места (`KeyedFor`): записи окна новые на
- * каждую смену, а страница, оставшаяся на экране, — тот же узел.
- */
+/** Pagination, with native For keyed by position to preserve the focused control as the window changes. */
 
 import { describe, it, expect, vi } from 'vitest'
 import { createSignal } from 'solid-js'

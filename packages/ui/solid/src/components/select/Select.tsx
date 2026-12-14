@@ -1,8 +1,7 @@
-import type { Accessor, JSX } from 'solid-js'
+import { Show, For, type Accessor, type JSX } from 'solid-js'
 import type { ISelectItem, TDrawnEntry, TDrawnSection } from '@soxa-ui/core'
 import {
 	Elevate,
-	KeyedFor,
 	ResolvedSlot,
 	createPartProps,
 	createRootProps,
@@ -12,7 +11,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { Frame } from '../frame'
 import { Icon } from '../icon'
 import { Input } from '../input'
@@ -53,6 +51,7 @@ export type TSelectBinding = Pick<
 /** Select markup over its binding. */
 export function renderSelect(binding: TSelectBinding, props: SelectProps): JSX.Element {
 	const state = binding.state
+	const sections = () => state.drawnSections ?? []
 	const field = binding.field
 	const root = createRootProps(() => ({
 		state,
@@ -121,9 +120,9 @@ export function renderSelect(binding: TSelectBinding, props: SelectProps): JSX.E
 	)
 
 	const drawEntries = (section: Accessor<TDrawnSection<ISelectItem>>) => (
-		<KeyedFor each={section().entries} by={(entry) => entry.key}>
-			{drawEntry}
-		</KeyedFor>
+		<For each={section().entries.map((entry) => entry.key)}>
+			{(_, index) => drawEntry(() => section().entries[index()])}
+		</For>
 	)
 
 	const isFirst = (section: Accessor<TDrawnSection<ISelectItem>>) =>
@@ -194,12 +193,9 @@ export function renderSelect(binding: TSelectBinding, props: SelectProps): JSX.E
 								content={props.children}
 								fallback={
 									<Show when={state.contentRendered}>
-										<KeyedFor
-											each={state.drawnSections}
-											by={(section) => section.key}
-										>
-											{drawSection}
-										</KeyedFor>
+										<For each={sections().map((section) => section.key)}>
+											{(_, index) => drawSection(() => sections()[index()])}
+										</For>
 									</Show>
 								}
 							/>

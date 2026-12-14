@@ -32,10 +32,6 @@ export const TableRowOutputNames = [
 	'soChangeDisabled',
 	'soChangeFocused',
 	'soChangeSelected',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
 	'selectedChange',
 ] as const
 

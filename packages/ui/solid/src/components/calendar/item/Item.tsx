@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Root, createRootProps, resolveSlot } from '../../../adapter'
-import { Show } from '../../../adapter/runtime/flow'
 import { setupCalendarItem } from './setup.component'
 import type { CalendarItemProps } from './base.component'
 

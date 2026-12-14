@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Root, createRootProps, liveScope, renderSlot } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { Frame } from '../frame'
 import { setupTooltip } from './setup.component'
 import type { TooltipProps } from './base.component'

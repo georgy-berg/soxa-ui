@@ -1,28 +1,16 @@
 /**
- * Tabs и Accordion в React: пересборка владельца, сервер и гидратация.
- *
- * Механика та же, что у ListBox (`list-box-elevator.spec.tsx`): элемент
- * разметки входит в коллекцию при коммите, а пересобранный владелец
- * (StrictMode, `<Activity>`) — это новый движок, и элементы пересобираются
- * вслед за ним. В живом движке остаются ровно элементы разметки, по одному
- * разу и в порядке DOM, и клик работает с ним: активирует таб вместе с его
- * панелью, раскрывает секцию.
- *
- * Своё у Tabs — панель. Таб из данных связка находит уже в сборке, поэтому
- * сервер рисует панель активного таба с её стороной ARIA-связки. Табы разметки
- * сервер рисует без того, что пишет коллекция, а панель находит их после
- * коммита — гидратация сходится, панель появляется следом.
- *
- * `engine` снаружи здесь не передаётся: готовый движок у пересобранного
- * владельца — отдельная задача.
+ * React marks collection entry at commit. Exercise keyed moves on an external
+ * engine, owner reconstruction, and the difference between data available to
+ * SSR and markup whose panels resolve only after hydration.
  */
 
 import { describe, it, expect, vi } from 'vitest'
-import { Activity, StrictMode, act, type ReactElement, type ReactNode } from 'react'
+import { Activity, StrictMode, act, useState, type ReactElement, type ReactNode } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { Accordion, Tabs } from '@soxa-ui/react'
-import { mount, track } from './mount'
+import { createEngineTabs } from '@soxa-ui/core'
+import { mount, nextFrame, track } from './mount'
 
 /** Движок так, как его видит тест: состав элементов по значениям. */
 type TEngineView = { extensions: { batch: { items: readonly object[] } } }
@@ -61,6 +49,44 @@ function tab(text: string): HTMLElement {
 
 	return found
 }
+
+it('keeps keyed markup, engine order and arrow navigation together', async () => {
+	const engine = createEngineTabs()
+	const { batch } = engine.extensions
+	const view = (values: string[]) => (
+		<Tabs engine={engine}>
+			{values.map((value) => (
+				<Tabs.Item key={value} value={value} text={value} active={value === 'A'} />
+			))}
+		</Tabs>
+	)
+	const { render } = mount(view(['A', 'B', 'C']))
+	await nextFrame()
+	const [a, b, c] = batch.items
+	const [first, second, third] = tabs()
+	act(() => tab('A').focus())
+
+	await act(async () => render(view(['A', 'C', 'B'])))
+	const moved = tabs()
+	expect(moved[0]).toBe(first)
+	expect(moved[1]).toBe(third)
+	expect(moved[2]).toBe(second)
+	expect(batch.items).toEqual([a, c, b])
+	expect(batch.shown).toEqual([a, c, b])
+	expect(tabs().map((node) => node.closest<HTMLElement>('.so-tabs-item')?.style.order)).toEqual([
+		'0',
+		'1',
+		'2',
+	])
+	expect(document.activeElement).toBe(first)
+
+	act(() => {
+		tab('A').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+	})
+	await nextFrame()
+	expect(document.activeElement).toBe(third)
+	expect(engine.extensions.activation.activeItem).toBe(c)
+})
 
 const selection = () => tabs().map((row) => row.getAttribute('aria-selected'))
 
@@ -117,6 +143,37 @@ function Sections(probe: TProbeProps): ReactNode {
 }
 
 describe('пересборка набора табов', () => {
+	it('keeps a late item in its live owner through StrictMode effect replay', async () => {
+		const events: string[] = []
+		const view = (show: boolean) => (
+			<StrictMode>
+				<Tabs
+					onItemActivated={(item) => events.push(String(item.value))}
+					content={<Tabs.Content value="b">Panel B</Tabs.Content>}
+				>
+					<Tabs.Item text="A" value="a" />
+					{show && <Tabs.Item text="B" value="b" active />}
+				</Tabs>
+			</StrictMode>
+		)
+		const { render } = mount(view(false))
+		const first = tab('A')
+		render(view(true))
+
+		expect(tab('A')).toBe(first)
+		expect(events).toEqual(['b'])
+		expect(panels()).toEqual(['Panel B'])
+		act(() => first.click())
+		act(() => tab('B').click())
+		expect(events).toEqual(['b', 'a', 'b'])
+
+		await act(async () => render(view(false)))
+		expect(tabs()).toEqual([first])
+		expect(first.getAttribute('aria-selected')).toBe('true')
+		expect(panels()).toEqual([])
+		expect(events).toEqual(['b', 'a', 'b', 'a'])
+	})
+
 	it('StrictMode: в живом движке ровно табы разметки; клик активирует таб и его панель', async () => {
 		const probe = engineProbe()
 
@@ -241,6 +298,48 @@ describe('пересборка аккордеона', () => {
 })
 
 describe('сервер', () => {
+	it('publishes the activation once to the app and leading slot under StrictMode', () => {
+		const events: string[] = []
+		function App() {
+			const [value, setValue] = useState('')
+			return (
+				<>
+					<b>{value}</b>
+					<Tabs
+						leading={<i>{value}</i>}
+						onItemActivated={(item) => {
+							events.push(String(item.value))
+							setValue(String(item.value))
+						}}
+						content={<Tabs.Content value="b">Panel B</Tabs.Content>}
+					>
+						<Tabs.Item text="A" value="a" />
+						<Tabs.Item text="B" value="b" active />
+					</Tabs>
+					<em>{value}</em>
+				</>
+			)
+		}
+
+		const { container, onRecoverableError } = hydrate(
+			<StrictMode>
+				<App />
+			</StrictMode>,
+		)
+		const markers = () =>
+			[...container.querySelectorAll('b, i, em')].map((node) => node.textContent)
+		expect(markers()).toEqual(['b', 'b', 'b'])
+		expect(panels()).toEqual(['Panel B'])
+		act(() => tab('A').click())
+		expect(markers()).toEqual(['a', 'a', 'a'])
+		expect(panels()).toEqual([])
+		act(() => tab('B').click())
+		expect(markers()).toEqual(['b', 'b', 'b'])
+		expect(panels()).toEqual(['Panel B'])
+		expect(events).toEqual(['b', 'a', 'b'])
+		expect(onRecoverableError).not.toHaveBeenCalled()
+	})
+
 	/** Сервер и браузер в одном процессе: рендер сервера и гидратация — одна разметка. */
 	function hydrate(element: ReactElement): {
 		container: HTMLElement

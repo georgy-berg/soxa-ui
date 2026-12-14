@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import {
 	Elevate,
 	Root,
@@ -8,7 +8,6 @@ import {
 	resolveSlot,
 	roleIcon,
 } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { Icon } from '../icon'
 import { setupField } from './setup.component'
 import type { FieldProps } from './base.component'

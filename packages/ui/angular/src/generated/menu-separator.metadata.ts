@@ -20,12 +20,7 @@ export const MenuSeparatorInputNames = [
 	'visible',
 	'direction',
 ] as const
-export const MenuSeparatorOutputNames = [
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
-] as const
+export const MenuSeparatorOutputNames = [] as const
 
 @Directive({
 	inputs: [

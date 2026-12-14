@@ -1,6 +1,5 @@
 import { vi } from 'vitest'
-import { TEvented, type TCollectionEngine, type ITabsItem } from '@soxa-ui/core'
-import { createEngineTabs } from '@soxa-ui/core'
+import { createEngineTabs, TEvented, type TCollectionEngine } from '@soxa-ui/core'
 import { Tabs } from '@soxa-ui/react'
 export const initial = {
 	items: [
@@ -65,7 +64,7 @@ export function watchSubscriptions(engine: TCollectionEngine<any, any>) {
 		engine.events,
 		engine.getCore().driver.events,
 		...Object.values(extensions).map((extension) => extension.events),
-		...engine.extensions.batch.items.map((item: ITabsItem) => item.events),
+		...engine.extensions.batch.items.map((item: { events: unknown }) => item.events),
 	].filter((bus): bus is TEvented<any> => bus instanceof TEvented)
 	const tracked = buses.map((bus) => {
 		const on = bus.on.bind(bus)

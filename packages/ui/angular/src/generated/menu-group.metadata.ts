@@ -21,14 +21,7 @@ export const MenuGroupInputNames = [
 	'direction',
 	'label',
 ] as const
-export const MenuGroupOutputNames = [
-	'soChangeLabel',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
-	'labelChange',
-] as const
+export const MenuGroupOutputNames = ['soChangeLabel', 'labelChange'] as const
 
 @Directive({
 	inputs: [

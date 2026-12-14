@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import {
 	Root,
 	clickAction,
@@ -8,7 +8,6 @@ import {
 	resolveSlot,
 	roleIcon,
 } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { Button } from '../button'
 import { Frame } from '../frame'
 import { Icon } from '../icon'

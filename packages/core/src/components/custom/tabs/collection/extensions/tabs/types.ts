@@ -42,5 +42,6 @@ export type TTabsEngineOptions<TOwner extends ITabs = ITabs> = {
  */
 export type TTabsExtensionEvents = {
 	'item:close': (item: ITabsItem) => void
+	'change:tabByValue': (value: ITabsItem['value']) => void
 	'change:closable': (payload: TValuePayload<boolean>) => void
 }

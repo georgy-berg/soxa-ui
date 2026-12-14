@@ -1,10 +1,9 @@
-import type { Accessor, JSX } from 'solid-js'
+import { Show, For, type Accessor, type JSX } from 'solid-js'
 import { requestPaginationPage, submitPaginationPage } from '@soxa-ui/plugins'
 import type { DescriptorSlots, PopoverDescriptor } from '@soxa-ui/setup'
 import type { IPaginationItem, TPaginationCell, TPaginationPickerView } from '@soxa-ui/core'
 import {
 	Elevate,
-	KeyedFor,
 	Root,
 	clickAction,
 	createRootProps,
@@ -12,7 +11,6 @@ import {
 	resolveSlot,
 	roleIcon,
 } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { Button } from '../button'
 import { Icon } from '../icon'
 import { Input } from '../input'
@@ -41,6 +39,7 @@ export type TPaginationBinding = Pick<
 
 export function renderPagination(binding: TPaginationBinding, props: PaginationProps): JSX.Element {
 	const state = binding.state
+	const cells = () => state.cells ?? []
 	const ctrl = binding.ctrl
 	const prev = clickAction(() => ctrl.prev())
 	const next = clickAction(() => ctrl.next())
@@ -111,9 +110,9 @@ export function renderPagination(binding: TPaginationBinding, props: PaginationP
 					)}
 				</Button>
 				<ol class="so-pagination__list">
-					<KeyedFor each={state.cells} by={(entry) => entry.key}>
-						{cell}
-					</KeyedFor>
+					<For each={cells().map((entry) => entry.key)}>
+						{(_, index) => cell(() => cells()[index()])}
+					</For>
 				</ol>
 				<Button
 					embedded="pagination.next"
@@ -183,20 +182,23 @@ function Picker(
 					</span>
 				</div>
 				<div class="so-pagination__picker-pages">
-					<KeyedFor each={picker().pages} by={(page) => page.position}>
-						{(page) => (
-							<Button
-								embedded="pagination.picker-page"
-								type="button"
-								class="so-pagination__picker-page"
-								{...page().aria}
-								{...page().dataset}
-								ref={clickAction(() => picker().choose(page().position))}
-							>
-								{page().text}
-							</Button>
-						)}
-					</KeyedFor>
+					<For each={picker().pages.map((page) => page.position)}>
+						{(_, index) => {
+							const page = () => picker().pages[index()]
+							return (
+								<Button
+									embedded="pagination.picker-page"
+									type="button"
+									class="so-pagination__picker-page"
+									{...page().aria}
+									{...page().dataset}
+									ref={clickAction(() => picker().choose(page().position))}
+								>
+									{page().text}
+								</Button>
+							)
+						}}
+					</For>
 				</div>
 				<Show when={picker().paged}>
 					<div class="so-pagination__picker-arrows">

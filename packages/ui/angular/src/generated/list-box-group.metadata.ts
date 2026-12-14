@@ -21,14 +21,7 @@ export const ListBoxGroupInputNames = [
 	'direction',
 	'label',
 ] as const
-export const ListBoxGroupOutputNames = [
-	'soChangeLabel',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
-	'labelChange',
-] as const
+export const ListBoxGroupOutputNames = ['soChangeLabel', 'labelChange'] as const
 
 @Directive({
 	inputs: [

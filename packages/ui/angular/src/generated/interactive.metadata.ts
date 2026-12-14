@@ -25,10 +25,6 @@ export const InteractiveInputNames = [
 export const InteractiveOutputNames = [
 	'soChangeDisabled',
 	'soChangeFocused',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
 	'disabledChange',
 	'focusedChange',
 ] as const

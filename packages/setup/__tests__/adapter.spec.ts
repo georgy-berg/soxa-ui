@@ -231,7 +231,7 @@ describe('расширения коллекций', () => {
 		expect(push).toHaveBeenCalledWith(item)
 
 		cleanup()
-		expect(remove).toHaveBeenCalledWith(item)
+		expect(remove).toHaveBeenCalledExactlyOnceWith(item)
 	})
 
 	/**
@@ -310,7 +310,7 @@ describe('расширения коллекций', () => {
 
 		cleanup()
 
-		expect(remove).toHaveBeenCalledWith(item)
+		expect(remove).toHaveBeenCalledExactlyOnceWith(item)
 	})
 
 	it('TCollectionExtension не подключается к инстансу без engine', () => {

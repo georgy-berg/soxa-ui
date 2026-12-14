@@ -6,7 +6,7 @@
  */
 
 import { TSurface, type IComponentDescriptor } from '@soxa-ui/setup'
-import { VueProfile } from '../common'
+import { VueProfile } from '../common/profile'
 
 /**
  * События ядра, триггеры свойств и `update:<prop>` для `v-model` — всё из

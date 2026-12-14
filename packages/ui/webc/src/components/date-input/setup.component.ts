@@ -3,7 +3,7 @@ import type { DescriptorPluginProps } from '@soxa-ui/setup'
 import type { IDateInput } from '@soxa-ui/core'
 import { createWebcAdapterContext, useAdapter } from '../../adapter'
 import type { TBinding, TUpdateListener } from '../../adapter'
-import { createWebcElevator } from '../../adapter/elevator'
+import { createWebcElevator } from '../../adapter/elevator/factory'
 
 /** Поле-деталь (`embedded`: поля DatePicker) связку `Field` не берёт: её взял владелец. */
 /** Сверх инстанса шаблон читает входы плагинов: `id` поля — проп `TIdPlugin`. */

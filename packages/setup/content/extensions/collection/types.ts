@@ -15,6 +15,8 @@ export type TCollectionOwner = {
 	readonly engine: TCollectionEngine<any, any>
 	bindOwner(): void
 	releaseOwner(): void
+	/** Owners with a replacement policy may wait for the other members' inputs. */
+	removeMarkup?(item: object, defer: (effect: () => void) => void): void
 }
 
 export interface ICollectionExtensionOptions {
@@ -60,3 +62,7 @@ export interface ICollectionItemExtensionOptions {
 	adapter: TMemberAdapter
 	elevator: TElevatorFactory
 }
+
+/** A declared key belongs to the first source, even while its value is undefined. */
+export type TJoinedState<TOwner extends object, TFacade extends object> = TOwner &
+	Omit<TFacade, keyof TOwner>

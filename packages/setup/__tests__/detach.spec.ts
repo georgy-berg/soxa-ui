@@ -15,6 +15,7 @@
  */
 
 import { describe, it, expect } from 'vitest'
+import { TPluginBundle } from '@soxa-ui/plugins'
 import {
 	TabsCollectionContentDescriptor,
 	TabsCollectionDescriptor,
@@ -88,7 +89,124 @@ function mountPanel(elevator: TElevatorFactory, value: string): IAdapterContext[
 	return [own, facade]
 }
 
+describe('shared bundle lifetime', () => {
+	it.each(['owner', 'facade'])(
+		'releases the facade first when %s cleanup runs first',
+		(first) => {
+			const owner = createAdapterContext(TabsItemDescriptor(), {})
+			const facade = createAdapterContext(
+				TabsCollectionItemDescriptor(),
+				{},
+				{ bundle: owner.bundle },
+			)
+			const order: string[] = []
+			owner.events.on('destroy', () => order.push('owner'))
+			facade.events.on('destroy', () => {
+				expect(owner.bundle?.destroyed).toBe(false)
+				order.push('facade')
+			})
+
+			owner.attach()
+			facade.attach()
+			if (first === 'facade') {
+				facade.destroy()
+				expect(owner.bundle?.destroyed).toBe(false)
+			}
+			owner.destroy()
+			facade.destroy()
+			owner.destroy()
+
+			expect(order).toEqual(['facade', 'owner'])
+			expect(owner.bundle?.destroyed).toBe(true)
+		},
+	)
+
+	it('releases the whole assembly on failure before the owner attaches', () => {
+		const owner = createAdapterContext(TabsItemDescriptor(), {})
+		const facade = createAdapterContext(
+			TabsCollectionItemDescriptor(),
+			{},
+			{ bundle: owner.bundle },
+		)
+		const own = phases(owner)
+		const shared = phases(facade)
+		const failure = new Error('registration failed')
+		facade.events.on('attach', () => {
+			throw failure
+		})
+
+		expect(() => facade.attach()).toThrow(failure)
+		owner.destroy()
+		facade.destroy()
+
+		expect(own).toEqual(['detach', 'destroy'])
+		expect(shared).toEqual(['attach', 'detach', 'destroy'])
+		expect(owner.bundle?.destroyed).toBe(true)
+	})
+
+	it('does not take ownership of an external bundle on failure', () => {
+		const bundle = new TPluginBundle({})
+		const facade = createAdapterContext(TabsCollectionItemDescriptor(), {}, { bundle })
+		const shared = phases(facade)
+		facade.events.on('attach', () => {
+			throw new Error('failure')
+		})
+
+		expect(() => facade.attach()).toThrow('failure')
+		expect(shared).toEqual(['attach', 'detach', 'destroy'])
+		expect(bundle.destroyed).toBe(false)
+		bundle.destroy()
+	})
+})
+
 describe('detach — первый миг снятия', () => {
+	it('accepts a mount only once, including calls from its own listeners', () => {
+		const context = createAdapterContext(TabsItemDescriptor(), {})
+		const seen = phases(context)
+
+		const retry = () => {
+			context.events.off('attach', retry)
+			context.attach()
+		}
+
+		context.events.on('attach', retry)
+		context.events.on('detach', () => context.attach())
+		context.events.on('destroy', () => context.destroy())
+
+		context.attach()
+		context.attach()
+		context.detach()
+		context.attach()
+		context.destroy()
+		context.attach()
+
+		expect(seen).toEqual(['attach', 'detach', 'destroy'])
+	})
+
+	it('finishes teardown once when a detach listener requests destruction', () => {
+		const context = createAdapterContext(TabsItemDescriptor(), {})
+		const seen = phases(context)
+
+		context.events.on('detach', () => context.destroy())
+
+		context.attach()
+		context.destroy()
+
+		expect(seen).toEqual(['attach', 'detach', 'destroy'])
+		expect(context.bundle?.destroyed).toBe(true)
+	})
+
+	it('cannot accept a discarded assembly after removal begins', () => {
+		const context = createAdapterContext(TabsItemDescriptor(), {})
+		const seen = phases(context)
+
+		context.detach()
+		context.attach()
+		context.destroy()
+
+		expect(seen).toEqual(['detach', 'destroy'])
+	})
+
 	it('приходит один раз, раньше destroy', () => {
 		const context = createAdapterContext(TabsItemDescriptor(), {})
 		const seen = phases(context)

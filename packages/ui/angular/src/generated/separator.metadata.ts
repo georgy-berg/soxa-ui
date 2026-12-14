@@ -25,10 +25,6 @@ export const SeparatorInputNames = [
 export const SeparatorOutputNames = [
 	'soChangeOrientation',
 	'soChangeDecorative',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
 	'orientationChange',
 	'decorativeChange',
 ] as const

@@ -1,7 +1,7 @@
 import { defineComponent, provide, watch } from 'vue'
 import { TLocaleSource } from '@soxa-ui/plugins'
 import type { TLocale } from '@soxa-ui/plugins'
-import { useExpose, type TClosedComponent } from '../static'
+import { useExpose, type TClosedComponent } from '../static/useExpose'
 import { LOCALE_KEY } from './key'
 
 /** Пропсы провайдера: локаль поддерева. */

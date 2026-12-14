@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ReactElement } from 'react'
 import { hasIcon } from '@soxa-ui/setup'
 import {
@@ -7,15 +8,12 @@ import {
 	toControlAttrs,
 	toRootForward,
 	toRootProps,
-	withRenderBoundary,
 } from '../../../adapter'
 import { Icon } from '../../icon'
 import { useSetupStepperItem } from './setup.component'
 import type { StepperItemAttributes, StepperItemProps } from './base.component'
 
-export const StepperItem = withRenderBoundary(function StepperItem(
-	props: StepperItemProps,
-): ReactElement | null {
+export const StepperItem = memo(function StepperItem(props: StepperItemProps): ReactElement | null {
 	return renderStepperItem(useSetupStepperItem(props), props)
 })
 

@@ -70,6 +70,29 @@ const boundOf = (context: IAdapterContext | undefined) =>
 	context?.bundle?.get(TElementPlugin)?.element ?? null
 
 describe('useRootElement', () => {
+	it('creates one root listener per context even under StrictMode', () => {
+		const adapter = createAdapterContext(ComponentViewDescriptor(), { props: {} })
+		const on = vi.spyOn(adapter.events, 'on')
+
+		function Probe() {
+			const { ref } = useAdapter(adapter, {})
+
+			return <div ref={ref} />
+		}
+
+		const view = () => (
+			<StrictMode>
+				<Probe />
+			</StrictMode>
+		)
+		const mounted = mount(view())
+		mounted.render(view())
+		expect(on.mock.calls.filter(([name]) => name === 'destroy')).toHaveLength(1)
+
+		mounted.render(<></>)
+		adapter.destroy()
+	})
+
 	it('в первом рендере — null, после коммита — корень, привязанный к плагинам', () => {
 		const { Probe, seen, contexts } = createProbe()
 

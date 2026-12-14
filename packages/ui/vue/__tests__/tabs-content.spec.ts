@@ -5,14 +5,102 @@
  * потому делал панели недостижимыми в остальных пяти адаптерах.
  */
 
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { createEngineTabs } from '@soxa-ui/core'
+import { createEngineTabs, TTabsItem } from '@soxa-ui/core'
+import { TPluginBundle } from '@soxa-ui/plugins'
 import { RadioGroup, Tabs, TabsItem, TabsContent, Tags } from '@soxa-ui/vue'
 import Harness from './TabsContent.test.vue'
 
 const render = () => mount(Harness, { attachTo: document.body })
+
+it('leaves the collection before destroying the plugin bundle', async () => {
+	const engine = createEngineTabs()
+	const ctrl = new TTabsItem()
+	let plugins: TPluginBundle | undefined
+	const removed: boolean[] = []
+
+	ctrl.events.on('bundle:create', (bundle) => {
+		if (bundle instanceof TPluginBundle) plugins = bundle
+	})
+	engine.extensions.plain.events.on('item:removed', () =>
+		removed.push(plugins?.destroyed ?? true),
+	)
+
+	const wrapper = mount(Tabs, {
+		props: { engine },
+		slots: { default: () => h(TabsItem, { ctrl }) },
+	})
+	await Promise.resolve()
+	wrapper.unmount()
+
+	expect(removed).toEqual([false])
+	expect(plugins?.destroyed).toBe(true)
+})
+
+it('rolls back a failed item registration before Vue can unmount it', () => {
+	const engine = createEngineTabs()
+
+	vi.spyOn(engine.extensions.meta, 'apply').mockImplementationOnce(() => {
+		throw new Error('failed activation')
+	})
+
+	const render = () =>
+		mount(Tabs, {
+			props: { engine },
+			slots: { default: () => h(TabsItem, { value: 'a' }) },
+			global: { config: { warnHandler: vi.fn() } },
+		})
+	expect(render).toThrow('failed activation')
+	expect(engine.extensions.batch.items).toHaveLength(0)
+})
+
+it('keeps the panel with its value when a positional list reuses tab nodes', async () => {
+	const values = ref(['a', 'b', 'c'])
+	const wrapper = mount(
+		defineComponent({
+			setup: () => () =>
+				h(
+					Tabs,
+					{},
+					{
+						default: () =>
+							values.value.map((value, key) =>
+								h(TabsItem, { key, value, text: value, active: value === 'b' }),
+							),
+						content: () => h(TabsContent, { value: 'b', id: 'panel-b' }, () => 'B'),
+					},
+				),
+		}),
+	)
+
+	try {
+		const nodes = wrapper.findAll('[role=tab]').map((tab) => tab.element)
+
+		for (const order of ['acb', 'ab', 'ac', 'acb']) {
+			values.value = [...order]
+			await nextTick()
+
+			const tabs = wrapper.findAll('[role=tab]')
+			const index = order.indexOf('b')
+
+			expect(tabs[1].element).toBe(nodes[1])
+			if (index === -1) {
+				expect(wrapper.find('[role=tabpanel]').exists()).toBe(false)
+			} else {
+				const panel = wrapper.get('[role=tabpanel]')
+				expect(panel.attributes('aria-labelledby')).toBe(tabs[index].attributes('id'))
+				expect(panel.attributes('id')).toBe('panel-b')
+			}
+			expect(tabs.map((tab) => tab.attributes('aria-controls') === 'panel-b')).toEqual(
+				[...order].map((value) => value === 'b'),
+			)
+		}
+	} finally {
+		wrapper.unmount()
+	}
+})
 
 describe('показ панели по активному табу', () => {
 	it('видна только панель активного таба', () => {

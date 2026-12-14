@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
 import {
 	renderSlot,
@@ -5,7 +6,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 	toRootProps,
-	withRenderBoundary,
 } from '../../../adapter'
 import { ItemRow } from '../../item-row'
 import { Button } from '../../button'
@@ -14,7 +14,7 @@ import { BreadcrumbsOverflowItem } from '../overflow-item'
 import { useSetupBreadcrumbsItem } from './setup.component'
 import type { BreadcrumbsItemAttributes, BreadcrumbsItemProps } from './base.component'
 
-export const BreadcrumbsItem = withRenderBoundary(function BreadcrumbsItem(
+export const BreadcrumbsItem = memo(function BreadcrumbsItem(
 	props: BreadcrumbsItemProps,
 ): ReactElement | null {
 	return renderBreadcrumbsItem(useSetupBreadcrumbsItem(props), props)

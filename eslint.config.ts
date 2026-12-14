@@ -251,6 +251,7 @@ export default defineConfigWithVueTs(
 						{
 							name: 'react',
 							allowTypeImports: true,
+							allowImportNames: ['memo'],
 							message:
 								'Механизмы React — только в src/adapter/** (AGENTS.md, «Механизмы фреймворка — только в адаптерном слое»).',
 						},
@@ -280,15 +281,9 @@ export default defineConfigWithVueTs(
 			'soxa/solid-part-props': 'error',
 		},
 	},
-	// Ветки и петли компонента Solid — примитивы адаптера, а не Solid: ветка или
-	// петля Solid, сменившаяся в окне гидратации, ищет новый узел по ключу
-	// чужого окна (`Hydration Mismatch`) и не снимает старый, а примитивы
-	// адаптера держат прежнее до конца окна
-	// (packages/ui/solid/src/adapter/runtime/flow.ts). `Switch` и `Match` — туда
-	// же: своих у адаптера пока нет. Что блок включён, проверяет
-	// tools/eslint/__tests__.
+	// Control flow belongs in JSX. Reactive state and lifetimes belong to the adapter.
 	{
-		name: 'soxa/solid-components-flow',
+		name: 'soxa/solid-components-no-reactivity',
 		files: ['packages/ui/solid/src/components/**/*.{ts,tsx}'],
 		rules: {
 			'no-restricted-imports': [
@@ -297,9 +292,16 @@ export default defineConfigWithVueTs(
 					paths: [
 						{
 							name: 'solid-js',
-							importNames: ['Show', 'For', 'Index', 'Switch', 'Match'],
-							message:
-								'Ветки и петли компонента — из src/adapter/runtime/flow: они переживают окна гидратации (шапка модуля).',
+							allowTypeImports: true,
+							allowImportNames: [
+								'Show',
+								'For',
+								'Index',
+								'Switch',
+								'Match',
+								'splitProps',
+							],
+							message: 'Keep Solid reactivity and lifecycle hooks in src/adapter.',
 						},
 					],
 				},

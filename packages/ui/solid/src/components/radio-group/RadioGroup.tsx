@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { For, Show, type JSX } from 'solid-js'
 import { Elevate, ResolvedSlot, Root, createRootProps, relaySlot } from '../../adapter'
-import { For, Show } from '../../adapter/runtime/flow'
 import { RadioGroupItem } from './item'
 import { setupRadioGroup } from './setup.component'
 import type { RadioGroupProps } from './base.component'

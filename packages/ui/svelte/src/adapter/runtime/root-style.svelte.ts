@@ -8,6 +8,7 @@
 import { BROWSER } from 'esm-env'
 import type { Attachment } from 'svelte/attachments'
 import {
+	styleLayers,
 	toStyleAttribute,
 	type TRootAttributes,
 	type TRootNodeAttributes,
@@ -118,14 +119,14 @@ function parseStyle(text: string | undefined, document: Document): TDeclarations
 function toDeclarations(layers: TRootStyleLayers, forward: TDeclarations): TDeclarations {
 	const declarations = new Map<string, TDeclaration>()
 
-	for (const [name, value] of Object.entries(layers.below)) {
-		declarations.set(name, { value, priority: '' })
-	}
-
-	for (const [name, declaration] of forward) declarations.set(name, declaration)
-
-	for (const [name, value] of Object.entries(layers.above)) {
-		declarations.set(name, { value, priority: '' })
+	for (const layer of styleLayers(layers)) {
+		if (typeof layer === 'string') {
+			for (const [name, declaration] of forward) declarations.set(name, declaration)
+		} else if (layer) {
+			for (const [name, value] of Object.entries(layer)) {
+				declarations.set(name, { value, priority: '' })
+			}
+		}
 	}
 
 	return declarations.size > 0 ? declarations : EMPTY

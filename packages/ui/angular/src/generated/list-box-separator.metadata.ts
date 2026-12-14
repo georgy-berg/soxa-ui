@@ -20,12 +20,7 @@ export const ListBoxSeparatorInputNames = [
 	'visible',
 	'direction',
 ] as const
-export const ListBoxSeparatorOutputNames = [
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
-] as const
+export const ListBoxSeparatorOutputNames = [] as const
 
 @Directive({
 	inputs: [

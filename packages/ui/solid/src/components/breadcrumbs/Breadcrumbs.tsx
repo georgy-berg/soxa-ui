@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { For, Show, type JSX } from 'solid-js'
 import { Root, Elevate, ResolvedSlot, createRootProps, relaySlot, renderSlot } from '../../adapter'
-import { For, Show } from '../../adapter/runtime/flow'
 import { BreadcrumbsItem } from './item'
 import { setupBreadcrumbs } from './setup.component'
 import type { BreadcrumbsProps } from './base.component'

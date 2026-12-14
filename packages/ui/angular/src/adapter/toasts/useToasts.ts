@@ -1,6 +1,6 @@
 import type { IToastsApi } from '@soxa-ui/core'
 import { TOASTS_ELEVATOR } from '@soxa-ui/setup'
-import { TAngularElevator } from '../elevator'
+import { TAngularElevator } from '../elevator/elevator.class'
 import type { TToastRender } from './render'
 
 /**

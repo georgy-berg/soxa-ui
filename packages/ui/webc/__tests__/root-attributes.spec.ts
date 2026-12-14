@@ -28,7 +28,7 @@
  * не делят: своего `<input>` под них нет, и всё остаётся на корне, как у Vue.
  */
 
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { TButton } from '@soxa-ui/core'
 import {
 	TAccordionElement,
@@ -630,12 +630,24 @@ describe('раскладчик элемента', () => {
 	/** Атрибуты-входы пропов элемента: их называет база вместе со своими наборами. */
 	const INPUTS: ReadonlySet<string> = new Set(['disabled'])
 
+	it('writes only the winning value when several layers change together', () => {
+		const node = document.createElement('div')
+		const write = vi.spyOn(node, 'setAttribute')
+		const layout = TElementAttributes.of(node)
+
+		layout.set({ aria: { role: 'tab' }, attrs: { role: 'button' } }, INPUTS)
+		expect(write.mock.calls).toEqual([['role', 'tab']])
+
+		layout.set({ aria: {} }, INPUTS)
+		expect(node.getAttribute('role')).toBe('button')
+	})
+
 	it('набор владельца — поверх наборов элемента, когда владелец пишет первым', () => {
 		const node = document.createElement('div')
 		const layout = TElementAttributes.of(node)
 
-		layout.set('owner', { role: 'tab', tabindex: '-1' })
-		layout.set('aria', { role: 'button', tabindex: '0', 'aria-pressed': 'false' }, INPUTS)
+		layout.set({ owner: { role: 'tab', tabindex: '-1' } })
+		layout.set({ aria: { role: 'button', tabindex: '0', 'aria-pressed': 'false' } }, INPUTS)
 
 		expect(node.getAttribute('role')).toBe('tab')
 		expect(node.getAttribute('tabindex')).toBe('-1')
@@ -646,8 +658,8 @@ describe('раскладчик элемента', () => {
 		const node = document.createElement('div')
 		const layout = TElementAttributes.of(node)
 
-		layout.set('aria', { role: 'button', tabindex: '0' }, INPUTS)
-		layout.set('owner', { role: 'tab', tabindex: '-1' })
+		layout.set({ aria: { role: 'button', tabindex: '0' } }, INPUTS)
+		layout.set({ owner: { role: 'tab', tabindex: '-1' } })
 
 		expect(node.getAttribute('role')).toBe('tab')
 		expect(node.getAttribute('tabindex')).toBe('-1')
@@ -656,13 +668,13 @@ describe('раскладчик элемента', () => {
 	it('раскладчик у элемента один: владелец снял имя — на элементе снова значение элемента', () => {
 		const node = document.createElement('div')
 
-		TElementAttributes.of(node).set('aria', { role: 'button' }, INPUTS)
-		TElementAttributes.of(node).set('owner', { role: 'tab' })
-		TElementAttributes.of(node).set('owner', { role: null })
+		TElementAttributes.of(node).set({ aria: { role: 'button' } }, INPUTS)
+		TElementAttributes.of(node).set({ owner: { role: 'tab' } })
+		TElementAttributes.of(node).set({ owner: { role: null } })
 
 		expect(node.getAttribute('role')).toBe('button')
 
-		TElementAttributes.of(node).set('aria', {}, INPUTS)
+		TElementAttributes.of(node).set({ aria: {} }, INPUTS)
 
 		expect(node.hasAttribute('role')).toBe(false)
 	})
@@ -673,8 +685,8 @@ describe('раскладчик элемента', () => {
 		const layout = TElementAttributes.of(node)
 
 		node.setAttribute('aria-label', 'Своё')
-		layout.set('aria', { 'aria-label': 'Элемента' }, INPUTS)
-		layout.set('owner', { 'aria-label': 'Владельца' })
+		layout.set({ aria: { 'aria-label': 'Элемента' } }, INPUTS)
+		layout.set({ owner: { 'aria-label': 'Владельца' } })
 
 		expect(node.getAttribute('aria-label')).toBe('Своё')
 	})
@@ -688,16 +700,16 @@ describe('раскладчик элемента', () => {
 		const layout = TElementAttributes.of(node)
 
 		node.setAttribute('disabled', '')
-		layout.set('attrs', { disabled: 'disabled' }, INPUTS)
+		layout.set({ attrs: { disabled: 'disabled' } }, INPUTS)
 
 		expect(node.getAttribute('disabled')).toBe('disabled')
 
-		layout.set('attrs', { disabled: null }, INPUTS)
+		layout.set({ attrs: { disabled: null } }, INPUTS)
 
 		expect(node.hasAttribute('disabled')).toBe(false)
 
 		node.setAttribute('disabled', '')
-		layout.set('owner', { disabled: 'owner' })
+		layout.set({ owner: { disabled: 'owner' } })
 
 		expect(node.getAttribute('disabled')).toBe('')
 	})

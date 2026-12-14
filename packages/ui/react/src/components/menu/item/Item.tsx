@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
 import {
 	renderSlot,
@@ -5,16 +6,13 @@ import {
 	toControlAttrs,
 	toRootForward,
 	toRootProps,
-	withRenderBoundary,
 } from '../../../adapter'
 import { ItemRow } from '../../item-row'
 import { useSetupMenuItem } from './setup.component'
 import type { MenuItemAttributes, MenuItemProps } from './base.component'
 
 /** MenuItem — пункт-действие: корень по `tag` и строка — `ItemRow` на `div` с ARIA пункта. */
-export const MenuItem = withRenderBoundary(function MenuItem(
-	props: MenuItemProps,
-): ReactElement | null {
+export const MenuItem = memo(function MenuItem(props: MenuItemProps): ReactElement | null {
 	return renderMenuItem(useSetupMenuItem(props), props)
 })
 

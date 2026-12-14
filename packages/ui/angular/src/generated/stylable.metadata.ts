@@ -25,10 +25,6 @@ export const StylableInputNames = [
 export const StylableOutputNames = [
 	'soChangeSize',
 	'soChangeVariant',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
 	'sizeChange',
 	'variantChange',
 ] as const

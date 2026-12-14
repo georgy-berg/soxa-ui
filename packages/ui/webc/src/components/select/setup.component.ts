@@ -17,7 +17,7 @@ import {
 	useCollectionAdapter,
 } from '../../adapter'
 import type { TBinding, TUpdateListener } from '../../adapter'
-import { createWebcElevator } from '../../adapter/elevator'
+import { createWebcElevator } from '../../adapter/elevator/factory'
 
 /**
  * Входы и выходы плагинов Select — их читает шаблон: пометку панели

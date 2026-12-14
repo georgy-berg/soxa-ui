@@ -10,10 +10,15 @@ import {
 	useInsertionEffect,
 	useLayoutEffect,
 	useMemo,
-	useReducer,
+	useRef,
 	useSyncExternalStore,
 } from 'react'
-import { collectionInitialInputs, collectionInitialState, toInstanceState } from '@soxa-ui/setup'
+import {
+	TCollectionAriaState,
+	collectionInitialInputs,
+	collectionInitialState,
+	toInstanceState,
+} from '@soxa-ui/setup'
 import type {
 	IAdapterContext,
 	TExchange,
@@ -22,10 +27,9 @@ import type {
 	TStateSnapshot,
 } from '@soxa-ui/setup'
 import type { IPluginBundle } from '@soxa-ui/plugins'
-import { ReactProfile } from '../common'
-import { TEventCallbacks } from './event-callbacks.class'
+import { ReactProfile } from '../common/profile'
+import { isAccepting } from './useAdapterContext'
 import { TRootRef, consumerRefOf, type TRootSource } from './root-ref.class'
-import { TStableSnapshot } from './stable-snapshot.class'
 
 export type TBinding<
 	C extends IComponentContract = IComponentContract,
@@ -57,57 +61,80 @@ export type TCollectionBinding<
 	TProps extends object,
 > = Omit<TOwner, 'state'> & { state: TOwner['state'] & TAdapterState<F> }
 
-/** Связка контекста, её снимок и приёмник событий: контекст пересобран — все новые. */
-type TStore = Readonly<{
-	adapter: IAdapterContext
-	binding: TExchange
-	snapshot: TStableSnapshot
-	callbacks: TEventCallbacks
-}>
-
-function bind(adapter: IAdapterContext): TStore {
+/** Only a prepared collection has a temporary state port. Release it at acceptance. */
+function bind(adapter: IAdapterContext) {
 	const binding = adapter.connect(ReactProfile)
+	let source = collectionInitialState(adapter, binding.state)
+	let handoff: { base: TStateSnapshot; snapshot: TStateSnapshot } | undefined
+	let current: object = {}
 
 	return {
-		adapter,
 		binding,
-		snapshot: new TStableSnapshot(collectionInitialState(adapter, binding.state)),
-		callbacks: new TEventCallbacks(adapter),
+		update(props: object) {
+			current = props
+		},
+		listen() {
+			const stop = binding.events.listen((name, args) => {
+				if (isAccepting(adapter)) return
+
+				const callback: unknown = Reflect.get(current, name)
+
+				if (typeof callback === 'function') callback(...args)
+			})
+
+			adapter.events.on('detach', stop)
+
+			return () => {
+				adapter.events.off('detach', stop)
+				stop()
+			}
+		},
+		getSnapshot() {
+			const base = source.getSnapshot()
+			if (handoff?.base === base) return handoff.snapshot
+
+			handoff = undefined
+			return base
+		},
+		subscribe: (notify: () => void) =>
+			source instanceof TCollectionAriaState
+				? source.subscribe(notify, (direct) => {
+						const base = direct.getSnapshot()
+						const snapshot = source.getSnapshot()
+
+						// Keep the first render only until the next exchange revision.
+						if (base !== snapshot) handoff = { base, snapshot }
+						source = direct
+					})
+				: source.subscribe(notify),
 	}
 }
 
-function rebind(_: TStore, adapter: IAdapterContext): TStore {
-	return bind(adapter)
+/** A binding and its root belong to the context, across all renders of that context. */
+function useContextValue<T>(adapter: IAdapterContext, create: (context: IAdapterContext) => T): T {
+	const ref = useRef<{ adapter: IAdapterContext; value: T } | null>(null)
+
+	if (ref.current?.adapter !== adapter) ref.current = { adapter, value: create(adapter) }
+
+	return ref.current.value
 }
 
-/** Общее у компонента и фасада: состояние, входы и события. */
 function useExchange(
 	adapter: IAdapterContext,
 	props: object,
 ): { binding: TExchange; state: TStateSnapshot } {
-	const [store, dispatch] = useReducer(rebind, adapter, bind)
+	const { binding, subscribe, getSnapshot, update, listen } = useContextValue(adapter, bind)
+	const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 
-	// Пересобранный контекст: обновление на рендере React применяет сразу
-	if (store.adapter !== adapter) dispatch(adapter)
+	useInsertionEffect(() => update(props), [update, props])
 
-	const { binding, snapshot, callbacks } = store
-
-	const state = useSyncExternalStore(
-		snapshot.subscribe,
-		snapshot.getSnapshot,
-		snapshot.getSnapshot,
-	)
-
-	// Связка пишет только сменившееся с прошлого раза: повтор не откатит то,
-	// что поменяли ядро или код через инстанс
+	// Replaying unchanged inputs must preserve changes made by the model.
 	useEffect(() => {
 		binding.inputs.full(collectionInitialInputs(adapter, props))
 	}, [props, binding])
 
-	// Подписка до первой отрисовки: `ready` из TElementPlugin не потеряется
-	callbacks.update(props)
-
-	useLayoutEffect(() => callbacks.listen(binding), [binding, callbacks])
+	// Subscribe before ready. The layout cleanup also runs on a replay without removal.
+	useLayoutEffect(listen, [listen])
 
 	return { binding, state }
 }
@@ -117,7 +144,7 @@ export function useAdapter<C extends IComponentContract, TProps extends object>(
 	props: TProps,
 ): TBinding<C, TProps> {
 	const { binding, state } = useExchange(adapter, props)
-	const root = useMemo(() => new TRootRef(adapter), [adapter])
+	const root = useContextValue(adapter, (context) => new TRootRef(context))
 	const consumer = consumerRefOf(props)
 
 	// `ref` потребителя — до привязки ref узлов; сменился только он — после
@@ -152,5 +179,5 @@ export function useCollectionAdapter<
 		() => binding.forward(owner.forwardProps),
 		[owner.forwardProps, binding],
 	)
-	return { ...owner, forwardProps, state: { ...owner.state, ...toInstanceState<F>(state) } }
+	return { ...owner, forwardProps, state: { ...toInstanceState<F>(state), ...owner.state } }
 }

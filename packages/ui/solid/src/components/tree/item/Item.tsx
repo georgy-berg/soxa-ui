@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Root, createRootProps, resolveSlot, roleIcon } from '../../../adapter'
-import { Show } from '../../../adapter/runtime/flow'
 import { Icon } from '../../icon'
 import { ItemRow } from '../../item-row'
 import type { TreeItemProps } from './base.component'

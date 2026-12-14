@@ -778,6 +778,22 @@ describe('Закрытие активного таба: активным ста�
 		return { engine, activation: engine.extensions.activation, a, b, c }
 	}
 
+	it('chooses a neighbour after a list update unless the update already activated a tab', async () => {
+		const { engine, activation, a, b, c } = setup()
+
+		activation.activate(a)
+		engine.extensions.tabs.removeMarkup(a, queueMicrotask)
+		expect(engine.extensions.batch.items).toEqual([b, c])
+		expect(activation.activeItem).toBeUndefined()
+		activation.activate(c)
+		await Promise.resolve()
+		expect(activation.activeItem).toBe(c)
+
+		engine.extensions.tabs.removeMarkup(c, queueMicrotask)
+		await Promise.resolve()
+		expect(activation.activeItem).toBe(b)
+	})
+
 	it('закрыли активный первый — активен следующий', () => {
 		const { engine, activation, a, b } = setup()
 

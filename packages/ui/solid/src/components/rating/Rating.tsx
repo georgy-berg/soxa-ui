@@ -1,4 +1,4 @@
-import type { Accessor, JSX } from 'solid-js'
+import { Index, Show, type Accessor, type JSX } from 'solid-js'
 import type { TRatingStar } from '@soxa-ui/core'
 import {
 	Elevate,
@@ -9,7 +9,6 @@ import {
 	resolveSlot,
 	roleIcon,
 } from '../../adapter'
-import { Index, Show } from '../../adapter/runtime/flow'
 import { setupRating } from './setup.component'
 import type { RatingProps } from './base.component'
 

@@ -1,10 +1,7 @@
 /**
- * Свет элемента — его содержимое из разметки, разложенное по точкам шаблона.
- * Shadow DOM нет: тема — глобальные классы, и через теневую границу они не
- * проходят. Слот — по атрибуту `slot` (назначенный шаблоном владельца
- * главнее), слот без содержимого не задан, слот, которого шаблон не объявил,
- * не выводится. Раскладывается один раз, переносом силами базы. AGENTS.md
- * (Web Components), «Свет и слоты».
+ * Light DOM is distributed once. A template can also accept new direct
+ * children into an existing default target without moving the original nodes.
+ * An explicitly assigned slot takes precedence over the slot attribute.
  */
 
 import { DEFAULT_SLOT } from '@soxa-ui/setup'
@@ -71,6 +68,21 @@ function copyOf(node: ChildNode, owner: Document): Node {
 }
 
 export class TLight {
+	private static readonly _late = new WeakMap<
+		HTMLElement,
+		Extract<TSlotTarget, { mode: 'append' }>
+	>()
+
+	/** Project a new direct child before it joins the collection. Existing light stays in place. */
+	static project(node: HTMLElement): void {
+		const host = node.parentElement
+		const target = host && TLight._late.get(host)
+
+		if (!target || node.slot || !target.acceptsLate?.(node)) return
+
+		relocate([node], () => place(node, target))
+	}
+
 	/** Заданные слоты; `null` — структура ещё не построена. */
 	private _slots: Map<string, ChildNode[]> | null = null
 	private _targets: TSlotTargets = {}
@@ -116,6 +128,9 @@ export class TLight {
 
 		this._content = fallback?.mode === 'append' ? fallback.node : this._host
 		this._targets = targets
+
+		if (fallback?.mode === 'append' && fallback.acceptsLate && fallback.node !== this._host)
+			TLight._late.set(this._host, fallback)
 
 		for (const [name, target] of Object.entries(targets)) {
 			const nodes = this._slots?.get(name)

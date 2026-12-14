@@ -21,7 +21,8 @@
 
 import { describe, it, expect, expectTypeOf, vi, afterEach } from 'vitest'
 import { flushSync, type ComponentProps, type Snippet } from 'svelte'
-import type { ITabsItem } from '@soxa-ui/core'
+import { createEngineTabs, TTabsItem, type ITabsItem } from '@soxa-ui/core'
+import { TPluginBundle } from '@soxa-ui/plugins'
 import {
 	Tabs,
 	TabsContent,
@@ -38,6 +39,49 @@ import { markup, scopeMarkup, scopeText } from './snippets.svelte'
 
 afterEach(() => {
 	vi.restoreAllMocks()
+})
+
+it('leaves the collection before destroying the plugin bundle', async () => {
+	const engine = createEngineTabs()
+	const ctrl = new TTabsItem()
+	let plugins: TPluginBundle | undefined
+	const removed: boolean[] = []
+
+	ctrl.events.on('bundle:create', (bundle) => {
+		if (bundle instanceof TPluginBundle) plugins = bundle
+	})
+	engine.extensions.plain.events.on('item:removed', () =>
+		removed.push(plugins?.destroyed ?? true),
+	)
+
+	const view = mount(Harness, { tabs: { engine }, items: [{ ctrl }] })
+	await Promise.resolve()
+	view.destroy()
+
+	expect(removed).toEqual([false])
+	expect(plugins?.destroyed).toBe(true)
+})
+
+it('rolls back a failed item attachment and allows another mount on the same engine', () => {
+	const engine = createEngineTabs()
+	const { meta, batch, activation } = engine.extensions
+	const apply = meta.apply.bind(meta)
+	vi.spyOn(meta, 'apply').mockImplementationOnce((item, values) => {
+		apply(item, values)
+		throw new Error('failed activation')
+	})
+
+	const render = () => mount(Harness, { tabs: { engine }, items: [{ value: 'a', active: true }] })
+	expect(render).toThrow('failed activation')
+	expect(batch.items).toHaveLength(0)
+	expect(activation.activeItem).toBeUndefined()
+
+	const mounted = render()
+	expect(batch.items).toHaveLength(1)
+	expect(activation.activeItem).toBe(batch.items[0])
+
+	mounted.destroy()
+	expect(batch.items).toHaveLength(0)
 })
 
 const tabs = () => [...document.querySelectorAll('[role="tab"]')]

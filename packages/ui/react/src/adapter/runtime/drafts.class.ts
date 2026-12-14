@@ -11,6 +11,7 @@ function isObject(value: unknown): value is object {
 }
 
 type TDraft = {
+	timer?: ReturnType<typeof setTimeout>
 	readonly held: readonly object[]
 	readonly destroy: () => void
 	/** Id монтирования черновика: его `id` уже лежат в `ctrl`. */
@@ -42,9 +43,34 @@ export class TDrafts {
 		for (const value of held) this._drafts.set(value, draft)
 	}
 
+	/** A discarded render has no React cleanup and may never be retried. */
+	expire(held: readonly object[]): void {
+		const draft = this._drafts.get(held[0])
+
+		if (draft?.held !== held) return
+
+		// The timer must not keep an otherwise unreachable controller alive.
+		draft.timer = setTimeout(TDrafts._expire, 1000, new WeakRef(draft))
+
+		// A browser returns a number. Only Node's handle can keep the process alive.
+		const timer: unknown = draft.timer
+
+		if (isObject(timer) && 'unref' in timer && typeof timer.unref === 'function') {
+			timer.unref()
+		}
+	}
+
+	private static _expire(reference: WeakRef<TDraft>): void {
+		reference.deref()?.destroy()
+	}
+
 	forget(held: readonly object[]): void {
 		for (const value of held) {
-			if (this._drafts.get(value)?.held === held) this._drafts.delete(value)
+			const draft = this._drafts.get(value)
+
+			if (draft?.held !== held) continue
+			if (draft.timer !== undefined) clearTimeout(draft.timer)
+			this._drafts.delete(value)
 		}
 	}
 

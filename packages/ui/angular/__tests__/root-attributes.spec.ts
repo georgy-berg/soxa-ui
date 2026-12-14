@@ -58,8 +58,7 @@ import {
 	TTooltipComponent,
 } from '@soxa-ui/angular'
 import {
-	NO_APPLIED_ATTRIBUTES,
-	applyAttributes,
+	TElementAttributes,
 	applyClasses,
 	applyStyles,
 	stylesOf,
@@ -1177,22 +1176,24 @@ describe('раскладка наборов и классов', () => {
 		node.setAttribute('aria-disabled', 'true')
 		node.setAttribute('title', 'Сохранить')
 
-		let applied = applyAttributes(
-			node,
-			{ tabindex: '0', 'aria-disabled': null },
-			NO_APPLIED_ATTRIBUTES,
-		)
+		const attributes = TElementAttributes.of(node)
+		attributes.set({ aria: { tabindex: '0', 'aria-disabled': null } })
 
 		expect(node.getAttribute('tabindex')).toBe('0')
 		// `null` ядро имени не называет: атрибут не его, база его не трогает
 		expect(node.getAttribute('aria-disabled')).toBe('true')
 
-		applied = applyAttributes(node, { 'aria-disabled': 'true' }, applied)
+		attributes.set({ aria: { 'aria-disabled': 'true' } })
 
 		expect(node.hasAttribute('tabindex')).toBe(false)
 		expect(node.getAttribute('aria-disabled')).toBe('true')
 
-		applyAttributes(node, {}, applied)
+		attributes.set({ attrs: { tabindex: '-1' }, aria: undefined })
+
+		expect(node.getAttribute('tabindex')).toBe('-1')
+		expect(node.hasAttribute('aria-disabled')).toBe(false)
+
+		attributes.set({ attrs: {} })
 
 		expect(node.hasAttribute('aria-disabled')).toBe(false)
 		expect(node.getAttribute('title')).toBe('Сохранить')

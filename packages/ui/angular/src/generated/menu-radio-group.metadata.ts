@@ -26,10 +26,6 @@ export const MenuRadioGroupInputNames = [
 export const MenuRadioGroupOutputNames = [
 	'soChangeLabel',
 	'soChangeValue',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
 	'labelChange',
 	'valueChange',
 ] as const

@@ -25,6 +25,6 @@ export class AttributesDirective {
 		const host = this._registry?.hostOf(this._element)
 
 		if (host) host.setMarkup(attributesOf(set))
-		else TElementAttributes.of(this._element).set('markup', attributesOf(set))
+		else TElementAttributes.of(this._element).set({ markup: attributesOf(set) })
 	}
 }

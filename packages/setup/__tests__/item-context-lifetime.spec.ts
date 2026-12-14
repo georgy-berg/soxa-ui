@@ -663,7 +663,7 @@ describe('сторож: панель таба освобождает конте�
 		expect(facade.instance.active).toBe(false)
 		expect(changes).toBe(1)
 		// Подписки контекста сняты: на движке панель только ждёт таб со своим значением
-		expect(leftovers(spies)).toEqual(['plain: item:added'])
+		expect(leftovers(spies)).toEqual(['tabs: change:tabByValue'])
 
 		// Активность прежнего таба до панели больше не доходит
 		activation.activate(b)

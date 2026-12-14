@@ -9,8 +9,7 @@
  * - со `scope` — функция слота получает его живым и зовётся один раз.
  */
 
-import { children, createMemo, type Accessor, type JSX } from 'solid-js'
-import { Show } from '../runtime/flow'
+import { Show, children, createMemo, type Accessor, type JSX } from 'solid-js'
 import { hasSlot, slotValue, type TSlotContent } from './slots'
 
 type TResolvedSlotBase = {
@@ -36,7 +35,9 @@ export type TResolvedSlotProps<TScope extends object = object> =
 export function ResolvedSlot<TScope extends object>(
 	props: TResolvedSlotProps<TScope>,
 ): JSX.Element {
-	const value = valueOf(props)
+	const value = createMemo(() =>
+		props.scope ? slotValue(() => props.content, props.scope) : props.content,
+	)
 	const nodes = children(value)
 	const wrap = props.children
 
@@ -45,19 +46,4 @@ export function ResolvedSlot<TScope extends object>(
 			{wrap ? wrap(nodes) : nodes()}
 		</Show>
 	)
-}
-
-/** Значение слота мемо; есть ли у слота scope, за жизнь компонента не меняется. */
-function valueOf<TScope extends object>(
-	props: TResolvedSlotProps<TScope>,
-): Accessor<JSX.Element | undefined> {
-	if (props.scope === undefined) return createMemo(() => slotValue(() => props.content, noScope))
-
-	const scope = props.scope
-
-	return createMemo(() => slotValue(() => props.content, scope))
-}
-
-function noScope(): object {
-	return {}
 }

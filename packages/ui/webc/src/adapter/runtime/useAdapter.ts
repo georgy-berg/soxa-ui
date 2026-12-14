@@ -6,15 +6,15 @@
  * Components), «Связка».
  */
 
-import { TActionEvent } from '@soxa-ui/core'
-import { collectionInitialInputs, toInstanceState } from '@soxa-ui/setup'
+import type { TActionEvent } from '@soxa-ui/core'
+import { collectionState, collectionInitialInputs, toInstanceState } from '@soxa-ui/setup'
 import type {
 	IAdapterContext,
 	IComponentContract,
 	TAdapterState,
 	TInstanceState,
 } from '@soxa-ui/setup'
-import { WebcProfile } from '../common'
+import { WebcProfile } from '../common/profile'
 import { isOwnerMarkup } from './marks'
 
 /**
@@ -31,49 +31,29 @@ export type TBindingState<
 > = TInstanceState<TInstance & TOutputs> & TInstanceState<TFacade & TOwnerFacade>
 
 /** `TFacade` is the collection facade; the template calls collection commands via its context. */
+type TExchange<TState> = {
+	readonly state: TState
+	syncProps(props: object): void
+	detach(): void
+	destroy(): void
+}
+
 export type TBinding<
 	TInstance = object,
 	TFacade = unknown,
 	TOutputs = unknown,
 	TOwnerFacade = unknown,
-> = {
-	readonly state: TBindingState<TInstance, TFacade, TOutputs, TOwnerFacade>
+> = TExchange<TBindingState<TInstance, TFacade, TOutputs, TOwnerFacade>> & {
 	readonly ctrl: TInstance
 	readonly facade: TFacade
-	syncProps(props: object): void
 	bindElement(el: Element | null): void
-	/** The teardown began: the consumer hears nothing from then on. */
-	detach(): void
-	destroy(): void
 }
 
-/** A facade's binding: `ctrl` and the node belong to the component, not the facade. */
-export type TCollectionBinding<TFacade = object> = {
-	readonly state: TInstanceState<TFacade>
+export type TCollectionBinding<TFacade = object> = TExchange<TInstanceState<TFacade>> & {
 	readonly facade: TFacade
-	syncProps(props: object): void
-	/** The teardown began: the consumer hears nothing from then on. */
-	detach(): void
-	destroy(): void
 }
 
 export type TUpdateListener = (name: string, value: unknown) => void
-
-type TExchange<C extends IComponentContract> = {
-	readonly state: TAdapterState<C>
-	syncProps(props: object): void
-	/** The teardown began: the consumer hears nothing from then on. */
-	detach(): void
-	destroy(): void
-}
-
-type TJoined = {
-	readonly state: Readonly<Record<string, unknown>>
-	syncProps(props: object): void
-	/** The teardown began: the consumer hears nothing from then on. */
-	detach(): void
-	destroy(): void
-}
 
 /**
  * An event "before" (a `TActionEvent` argument) is cancelable: cancelling it
@@ -90,11 +70,11 @@ function dispatch(
 	name: string,
 	args: readonly unknown[],
 	bubbles: boolean,
+	action?: TActionEvent,
 ): void {
 	if (!host.isConnected) return
 
 	const detail = args.length > 1 ? args : args[0]
-	const action = detail instanceof TActionEvent ? detail : undefined
 	const event = new CustomEvent(name, {
 		detail,
 		bubbles,
@@ -109,7 +89,7 @@ function useExchange<C extends IComponentContract>(
 	adapter: IAdapterContext<C>,
 	host: HTMLElement,
 	onUpdate: TUpdateListener,
-): TExchange<C> {
+): TExchange<TAdapterState<C>> {
 	const binding = adapter.connect(WebcProfile)
 	const bubbles = !isOwnerMarkup(host)
 	const state: Record<string, unknown> = {}
@@ -120,26 +100,25 @@ function useExchange<C extends IComponentContract>(
 		onUpdate(name, value)
 	})
 
-	// Web Components have no discarded assemblies: the binding is made on connect
+	// A failed attachment can detach the binding before the host receives it.
+	let unbindEvents: (() => void) | undefined
+
+	adapter.events.on('detach', () => {
+		unbindEvents?.()
+		unbindEvents = undefined
+		unsubscribe()
+	})
+
 	adapter.attach()
 
 	// Events after the acceptance: what it writes is the starting state, as in
 	// the other adapters (benchmarks/parity/README.md). A component with
 	// collection facades binds them first: the facade, accepted, writes into
 	// the component (the months of Calendar's grids, Table's `dataset`)
-	const unbindEvents = binding.events.listen((exportName, args) => {
-		dispatch(host, exportName, args, bubbles)
-	})
-
-	// The consumer stops on `detach`, which comes from `disconnectedCallback`
-	// or, for a collection item, from its collection before the siblings go
-	// one by one (`TCollectionMembers`). The state stops with it: the rest
-	// would refresh for nothing while the siblings leave. One listener for
-	// both: a second turns the event's handler into a set
-	adapter.events.on('detach', () => {
-		unbindEvents()
-		unsubscribe()
-	})
+	unbindEvents = binding.events.listen(
+		(name, args) => dispatch(host, name, args, bubbles),
+		(name, args) => dispatch(host, name, args, bubbles, args[0]),
+	)
 
 	return {
 		state: toInstanceState<C>(state),
@@ -154,8 +133,6 @@ function useExchange<C extends IComponentContract>(
 		},
 
 		destroy(): void {
-			unsubscribe()
-			unbindEvents()
 			adapter.destroy()
 		},
 	}
@@ -188,77 +165,19 @@ export function useCollectionAdapter<C extends IComponentContract>(
 	}
 }
 
-type TJoinedStates = {
-	readonly states: readonly Readonly<Record<string, unknown>>[]
-}
-
-/** The first state in order that has the name. */
-function stateOf(
-	{ states }: TJoinedStates,
-	name: string | symbol,
-): Readonly<Record<string, unknown>> | undefined {
-	return typeof name === 'string' ? states.find((state) => Object.hasOwn(state, name)) : undefined
-}
-
-/**
- * One handler for all views: a getter per name of every view (a closure, its
- * scope and a pair of accessors) cost a table row kilobytes.
- */
-const JOINED: ProxyHandler<TJoinedStates> = {
-	get(target, name) {
-		return typeof name === 'string' ? stateOf(target, name)?.[name] : undefined
-	},
-	has(target, name) {
-		return stateOf(target, name) !== undefined
-	},
-	ownKeys({ states }) {
-		return [...new Set(states.flatMap((state) => Object.keys(state)))]
-	},
-	getOwnPropertyDescriptor(target, name) {
-		const state = stateOf(target, name)
-
-		return state && typeof name === 'string'
-			? { value: state[name], enumerable: true, configurable: true, writable: false }
-			: undefined
-	},
-}
-
-/**
- * A live view of several states: a property comes from the first that has it.
- * The subscription filled the keys at assembly and no new ones appear; values
- * are read at access time.
- */
-function joinStates(
-	states: readonly Readonly<Record<string, unknown>>[],
-): Readonly<Record<string, unknown>> {
-	return new Proxy<TJoinedStates>({ states }, JOINED)
-}
-
-/** The runtime/type boundary, as `toInstanceState`: the descriptors hold the name link. */
-function toBindingState<TInstance, TFacade, TOutputs, TOwnerFacade>(
-	view: Readonly<Record<string, unknown>>,
-): TBindingState<TInstance, TFacade, TOutputs, TOwnerFacade> {
-	return view as TBindingState<TInstance, TFacade, TOutputs, TOwnerFacade>
-}
-
-/**
- * One binding from two or three contexts: the own, the item's facade and, for
- * an item with a submenu, the facade of its own collection. The node is the
- * own only; `detach` goes to all; facades are destroyed before the component,
- * while its plugin bundle is intact.
- */
 export function joinBindings<TInstance, TFacade, TOutputs, TOwnerFacade = unknown>(
 	owner: TBinding<TInstance, unknown, TOutputs>,
 	facade: TCollectionBinding<TFacade>,
 	ownerFacade?: TCollectionBinding<TOwnerFacade>,
 ): TBinding<TInstance, TFacade, TOutputs, TOwnerFacade> {
-	const facades: TJoined[] = ownerFacade ? [facade, ownerFacade] : [facade]
-	const ownerState: Readonly<Record<string, unknown>> = owner.state
+	const facades: TExchange<Readonly<Record<string, unknown>>>[] = ownerFacade
+		? [facade, ownerFacade]
+		: [facade]
+	const state = collectionState(owner.state, ...facades.map((each) => each.state))
 
 	return {
-		state: toBindingState<TInstance, TFacade, TOutputs, TOwnerFacade>(
-			joinStates([ownerState, ...facades.map((each) => each.state)]),
-		),
+		// The owner and both facades seed all declared keys when they subscribe.
+		state: state as TBindingState<TInstance, TFacade, TOutputs, TOwnerFacade>,
 		ctrl: owner.ctrl,
 		facade: facade.facade,
 
@@ -268,9 +187,7 @@ export function joinBindings<TInstance, TFacade, TOutputs, TOwnerFacade = unknow
 			for (const each of facades) each.syncProps(props)
 		},
 
-		bindElement(el: Element | null): void {
-			owner.bindElement(el)
-		},
+		bindElement: owner.bindElement,
 
 		detach(): void {
 			owner.detach()

@@ -1,28 +1,9 @@
-/**
- * Структура компонента — ветки и петли — и окна гидратации.
- *
- * Пока открыто окно гидратации, Solid структуру не меняет: новый узел ищет по
- * ключу текущего окна, а под ним у сервера чужой узел или никакого (`Hydration
- * Mismatch`), снятие же узла у подключённого родителя пропускает. Ветка или
- * петля, пересчитанная в окне, поэтому держит прежнее и меняется после окна:
- * примитивы адаптера `Show`, `For`, `Index` (`src/adapter/runtime/flow.ts`),
- * `KeyedFor` и узлы записей `createPartNodes`. Первое значение у них живое:
- * структура после детей читает то, что видел сервер
- * (`list-box.hydration.spec.tsx`).
- *
- * Окно бывает поздним: содержимое границы `Suspense`, которое сервер дослал
- * потоком, браузер гидратирует, когда пришли её данные. Вход элемента за
- * границей меняет структуру вне её — панель таба, слот пустого списка, тосты
- * в регионе, который браузер нарисовал сам. И основным: вход соседа меняет
- * источник структуры, которую браузер уже собрал до него.
- *
- * Разметку сервера и поток рисует перед прогоном его `globalSetup`
- * (`server.tsx`); страницы — те же (`pages.tsx`). Поток в документ кладёт,
- * досылает и разрешает `serveStreamed` из `serve.ts`.
- */
+/** A later sibling or streamed boundary can change an earlier binding. Native control flow must
+ * claim the original nodes first, then reflect the updated binding after hydration. */
 
 import { describe, it, expect } from 'vitest'
-import { createSignal } from 'solid-js'
+import { createComputed, createSignal } from 'solid-js'
+import { TBindingState } from '../../src/adapter/runtime/state'
 import { createEngineListBox, createEngineTabs } from '@soxa-ui/core'
 import {
 	ListBoxEmptyStreamed,
@@ -31,6 +12,34 @@ import {
 	ToastsBodyStreamed,
 } from './pages'
 import { expectServedNodes, hydrateServed, markupOf, serve, serveStreamed } from './serve'
+
+it('delivers queued events once when a computed writes back during hydration', () => {
+	const events: string[] = []
+	const values: unknown[] = []
+	const container = serve('')
+
+	hydrateServed(container, () => {
+		const binding = new TBindingState()
+		binding.write('value', 0)
+
+		createComputed(() => {
+			values.push(binding.state.value)
+			if (binding.state.value === 1) binding.write('value', 2)
+		})
+
+		binding.write('value', 1)
+		binding.notify(() => {
+			events.push('first')
+			binding.notify(() => events.push('second'))
+		})
+		expect(events).toEqual([])
+
+		return null
+	})
+
+	expect(events).toEqual(['first', 'second'])
+	expect(values).toEqual([0, 1, 2])
+})
 
 /** Строки с ролью `role` — по порядку. */
 const rowsOf = (scope: ParentNode, role: string) => [...scope.querySelectorAll(`[role="${role}"]`)]
@@ -145,7 +154,7 @@ describe('Toasts · структура в позднем окне', () => {
 })
 
 describe('структура · основное окно', () => {
-	it('Show, For, Index, KeyedFor и узлы записей, чей источник после них сменил сосед: после гидратации — сменившаяся структура', () => {
+	it('Show, For, Index, цикл по ключам и узлы записей, чей источник после них сменил сосед: после гидратации — сменившаяся структура', () => {
 		const container = serve(markupOf('structure-probe'))
 		const root = container.firstElementChild
 		const entry = container.querySelector('i')

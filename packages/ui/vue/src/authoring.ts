@@ -5,11 +5,10 @@ import type { TClosedComponent as TAdapterClosedComponent } from './adapter/stat
 
 /** Vue adapter building blocks for components authored outside Soxa UI. */
 export { createVueAdapterContext } from './adapter/common/createVueAdapterContext'
-export { useAdapter } from './adapter/runtime/useAdapter'
-export { useCollectionAdapter } from './adapter/runtime/useCollectionAdapter'
+export { useAdapter, useCollectionAdapter } from './adapter/runtime/useAdapter'
 export { extendBinding, joinBindings } from './adapter/runtime/view'
 export { useSplitAttrs } from './adapter/common/useSplitAttrs'
-export { VueElevatorFactory } from './adapter/elevator'
+export { VueElevatorFactory } from './adapter/elevator/factory'
 export { useProps } from './adapter/static/useProps'
 export { useEmits } from './adapter/static/useEmits'
 export { useExpose } from './adapter/static/useExpose'

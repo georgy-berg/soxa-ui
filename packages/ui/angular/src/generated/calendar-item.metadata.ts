@@ -32,10 +32,6 @@ export const CalendarItemOutputNames = [
 	'soChangeFocused',
 	'soChangeDate',
 	'soChangeText',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
 ] as const
 
 @Directive({

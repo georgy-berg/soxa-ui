@@ -103,13 +103,17 @@ export function toRootLayout(
 	}
 }
 
-/** Стиль корня строкой атрибута — для серверной разметки. */
+/** Consumer declarations override layout, visibility takes precedence over both. */
+export function styleLayers({ below, forward, above }: TRootStyleLayers) {
+	return [below, forward, above]
+}
+
 export function toStyleAttribute(style: TRootStyleLayers): string | undefined {
-	return joinDeclarations([
-		...toDeclarations(style.below),
-		...(style.forward ? [style.forward] : []),
-		...toDeclarations(style.above),
-	])
+	return joinDeclarations(
+		styleLayers(style).flatMap((layer) =>
+			typeof layer === 'string' ? [layer] : layer ? toDeclarations(layer) : [],
+		),
+	)
 }
 
 /** Стиль узла, который целиком пишет ядро (распорка окна ListBox), — строкой. */

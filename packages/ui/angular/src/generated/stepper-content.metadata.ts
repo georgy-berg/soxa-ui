@@ -23,14 +23,7 @@ export const StepperContentInputNames = [
 	'direction',
 	'value',
 ] as const
-export const StepperContentOutputNames = [
-	'soChangeValue',
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
-	'valueChange',
-] as const
+export const StepperContentOutputNames = ['soChangeValue', 'valueChange'] as const
 
 @Directive({
 	inputs: [

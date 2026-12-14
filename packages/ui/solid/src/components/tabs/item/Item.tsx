@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import {
 	Root,
 	clickAction,
@@ -9,7 +9,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 } from '../../../adapter'
-import { Show } from '../../../adapter/runtime/flow'
 import { Button } from '../../button'
 import { Icon } from '../../icon'
 import { setupTabsItem } from './setup.component'

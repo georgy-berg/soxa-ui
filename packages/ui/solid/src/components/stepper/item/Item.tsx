@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { hasIcon } from '@soxa-ui/setup'
 import {
 	ResolvedSlot,
@@ -10,7 +10,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 } from '../../../adapter'
-import { Show } from '../../../adapter/runtime/flow'
 import { Icon } from '../../icon'
 import { setupStepperItem } from './setup.component'
 import type { StepperItemAttributes, StepperItemProps } from './base.component'

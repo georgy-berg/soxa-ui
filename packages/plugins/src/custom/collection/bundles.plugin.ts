@@ -1,6 +1,8 @@
 import { batchOf, plainOf } from '@soxa-ui/core'
+import { TElementPlugin } from '../element'
+import { TMarkupOrder } from './markup-order.class'
 import { TBasePlugin } from '../../base'
-import type { IPluginBundle } from '../../base'
+import type { IPluginBundle, IPluginContext } from '../../base'
 import type { IComponentView, TCollectionEngine } from '@soxa-ui/core'
 import type { TBundlesEvents } from './types'
 
@@ -27,8 +29,15 @@ import type { TBundlesEvents } from './types'
  * привязывается через {@link bindEngine} из adapter-слоя после её создания.
  */
 export class TCollectionBundlesPlugin extends TBasePlugin<any, TBundlesEvents> {
+	private _owner?: TElementPlugin
+	private _order?: TMarkupOrder
 	private _engine: TCollectionEngine<any, any> | null = null
 	private readonly _bundles = new Map<string | number, IPluginBundle>()
+
+	override install(ctx: IPluginContext): void {
+		super.install(ctx)
+		this._owner = ctx.get(TElementPlugin)
+	}
 
 	/** Привязать коллекцию. Вызывается adapter-слоем после создания коллекции. */
 	bindEngine(engine: TCollectionEngine<any, any>): void {
@@ -124,6 +133,20 @@ export class TCollectionBundlesPlugin extends TBasePlugin<any, TBundlesEvents> {
 		}
 
 		return result
+	}
+
+	/** Track only items created by the template, never roots rendering engine data. */
+	trackMarkup(bundle: IPluginBundle, item: object): (() => void) | undefined {
+		const root = bundle.get(TElementPlugin)
+		if (!root || !this._engine || !this._owner) return
+
+		this._order ??= new TMarkupOrder(this._engine, this._owner)
+		return this._order.add(item, root)
+	}
+
+	override destroy(): void {
+		this._order?.destroy()
+		super.destroy()
 	}
 
 	private _uid(item: unknown): string | number | undefined {

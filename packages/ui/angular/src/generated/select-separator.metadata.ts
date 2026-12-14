@@ -20,12 +20,7 @@ export const SelectSeparatorInputNames = [
 	'visible',
 	'direction',
 ] as const
-export const SelectSeparatorOutputNames = [
-	'renderedChange',
-	'visibleChange',
-	'tagChange',
-	'directionChange',
-] as const
+export const SelectSeparatorOutputNames = [] as const
 
 @Directive({
 	inputs: [

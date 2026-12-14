@@ -16,8 +16,24 @@ import { TPluginBundle } from '@soxa-ui/plugins'
 import { ButtonDescriptor } from '@soxa-ui/setup'
 import { TButtonComponent } from '@soxa-ui/angular'
 import { createAngularAdapterContext } from '../src/adapter/common/createAngularAdapterContext'
+import { useAdapter } from '../src/adapter/runtime/useAdapter'
+import { appTeardown } from '../src/adapter/runtime/app-teardown'
 import { announced } from './element-plugin'
 import { mountHost } from './mount'
+
+it('releases a failed binding before Angular receives it', () => {
+	TestBed.runInInjectionContext(() => {
+		const adapter = createAngularAdapterContext(ButtonDescriptor(), {})
+		const teardown = appTeardown()
+		adapter.events.on('attach', () => {
+			throw new Error('failed attachment')
+		})
+
+		expect(() => useAdapter(adapter)).toThrow('failed attachment')
+		expect(teardown.has(adapter)).toBe(false)
+		expect(adapter.bundle?.destroyed).toBe(true)
+	})
+})
 
 @Component({
 	standalone: true,

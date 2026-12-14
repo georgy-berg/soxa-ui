@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Root, clickAction, createRootProps, resolveSlot } from '../../../adapter'
-import { Show } from '../../../adapter/runtime/flow'
 import { Button } from '../../button'
 import { setupPaginationItem } from './setup.component'
 import type { PaginationItemProps } from './base.component'

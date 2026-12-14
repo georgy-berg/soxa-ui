@@ -214,17 +214,17 @@ export type {
 	ToastsProps,
 } from './components'
 
-export { roleIcon } from './adapter/common'
+export { roleIcon } from './adapter/common/icon'
 
-export { LocaleProvider } from './adapter/locale'
+export { default as LocaleProvider } from './adapter/locale/LocaleProvider.svelte'
 
-export { useToasts } from './adapter/toasts'
+export { useToasts } from './adapter/toasts/useToasts'
 
-export type { TToastRender } from './adapter/toasts'
+export type { TToastRender } from './adapter/toasts/types'
 
-export type { TLocaleProviderProps } from './adapter/locale'
+export type { TLocaleProviderProps } from './adapter/locale/types'
 
-export type { TRoleIcon } from './adapter/common'
+export type { TRoleIcon } from './adapter/common/icon'
 
 export { Breadcrumbs, BreadcrumbsItem } from './components/breadcrumbs'
 export type {

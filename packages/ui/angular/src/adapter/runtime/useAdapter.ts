@@ -163,19 +163,14 @@ function useExchange<C extends IComponentContract>(
 	if (serverInitial)
 		state.set(toInstanceState<C>(collectionInitialState(adapter, binding.state).getSnapshot()))
 
-	let stopEvents: (() => void) | undefined
+	const teardown = appTeardown()
 
-	// The consumer and the state stop on `detach`: after it the component
-	// only comes down, and its siblings leaving a collection one by one would
-	// refresh it for nothing. One listener for both: a second turns the
-	// event's handler into a set. The application's teardown detaches every
-	// context before any view goes (`appTeardown`)
+	// Stop state updates before siblings leave the collection. A failed
+	// attachment also detaches, even when Angular never receives the binding.
 	adapter.events.on('detach', () => {
-		stopEvents?.()
+		teardown.delete(adapter)
 		unsubscribe()
 	})
-
-	const teardown = appTeardown()
 
 	teardown.add(adapter)
 
@@ -209,9 +204,13 @@ function useExchange<C extends IComponentContract>(
 				outputOf(exportName)?.emit(payloadOf(args)),
 			)
 
-			stopEvents = stop
+			// Template outputs and forms subscribe independently to the same binding.
+			adapter.events.on('detach', stop)
 
-			return stop
+			return () => {
+				adapter.events.off('detach', stop)
+				stop()
+			}
 		},
 
 		detach(): void {
@@ -219,8 +218,6 @@ function useExchange<C extends IComponentContract>(
 		},
 
 		destroy(): void {
-			teardown.delete(adapter)
-			unsubscribe()
 			adapter.destroy()
 		},
 	}
@@ -281,7 +278,7 @@ export function joinBindings<TInstance, TFacade, TOutputs, TOwnerFacade = unknow
 			}
 		},
 
-		bindElement: (el) => owner.bindElement(el),
+		bindElement: owner.bindElement,
 
 		detach(): void {
 			for (const each of [owner, ...facades]) each.detach()

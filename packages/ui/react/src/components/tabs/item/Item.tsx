@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { ElementType, ReactElement } from 'react'
 import {
 	renderSlot,
@@ -6,7 +7,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 	toRootProps,
-	withRenderBoundary,
 } from '../../../adapter'
 import { Button } from '../../button'
 import { Icon } from '../../icon'
@@ -17,9 +17,7 @@ import type { TabsItemAttributes, TabsItemProps } from './base.component'
  * TabsItem — таб: строка `Button` с `role="tab"` и кнопка закрытия рядом с
  * ней. Атрибуты потребителя — строке: AGENTS.md (React), «Корень и `ref` потребителя».
  */
-export const TabsItem = withRenderBoundary(function TabsItem(
-	props: TabsItemProps,
-): ReactElement | null {
+export const TabsItem = memo(function TabsItem(props: TabsItemProps): ReactElement | null {
 	return renderTabsItem(useSetupTabsItem(props), props)
 })
 

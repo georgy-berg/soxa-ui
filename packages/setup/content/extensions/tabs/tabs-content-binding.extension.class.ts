@@ -46,7 +46,7 @@
  *   its prepared link into its mount's patch instead of its `aria` until
  *   acceptance (`TPluginMount`);
  * - **entry** (`attach`) — binding again, the tab's side, and the
- *   subscriptions: the engine's `item:added`, the registry's
+ *   subscriptions: tab addition, removal and value changes, the registry's
  *   `bundle:registered`, the panel's `change:value`, its `TIdPlugin`'s
  *   `change:id` and the bound tab's `change:aria`. Markup tabs enter on their
  *   own `attach`, and a panel after them finds them on this second lookup.
@@ -91,15 +91,6 @@ function registryOf(
 	engine: TTabsCollection,
 ): TCollectionBundlesPlugin | undefined {
 	return bundles?.engine === engine ? bundles : undefined
-}
-
-/** The tab whose value matches the panel's. */
-function findByValue(engine: TTabsCollection, value: unknown): ITabsItem | undefined {
-	for (const item of engine.extensions.batch.items) {
-		if (item.value === value) return item
-	}
-
-	return undefined
 }
 
 export class TTabsContentBindingExtension {
@@ -220,12 +211,16 @@ export class TTabsContentBindingExtension {
 		}
 
 		const resolve = (): void => {
-			const item = findByValue(engine, content.value)
+			const item = extensions.tabs.tabByValue(content.value)
 
 			if (item !== boundItem) bind(item)
 		}
 
-		bind(findByValue(engine, content.value))
+		const onValue = (value: ITabsItem['value']): void => {
+			if (value === content.value) resolve()
+		}
+
+		bind(extensions.tabs.tabByValue(content.value))
 
 		context.events.on('attach', () => {
 			part?.pluginMount?.accept()
@@ -244,13 +239,13 @@ export class TTabsContentBindingExtension {
 
 			// The panel may mount before its tab, and the tab's bundle may enter
 			// the registry after the panel or again
-			engine.extensions.plain.events.on('item:added', resolve)
+			extensions.tabs.events.on('change:tabByValue', onValue)
 			bundles?.events.on('bundle:registered', linkTab)
 			content.events.on('change:value', resolve)
 		})
 
 		context.events.on('destroy', () => {
-			engine.extensions.plain.events.off('item:added', resolve)
+			extensions.tabs.events.off('change:tabByValue', onValue)
 			bundles?.events.off('bundle:registered', linkTab)
 			content.events.off('change:value', resolve)
 			idPlugin?.events.off('change:id', linkPanel)

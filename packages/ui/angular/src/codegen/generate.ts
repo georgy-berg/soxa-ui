@@ -8,7 +8,7 @@
  * getter costs no generated code per output. AGENTS.md (Angular),
  * «Angular-специфика» and «Генератор: манифесты частей и фасад».
  *
- * The outputs every visual component has — the events of
+ * The outputs every visual component has — the events and model updates of
  * `ComponentViewDescriptor` — are declared once, by the abstract directive
  * `TViewSurface` of `generated/view.metadata.ts`: Angular merges the outputs of
  * an ancestor into the definition of a descendant, and repeated in every
@@ -47,8 +47,7 @@ import * as path from 'node:path'
 import * as prettier from 'prettier'
 import { ComponentViewDescriptor, type IComponentDescriptor } from '@soxa-ui/setup'
 import { collectManifests } from './collect-manifests'
-import { useBooleanInputs, useInputs } from '../adapter/common/useInputs'
-import { useModels, useOutputs } from '../adapter/common/useOutputs'
+import { surfaceOf } from './surface'
 
 function toPascalCase(str: string): string {
 	return str.replace(/(^\w|-\w)/g, (g) => g.replace('-', '').toUpperCase())
@@ -217,7 +216,8 @@ async function generate(): Promise<void> {
 	const generatedDir = path.resolve(import.meta.dirname, '../generated')
 	// The outputs every visual component has: those of `ComponentViewDescriptor`,
 	// the ancestor of every visual descriptor
-	const viewOutputs = useOutputs(ComponentViewDescriptor()).map(([output]) => output)
+	const view = surfaceOf(ComponentViewDescriptor())
+	const viewOutputs = [...view.outputs, ...view.models].map(([output]) => output)
 	const viewPath = path.join(generatedDir, 'view.metadata.ts')
 
 	fs.mkdirSync(generatedDir, { recursive: true })
@@ -227,39 +227,40 @@ async function generate(): Promise<void> {
 		const { name, folder, refs, slots } = manifest
 		const facade = manifest.facade?.()
 		const ownerFacade = manifest.ownerFacade?.()
-		const sources: readonly (readonly [TSource, IComponentDescriptor])[] = [
+		const descriptors: readonly (readonly [TSource, IComponentDescriptor])[] = [
 			['descriptor', manifest.descriptor()],
 			...(facade ? [['facade', facade] as const] : []),
 			...(ownerFacade ? [['ownerFacade', ownerFacade] as const] : []),
 		]
+		const sources = descriptors.map(
+			([source, descriptor]) => [source, surfaceOf(descriptor)] as const,
+		)
+
 		// An input is boolean when it is boolean at the descriptor it comes from
 		const inputs = unique<TInput>(
-			sources.flatMap(([, descriptor]) => {
-				const booleans = new Set(useBooleanInputs(descriptor))
-
-				return useInputs(descriptor).map((input): TInput => [input, booleans.has(input)])
-			}),
+			sources.flatMap(([, surface]) => surface.inputs),
 			([input]) => input,
 		)
 		const models = unique<TOutput>(
-			sources.flatMap(([source, descriptor]) =>
-				useModels(descriptor).map(([output, prop]): TOutput => [output, prop, source]),
+			sources.flatMap(([source, surface]) =>
+				surface.models.map(([output, prop]): TOutput => [output, prop, source]),
 			),
 			([output]) => output,
 		)
 		const outputs = unique<TOutput>(
-			sources.flatMap(([source, descriptor]) =>
-				useOutputs(descriptor).map(([output, event]): TOutput => [output, event, source]),
+			sources.flatMap(([source, surface]) =>
+				surface.outputs.map(([output, event]): TOutput => [output, event, source]),
 			),
 			([output]) => output,
 		)
 		// A visual surface: it has every shared output, so it extends `TViewSurface`
 		// and declares only its own; the rule, not a list of names
-		const visual = viewOutputs.every((shared) => outputs.some(([output]) => output === shared))
+		const outputNames = [...outputs, ...models].map(([output]) => output)
+		const visual = viewOutputs.every((shared) => outputNames.includes(shared))
 		const forms = models.some(([output, prop]) => output === 'valueChange' && prop === 'value')
 		const declaredOutputs = visual
-			? outputs.filter(([output]) => !viewOutputs.includes(output))
-			: outputs
+			? outputNames.filter((output) => !viewOutputs.includes(output))
+			: outputNames
 		const hasBooleans = inputs.some(([, boolean]) => boolean)
 		const constName = toPascalCase(name)
 		const baseParams = [
@@ -306,7 +307,7 @@ async function generate(): Promise<void> {
 			`import type { ${sources.map(([source]) => source).join(', ')} } from '../components/${folder}/manifest'`,
 			'',
 			`export const ${constName}InputNames = ${JSON.stringify(inputs.map(([input]) => input))} as const`,
-			`export const ${constName}OutputNames = ${JSON.stringify([...declaredOutputs, ...models].map(([output]) => output))} as const`,
+			`export const ${constName}OutputNames = ${JSON.stringify(declaredOutputs)} as const`,
 			'',
 			`@Directive({ inputs: [${declaredInputs.join(', ')}], outputs: [...${constName}OutputNames]${forms ? ', hostDirectives: [ValueAccessorDirective]' : ''} })`,
 			`export abstract class T${constName}Surface<TInstance extends IEntity> extends ${visual ? 'TViewSurface' : 'TComponentBase'}<${baseParams}> {`,

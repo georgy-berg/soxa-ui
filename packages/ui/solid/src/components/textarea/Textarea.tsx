@@ -1,4 +1,4 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import {
 	Root,
 	createPartProps,
@@ -7,7 +7,6 @@ import {
 	toControlAttrs,
 	toRootForward,
 } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import { setupTextarea } from './setup.component'
 import type { TextareaAttributes, TextareaProps } from './base.component'
 

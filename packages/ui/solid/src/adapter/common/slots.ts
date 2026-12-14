@@ -4,7 +4,7 @@
  * получает живым (`liveScope`). AGENTS.md (Solid), «Слоты».
  */
 
-import { children, untrack, type Accessor, type JSX } from 'solid-js'
+import { children, mergeProps, type Accessor, type JSX } from 'solid-js'
 
 export type TSlotContent<TScope extends object = object> =
 	JSX.Element | ((scope: TScope) => JSX.Element)
@@ -57,42 +57,10 @@ export function resolveSlot<TScope extends object>(
 	}
 }
 
-/**
- * Живой scope — геттеры по ключам первого чтения: прочитанное в разметке слота
- * следует за scope на месте, и функция слота не перезапускается на каждую
- * смену (фокус и состояние внутри слота сохраняются).
- */
+/** Solid tracks scope properties where slot content reads them. */
 export function liveScope<TScope extends object>(scope: () => TScope): TScope {
-	const first = untrack(scope)
-	const live: TScope = { ...first }
-
-	for (const key of Object.keys(first)) {
-		Object.defineProperty(live, key, {
-			enumerable: true,
-			get: () => Reflect.get(scope(), key),
-		})
-	}
-
-	return live
-}
-
-/** Scope элемента живыми полями, поверх — `extra`, как `{ ...scope, ...extra }`. */
-function joinScope<TScope extends object, TExtra extends object>(
-	scope: TScope,
-	extra: TExtra,
-): TScope & TExtra {
-	const joined = untrack(() => ({ ...scope, ...extra }))
-
-	for (const key of Object.keys(scope)) {
-		if (Object.hasOwn(extra, key)) continue
-
-		Object.defineProperty(joined, key, {
-			enumerable: true,
-			get: () => Reflect.get(scope, key),
-		})
-	}
-
-	return joined
+	// Solid maps keys through a conditional type that cannot reduce a generic scope.
+	return mergeProps(scope) as TScope
 }
 
 /**
@@ -106,5 +74,6 @@ export function relaySlot<TScope extends object, TExtra extends object>(
 ): ((scope: TScope) => JSX.Element) | undefined {
 	if (!hasSlot(content)) return undefined
 
-	return (scope) => renderSlot<TScope & TExtra>(content, joinScope(scope, extra))
+	return (scope) =>
+		renderSlot<TScope & TExtra>(content, mergeProps(scope, extra) as TScope & TExtra)
 }

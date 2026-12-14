@@ -1,6 +1,5 @@
-import type { JSX } from 'solid-js'
+import { Show, type JSX } from 'solid-js'
 import { Elevate, Root, createRootProps, renderSlot } from '../../adapter'
-import { Show } from '../../adapter/runtime/flow'
 import type { SplitterProps } from './base.component'
 import { setupSplitter } from './setup.component'
 

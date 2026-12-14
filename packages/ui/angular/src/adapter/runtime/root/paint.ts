@@ -19,6 +19,7 @@ import {
 	stylesOf,
 	type TAppliedClasses,
 	type TAppliedStyles,
+	type TAttributeLayers,
 	type TRootStyles,
 } from '../root-attributes'
 import type { TRootPaint, TRootSet } from './spec'
@@ -79,6 +80,15 @@ function setLayer(drawn: TStateSnapshot, own: string | undefined, id: string | u
 	return id === undefined ? set : { id: drawn[id], ...set }
 }
 
+/** A wrapper and a direct root use the same plugin projection. */
+export function pluginLayer(state: TStateSnapshot, names: readonly string[]): object {
+	const layer = {}
+
+	for (const name of names) Object.assign(layer, attributesOf(state[name]))
+
+	return layer
+}
+
 /**
  * Layout memory of one root: its node and the state of the last layout on it.
  * A layer is written when the node is new or a state value the layer is built
@@ -109,6 +119,7 @@ class TRootPainter {
 		}
 
 		const sets = paint.sets ?? ROOT_SETS
+		let layers: TAttributeLayers | undefined
 
 		for (const name of ROOT_SETS) {
 			const own = sets.includes(name)
@@ -121,19 +132,19 @@ class TRootPainter {
 			if (own === undefined && id === undefined) continue
 
 			if (fresh || moved(last, drawn, own) || moved(last, drawn, id)) {
-				TElementAttributes.of(node).set(name, setLayer(drawn, own, id))
+				layers ??= {}
+				layers[name] = setLayer(drawn, own, id)
 			}
 		}
 
 		const plugins = paint.plugins
 
 		if (plugins && (fresh || plugins.some((name) => moved(last, drawn, name)))) {
-			const layer: Record<string, unknown> = {}
-
-			for (const name of plugins) Object.assign(layer, attributesOf(drawn[name]))
-
-			TElementAttributes.of(node).set('plugins', layer)
+			layers ??= {}
+			layers.plugins = pluginLayer(drawn, plugins)
 		}
+
+		if (layers) TElementAttributes.of(node).set(layers)
 
 		const order = paint.order === undefined ? undefined : 'order'
 

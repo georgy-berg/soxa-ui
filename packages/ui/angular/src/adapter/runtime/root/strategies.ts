@@ -5,7 +5,7 @@
  */
 
 import { computed, signal, type Signal } from '@angular/core'
-import { applyStyles, attributesOf, TElementAttributes, type TRootStyles } from '../root-attributes'
+import { applyStyles, TElementAttributes, type TRootStyles } from '../root-attributes'
 import { teleportRoot } from '../teleport'
 import { clearInputAttributes, forwardRegistry, forwardTo, hostElement } from './host-element'
 import {
@@ -14,6 +14,7 @@ import {
 	hideCompanion,
 	onNode,
 	paintRoot,
+	pluginLayer,
 	type TStateRead,
 	type TNode,
 } from './paint'
@@ -111,12 +112,7 @@ function wrappedRoot(spec: Extract<TRootSpec, { strategy: 'wrapped' }>, ctx: TRo
 		onNode(
 			() => wrapper,
 			(node) => {
-				const state = ctx.state()
-				const layer: Record<string, unknown> = {}
-
-				for (const name of sets) Object.assign(layer, attributesOf(state[name]))
-
-				TElementAttributes.of(node).set('plugins', layer)
+				TElementAttributes.of(node).set({ plugins: pluginLayer(ctx.state(), sets) })
 			},
 		)
 	}

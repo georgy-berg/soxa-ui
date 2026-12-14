@@ -52,6 +52,10 @@ export class TTabsCollectionFacade extends TActivationCollectionFacade<
 		return this.extensions.tabs.closable
 	}
 
+	removeMarkup(item: ITabsItem, defer: (effect: () => void) => void): void {
+		this.extensions.tabs.removeMarkup(item, defer)
+	}
+
 	closeTab(item: ITabsItem): void {
 		this.extensions.tabs.closeTab(item)
 	}

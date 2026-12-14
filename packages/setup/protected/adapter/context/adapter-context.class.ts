@@ -50,6 +50,13 @@ interface IAssembly {
 	readonly props: object
 }
 
+/** Only operations still available to this mount have a handler. */
+interface IContextState {
+	attach?(context: TAdapterContext<IComponentContract>): void
+	detach?(context: TAdapterContext<IComponentContract>): void
+	destroy?(context: TAdapterContext<IComponentContract>): void
+}
+
 /** The extension was created by this very class, not by a subclass or a base. */
 function isExact(extension: unknown, ExtensionCtor: TAnyExtensionCtor): boolean {
 	return (
@@ -60,6 +67,32 @@ function isExact(extension: unknown, ExtensionCtor: TAnyExtensionCtor): boolean 
 }
 
 export class TAdapterContext<C extends IComponentContract> implements IAdapterContext<C> {
+	// Shared states advance before notifying listeners, which may call back into the context.
+	private static readonly _destroyed: IContextState = {}
+
+	private static readonly _detached: IContextState = {
+		destroy(context) {
+			context._state = TAdapterContext._destroyed
+			context._dispose()
+		},
+	}
+
+	private static readonly _attached: IContextState = {
+		...TAdapterContext._detached,
+		detach(context) {
+			context._state = TAdapterContext._detached
+			context._events?.emit('detach')
+		},
+	}
+
+	private static readonly _assembled: IContextState = {
+		...TAdapterContext._attached,
+		attach(context) {
+			context._state = TAdapterContext._attached
+			context._accept()
+		},
+	}
+
 	/** Only bundles created by this runtime participate in shared teardown. */
 	private static readonly _owners = new WeakMap<
 		IPluginBundle,
@@ -74,7 +107,7 @@ export class TAdapterContext<C extends IComponentContract> implements IAdapterCo
 	private _extensions?: unknown[]
 	/** Before the first `connect()` — the members and assembly props, after it — the mount's exchange. */
 	private _link: IAssembly | TExchange
-	private _phase: 'live' | 'detached' | 'destroyed' = 'live'
+	private _state = TAdapterContext._assembled
 
 	constructor(
 		readonly descriptor: IComponentDescriptor,
@@ -151,8 +184,19 @@ export class TAdapterContext<C extends IComponentContract> implements IAdapterCo
 	}
 
 	attach(): void {
-		if (this._phase === 'destroyed') return
+		this._state.attach?.(this)
+	}
 
+	detach(): void {
+		this._state.detach?.(this)
+	}
+
+	destroy(): void {
+		this.detach()
+		this._state.destroy?.(this)
+	}
+
+	private _accept(): void {
 		try {
 			this._events?.emit('attach')
 		} catch (error) {
@@ -164,18 +208,7 @@ export class TAdapterContext<C extends IComponentContract> implements IAdapterCo
 		}
 	}
 
-	detach(): void {
-		if (this._phase !== 'live') return
-
-		this._phase = 'detached'
-		this._events?.emit('detach')
-	}
-
-	destroy(): void {
-		this.detach()
-		if (this._phase === 'destroyed') return
-
-		this._phase = 'destroyed'
+	private _dispose(): void {
 		if (this.bundle) this._releaseBundle(this.bundle)
 
 		this._events?.emit('destroy')

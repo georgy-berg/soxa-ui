@@ -160,6 +160,53 @@ describe('shared bundle lifetime', () => {
 })
 
 describe('detach — первый миг снятия', () => {
+	it('accepts a mount only once, including calls from its own listeners', () => {
+		const context = createAdapterContext(TabsItemDescriptor(), {})
+		const seen = phases(context)
+
+		const retry = () => {
+			context.events.off('attach', retry)
+			context.attach()
+		}
+
+		context.events.on('attach', retry)
+		context.events.on('detach', () => context.attach())
+		context.events.on('destroy', () => context.destroy())
+
+		context.attach()
+		context.attach()
+		context.detach()
+		context.attach()
+		context.destroy()
+		context.attach()
+
+		expect(seen).toEqual(['attach', 'detach', 'destroy'])
+	})
+
+	it('finishes teardown once when a detach listener requests destruction', () => {
+		const context = createAdapterContext(TabsItemDescriptor(), {})
+		const seen = phases(context)
+
+		context.events.on('detach', () => context.destroy())
+
+		context.attach()
+		context.destroy()
+
+		expect(seen).toEqual(['attach', 'detach', 'destroy'])
+		expect(context.bundle?.destroyed).toBe(true)
+	})
+
+	it('cannot accept a discarded assembly after removal begins', () => {
+		const context = createAdapterContext(TabsItemDescriptor(), {})
+		const seen = phases(context)
+
+		context.detach()
+		context.attach()
+		context.destroy()
+
+		expect(seen).toEqual(['detach', 'destroy'])
+	})
+
 	it('приходит один раз, раньше destroy', () => {
 		const context = createAdapterContext(TabsItemDescriptor(), {})
 		const seen = phases(context)

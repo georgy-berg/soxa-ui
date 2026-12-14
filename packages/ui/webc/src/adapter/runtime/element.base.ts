@@ -273,7 +273,8 @@ export function ElementBase<
 		private readonly _light = new TLight(this)
 		private readonly _dirty = new Set<string>()
 		private _flushQueued = false
-		private _connection: 'idle' | 'waiting' | 'connected' = 'idle'
+		/** A queued connection follows the element across moves until its turn. */
+		private _resume?: () => void
 
 		/** The node that gets what the core writes and goes to `TElementPlugin`. */
 		private _root: HTMLElement = this
@@ -315,16 +316,15 @@ export function ElementBase<
 		}
 
 		connectedCallback(): void {
-			// A callback of a node removed before its turn
-			if (!this.isConnected) return
-
-			// A live binding: a move made by the base
-			if (this._connection !== 'idle') return
+			if (!this.isConnected || this._binding || this._resume) return
 
 			const deferral = this._light.built ? undefined : this._deferralOf()
 
 			if (deferral || isConnecting()) {
-				this._connection = 'waiting'
+				this._resume = () => {
+					this._resume = undefined
+					this.connectedCallback()
+				}
 
 				if (deferral) deferral.defer(this, this._resume)
 				else wait(this._resume)
@@ -338,7 +338,6 @@ export function ElementBase<
 		disconnectedCallback(): void {
 			if (keepsBinding(this)) return
 
-			if (this._connection === 'connected') this._connection = 'idle'
 			this._above?.stop()
 			this._above = undefined
 			this._binding?.detach()
@@ -403,12 +402,6 @@ export function ElementBase<
 			if (property !== undefined) this._mark(property)
 		}
 
-		private readonly _resume = (): void => {
-			this._connection = 'idle'
-
-			this.connectedCallback()
-		}
-
 		/** A parsing document wins; under a waiting element, its queue; upgraded on registration, the registration's. */
 		private _deferralOf(): TDeferral | undefined {
 			const owner = this.ownerDocument
@@ -426,7 +419,6 @@ export function ElementBase<
 		private _connect(): void {
 			const again = this._light.built
 
-			this._connection = 'connected'
 			TLight.project(this)
 
 			if (!again) {
@@ -560,14 +552,14 @@ export function ElementBase<
 		}
 
 		private _queueFlush(): void {
-			if (this._flushQueued || this._connection !== 'connected') return
+			if (this._flushQueued || !this._binding) return
 
 			this._flushQueued = true
 
 			queueMicrotask(() => {
 				this._flushQueued = false
 
-				if (this._connection === 'connected') this._flush()
+				if (this._binding) this._flush()
 			})
 		}
 

@@ -14,7 +14,7 @@ Use native rendering and state tracking across adapters. The exchange now routes
 
 Keyed markup moves now update collection order and keyboard navigation without replacing item models. Data order remains under engine control. A tab appended directly to an existing Web Component host joins its tab list.
 
-Table refreshes custom cells when a column changes field even if both values are equal or missing. All adapters release failed registrations when attachment throws. Collection facades leave before the shared plugins are destroyed.
+Table refreshes custom cells when a column changes field even if both values are equal or missing. Adapter contexts accept a mount only once and ignore attempts to attach it after teardown begins. All adapters release failed registrations when attachment throws. Collection facades leave before the shared plugins are destroyed.
 
 Solid and Svelte check state keys without tracking their values. React keeps binding and root references stable across renders. Angular handles cleared attribute layers, and Web Components apply changed root attributes in one pass.
 

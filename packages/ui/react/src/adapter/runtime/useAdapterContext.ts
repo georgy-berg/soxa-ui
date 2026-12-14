@@ -62,9 +62,40 @@ export function isAccepting(context: IAdapterContext): boolean {
 	return accepting.has(context)
 }
 
+interface IEffectState {
+	accept?(built: TBuilt<TAdapterContexts>): void
+	detach?(built: TBuilt<TAdapterContexts>): void
+	release(built: TBuilt<TAdapterContexts>): void
+	readonly expire?: () => void
+}
+
 /** One owner for drafts, committed contexts and their collection membership. */
 class TBuilt<T extends TAdapterContexts> {
-	private _phase: 'live' | 'suspended' | 'detached' | 'destroyed' = 'live'
+	private static readonly _removed: IEffectState = {
+		release: (built) => built.destroy(),
+	}
+
+	private static readonly _mounted: IEffectState = {
+		detach(built) {
+			built._effect = TBuilt._removed
+
+			for (const context of listOf(built.contexts)) context.detach()
+		},
+		release(built) {
+			if (built.scope.readsLayer) built._awaitReplay()
+			else built.destroy()
+		},
+	}
+
+	private static readonly _draft: IEffectState = {
+		...TBuilt._mounted,
+		accept(built) {
+			built._effect = TBuilt._mounted
+			built._commit()
+		},
+	}
+
+	private _effect: IEffectState | undefined = TBuilt._draft
 	private _receipt?: ICollectionTransaction
 
 	/** Preparation tracks resources; native acceptance alone confirms this attempt. */
@@ -87,7 +118,19 @@ class TBuilt<T extends TAdapterContexts> {
 	) {}
 
 	get destroyed(): boolean {
-		return this._phase === 'destroyed'
+		return !this._effect
+	}
+
+	accept(): void {
+		this._effect?.accept?.(this)
+	}
+
+	detach(): void {
+		this._effect?.detach?.(this)
+	}
+
+	readonly release = (): void => {
+		this._effect?.release(this)
 	}
 
 	/**
@@ -99,12 +142,7 @@ class TBuilt<T extends TAdapterContexts> {
 	 * paint, so `ready` of `TElementPlugin` is not lost), and accepts the
 	 * children before the owner, whose consumer has to hear them enter.
 	 */
-	accept(): void {
-		if (this.suspended) {
-			this._phase = 'live'
-			return
-		}
-
+	private _commit(): void {
 		this._releaseDraft()?.commit()
 		const contexts = listOf(this.contexts)
 
@@ -120,33 +158,34 @@ class TBuilt<T extends TAdapterContexts> {
 		}
 	}
 
-	get suspended(): boolean {
-		return this._phase === 'suspended'
-	}
-
-	detach(): void {
-		if (this.destroyed || this._phase === 'detached') return
-
-		this._phase = 'detached'
-		for (const context of listOf(this.contexts)) context.detach()
-	}
-
 	/** Removing an item from a live parent can change selection. Keep the registration
 	 * through a synchronous effect replay. A real deletion detaches at commit. */
-	readonly release = (): void => {
-		if (this._phase !== 'live' || !this.scope.readsLayer) return this.destroy()
+	private _awaitReplay(): void {
+		const expire = () => {
+			if (this._effect?.expire === expire) this.destroy()
+		}
 
-		this._phase = 'suspended'
-		queueMicrotask(() => {
-			if (this._phase !== 'live') this.destroy()
-		})
+		this._effect = {
+			expire,
+			detach: TBuilt._mounted.detach,
+			release: TBuilt._removed.release,
+			accept(built) {
+				built._effect = TBuilt._mounted
+			},
+		}
+
+		queueMicrotask(expire)
+	}
+
+	get pendingRelease(): (() => void) | undefined {
+		return this._effect?.expire
 	}
 
 	readonly destroy = (): void => {
-		if (this.destroyed) return
-
 		this.detach()
-		this._phase = 'destroyed'
+		if (!this._effect) return
+
+		this._effect = undefined
 		this._releaseDraft()?.cancel()
 
 		for (const context of [...listOf(this.contexts)].reverse()) context.destroy()
@@ -241,11 +280,12 @@ export function useAdapterContext<T extends TAdapterContexts>(
 
 	useInsertionEffect(() => onRemoval(ref), [source])
 
-	const suspended = built.suspended
+	// A new render while hidden needs a fresh assembly. A synchronous replay has no render.
+	const pendingRelease = built.pendingRelease
 	useEffect(() => {
 		settled.current = source
 
-		if (suspended) built.destroy()
+		pendingRelease?.()
 
 		// A repeated setup: the component is alive, but its contexts are destroyed
 		if (ref.current?.destroyed) {

@@ -23,6 +23,11 @@ Keep that code and existing package imports. Angular inherits common model
 outputs from the shared view directive. Their template names and payloads stay
 the same. Use the component's complete list of outputs when inspecting metadata.
 
+Custom adapters can keep calling `events.publish(route, args)` for notifications.
+Use `events.request(route, args)` for cancelable actions that require an immediate
+answer. A single listener receives both. Pass a second callback to `events.listen`
+when the adapter defers notifications and needs to handle requests synchronously.
+
 React click refs still accept a node or null. In Solid and Svelte, give facade
 properties distinct names. The shared state view looks up the owner first and
 then the facades in registration order. Solid delivers ordinary notifications

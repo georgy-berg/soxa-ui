@@ -1,5 +1,13 @@
 [
   {
+    "id": "exchange-request-handler",
+    "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
+    "impact": "compatible",
+    "reason": "The original publish(route, args) and later(route, args) signatures are unchanged. The new request method delivers cancelable actions synchronously. A single listen callback still receives both channels and the second callback is optional.",
+    "guide": "docs/upgrade/adapter-lifecycle.md",
+    "changes": ["09365844495093431de37faa8f5cc113a1e515540a05847d4e58228a3224113b"]
+  },
+  {
     "id": "angular-internal-helpers",
     "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
     "impact": "compatible",

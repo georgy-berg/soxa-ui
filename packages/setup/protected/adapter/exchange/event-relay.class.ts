@@ -8,8 +8,6 @@ import type { IRoute, TEventSink, TRequestArgs } from './types'
 
 type TRequestSink = (name: string, args: TRequestArgs) => void
 type TRecipient = { notify: TEventSink; request: TRequestSink }
-type TDelivery =
-	[channel: 'notify', args: readonly unknown[]] | [channel: 'request', args: TRequestArgs]
 
 export class TEventRelay {
 	/** Приёмники — пока есть хоть один. Список не правится на месте: событие обходит тот, что застало. */
@@ -50,8 +48,18 @@ export class TEventRelay {
 	}
 
 	/** Deliver an explicit public event and model updates independently, after refreshing state. */
-	publish(route: IRoute, ...delivery: TDelivery): void {
-		this._deliver(this._sinks, route, delivery)
+	publish(route: IRoute, args: readonly unknown[]): void {
+		this._notify(this._sinks, route, args)
+	}
+
+	/** Deliver a cancelable action immediately. Its model updates remain notifications. */
+	request(route: IRoute, args: TRequestArgs): void {
+		if (!this._sinks) return
+
+		for (const { notify, request } of this._sinks) {
+			if (route.event !== undefined) request(route.event, args)
+			this._models(route, notify)
+		}
 	}
 
 	/**
@@ -64,25 +72,23 @@ export class TEventRelay {
 	later(route: IRoute, args: readonly unknown[]): () => void {
 		const sinks = this._sinks
 
-		return () => this._deliver(sinks, route, ['notify', args])
+		return () => this._notify(sinks, route, args)
 	}
 
-	private _deliver(
+	private _notify(
 		sinks: readonly TRecipient[] | undefined,
 		route: IRoute,
-		[channel, args]: TDelivery,
+		args: readonly unknown[],
 	): void {
-		const { event, models } = route
+		if (!sinks) return
 
-		if (sinks === undefined) return
-
-		for (const { notify, request } of sinks) {
-			if (event !== undefined) {
-				if (channel === 'request') request(event, args)
-				else notify(event, args)
-			}
-
-			for (const model of models) notify(model.name, [model.line.read(this._owners)])
+		for (const { notify } of sinks) {
+			if (route.event !== undefined) notify(route.event, args)
+			this._models(route, notify)
 		}
+	}
+
+	private _models(route: IRoute, notify: TEventSink): void {
+		for (const model of route.models) notify(model.name, [model.line.read(this._owners)])
 	}
 }

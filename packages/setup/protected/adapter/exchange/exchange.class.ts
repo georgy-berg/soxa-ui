@@ -131,8 +131,8 @@ export class TExchange {
 			}
 		} else this.state.refresh(route.cells)
 
-		if (request) this.events.publish(route, 'request', args)
-		else this.events.publish(route, 'notify', args)
+		if (request) this.events.request(route, args)
+		else this.events.publish(route, args)
 	}
 
 	/** The release after the assembly is one update: the whole state first, then the notifications in order. */

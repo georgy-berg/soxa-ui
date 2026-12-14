@@ -52,9 +52,12 @@ export class TDrafts {
 		// The timer must not keep an otherwise unreachable controller alive.
 		draft.timer = setTimeout(TDrafts._expire, 1000, new WeakRef(draft))
 
-		// A pending server render must not extend the lifetime of the Node process.
-		if (typeof draft.timer === 'object' && typeof draft.timer.unref === 'function')
-			draft.timer.unref()
+		// A browser returns a number. Only Node's handle can keep the process alive.
+		const timer: unknown = draft.timer
+
+		if (isObject(timer) && 'unref' in timer && typeof timer.unref === 'function') {
+			timer.unref()
+		}
 	}
 
 	private static _expire(reference: WeakRef<TDraft>): void {

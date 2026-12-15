@@ -1,6 +1,6 @@
 {
   "name": "@soxa-ui/vue",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "description": "Адаптер Vue: компоненты на headless-моделях ядра",
   "keywords": [
     "soxa",
@@ -45,9 +45,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@soxa-ui/core": "1.3.2",
-    "@soxa-ui/plugins": "1.3.2",
-    "@soxa-ui/setup": "1.3.2"
+    "@soxa-ui/core": "1.4.0",
+    "@soxa-ui/plugins": "1.4.0",
+    "@soxa-ui/setup": "1.4.0"
   },
   "peerDependencies": {
     "vue": "^3.5.21"

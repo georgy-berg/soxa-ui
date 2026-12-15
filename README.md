@@ -13,7 +13,7 @@ render it in Vue, React, Angular, Svelte, Solid and Web Components.**
 [![npm](https://img.shields.io/npm/v/@soxa-ui/core?label=npm)](https://www.npmjs.com/org/soxa-ui)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Soxa UI 1.3.2** provides stable setup and presentation layers for 80
+> **Soxa UI 1.4.0** provides stable setup and presentation layers for 80
 > components and parts across all six adapters, including PinInput. Collection
 > authors can install adapter-context extensions through the shared collection
 > setup option.
@@ -102,9 +102,9 @@ dependency on that same version. A theme and an icon pack have versions of their
 the range of library versions they work with, which npm checks on install. Then plug in the theme
 and the icons at the application entry point, as shown below.
 
-The stable release includes component packages at `1.3.2`, Theme Base `0.8.1`,
-Oren `0.8.2`, Burg `0.5.0` and both icon packs at `0.3.6`. See the
-[1.3.2 upgrade guide](docs/upgrade/1.3.2.md).
+The stable release includes component packages at `1.4.0`, Theme Base `0.8.1`,
+Oren `0.8.2`, Burg `0.5.1` and both icon packs at `0.3.6`. See the
+[1.4.0 upgrade guide](docs/upgrade/1.4.0.md).
 
 ## Add components with the CLI
 

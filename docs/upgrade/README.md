@@ -7,6 +7,7 @@ compatibility ranges in their manifests.
 
 | Upgrade                                    | Status                                                                 | Guide                                      |
 | ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------ |
+| Components 1.4.0                           | Adapter lifecycle, collection bindings and Solid hydration             | [Upgrade guide](./1.4.0.md)                |
 | Adapter lifecycle and collection bindings  | Shared Angular outputs, collection order and binding cleanup           | [Upgrade guide](./adapter-lifecycle.md)    |
 | Components 1.3.2                           | Native click handling and keyed plugin registration                    | [Upgrade guide](./1.3.2.md)                |
 | Components 1.3.1                           | Public collection adapter helpers                                      | [Upgrade guide](./1.3.1.md)                |

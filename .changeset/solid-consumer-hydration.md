@@ -1,13 +1,13 @@
 ---
-'@soxa-ui/core': patch
-'@soxa-ui/setup': patch
-'@soxa-ui/plugins': patch
-'@soxa-ui/vue': patch
-'@soxa-ui/react': patch
-'@soxa-ui/solid': patch
-'@soxa-ui/svelte': patch
-'@soxa-ui/angular': patch
-'@soxa-ui/webc': patch
+'@soxa-ui/core': minor
+'@soxa-ui/setup': minor
+'@soxa-ui/plugins': minor
+'@soxa-ui/vue': minor
+'@soxa-ui/react': minor
+'@soxa-ui/solid': minor
+'@soxa-ui/svelte': minor
+'@soxa-ui/angular': minor
+'@soxa-ui/webc': minor
 ---
 
 Use native rendering and state tracking across adapters. The exchange now routes cancelable actions synchronously to the optional second handler of `events.listen`. A single listener still receives both kinds of events. Canceling a Web Component's DOM request cancels the underlying action.
@@ -27,3 +27,5 @@ Tabs panels follow their value when positional lists reuse existing tab nodes. W
 Treat Table cells and their attribute records as read-only. Update the row or column through the model instead of mutating a returned cell.
 
 Solid now uses native `Show`, `For` and `Index`, including for streamed Suspense content. Ordinary binding notifications run on the client after hydration and are skipped during server rendering. Derive initial server markup from props or binding state instead of notification side effects. Cancelable actions and subsequent client interactions remain synchronous.
+
+See the [1.4.0 upgrade guide](https://github.com/youra-h/soxa-ui/blob/main/docs/upgrade/1.4.0.md).

@@ -7,6 +7,29 @@ import { render, cleanup } from './render'
 afterEach(cleanup)
 
 export function buttonGroupChecks(theme: string) {
+	it(theme + ' keeps the menu arrow outside the clipped caption', () => {
+		document.documentElement.dataset.soTheme = theme
+		const node = render(
+			defineComponent({
+				render: () => h(MenuButton, { text: 'More actions' }),
+			}),
+		)
+		const trigger = node.querySelector('button')
+		const caption = trigger?.querySelector('.so-button__text')
+		const arrow = trigger?.querySelector('.so-button__text + svg.so-icon')
+
+		if (!trigger || !caption || !arrow) throw new Error('Missing menu caption or trailing icon')
+
+		expect(getComputedStyle(caption, '::after').content).toBe('none')
+		expect(arrow.getAttribute('aria-hidden')).toBe('true')
+		const width = arrow.getBoundingClientRect().width
+		expect(width).toBeGreaterThan(0)
+
+		trigger.style.width = '5em'
+		expect(caption.scrollWidth).toBeGreaterThan(caption.clientWidth)
+		expect(arrow.getBoundingClientRect().width).toBe(width)
+	})
+
 	it.each(['horizontal', 'vertical'] as const)(
 		theme + ' positions %s dividers in RTL',
 		(orientation) => {
@@ -94,6 +117,11 @@ export function buttonGroupChecks(theme: string) {
 		)
 		const [run, retry, more] = node.querySelectorAll('button')
 		await expect.poll(() => more.getBoundingClientRect().height).toBeGreaterThan(0)
+		const arrow = more.querySelector('.so-icon')?.getBoundingClientRect()
+		if (!arrow) throw new Error('Missing menu arrow')
+		const button = more.getBoundingClientRect()
+		expect(arrow.left - button.left).toBeCloseTo(button.right - arrow.right, 1)
+
 		expect(run.getBoundingClientRect().right).toBeCloseTo(retry.getBoundingClientRect().left)
 		expect(retry.getBoundingClientRect().right).toBeCloseTo(more.getBoundingClientRect().left)
 		expect(getComputedStyle(run).borderTopRightRadius).toBe('0px')

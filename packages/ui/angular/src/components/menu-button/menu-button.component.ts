@@ -1,9 +1,15 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core'
 import { NgTemplateOutlet } from '@angular/common'
 import type { IMenuButton } from '@soxa-ui/core'
-import { AttributesDirective, SlotDirective, provideElevator } from '../../adapter'
+import {
+	AttributesDirective,
+	RoleIconDirective,
+	SlotDirective,
+	provideElevator,
+} from '../../adapter'
 import { TButtonComponent } from '../button'
 import { TFrameComponent } from '../frame'
+import { TIconComponent } from '../icon'
 import { TMenuItemComponent } from '../menu/item'
 import { TMenuSubmenuComponent } from '../menu/submenu'
 import { TMenuGroupComponent } from '../menu/group'
@@ -16,6 +22,8 @@ import { setupMenuButton } from './setup.component'
 	selector: 'span[so-menu-button], [so-menu-button]',
 	imports: [
 		TButtonComponent,
+		TIconComponent,
+		RoleIconDirective,
 		NgTemplateOutlet,
 		AttributesDirective,
 		SlotDirective,
@@ -29,8 +37,9 @@ import { setupMenuButton } from './setup.component'
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template:
 		`<button so-button embedded="menu-button.trigger" type="button" [ctrl]="instance()?.triggerButton"
-[so-attributes]="{ ...state()['triggerAria'], ...state()['triggerDataset'] }"></button>` +
-		menuTemplate,
+[so-attributes]="{ ...state()['triggerAria'], ...state()['triggerDataset'] }">
+	<svg slot="trailing" so-icon embedded="menu-button.arrow" so-role-icon="arrowDown"></svg>
+</button>` + menuTemplate,
 })
 export class TMenuButtonComponent extends TMenuButtonSurface<IMenuButton> {
 	constructor() {

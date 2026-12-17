@@ -8,6 +8,7 @@ import {
 } from '@soxa-ui/setup'
 import {
 	extendBinding,
+	roleIcon,
 	useAdapter,
 	joinBindings,
 	useExpose,
@@ -44,6 +45,7 @@ export function useSetupMenuButton(
 
 	return extendBinding(joinBindings(refs, refsCollection), {
 		triggerButton: adapter.instance.triggerButton,
+		arrowIconTag: roleIcon('arrowDown'),
 	})
 }
 

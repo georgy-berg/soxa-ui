@@ -16,6 +16,7 @@ import {
 } from '../../adapter'
 import { TFrameElement, type TFrameElementProps } from '../frame'
 import { drawItems, drawItemsIn } from './items'
+import { roleIconOf } from './row'
 import type { TMenuOutputs } from './setup.component'
 
 const panels = new WeakMap<HTMLElement, TFrameElementProps>()
@@ -125,6 +126,7 @@ export const menuButtonTemplate: ITemplate<IMenuButton, TMenuCollectionFacade, T
 			attributes: { type: 'button' },
 		})
 
+		lend(button, 'trailing', roleIconOf(root.ownerDocument, 'menu-button.arrow', 'arrowDown'))
 		buttons.set(root, button)
 		root.prepend(button)
 

@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Button } from '../button'
 import { Frame } from '../frame'
+import { Icon } from '../icon'
 import { MenuGroup } from './group'
 import { MenuItem } from './item'
 import { MenuSeparator } from './separator'
@@ -9,7 +10,7 @@ import SetupMenu from './setup.component'
 
 export default {
 	...SetupMenu,
-	components: { Button, Frame, MenuGroup, MenuItem, MenuSeparator, MenuSubmenu },
+	components: { Button, Frame, Icon, MenuGroup, MenuItem, MenuSeparator, MenuSubmenu },
 }
 </script>
 
@@ -29,7 +30,11 @@ export default {
 			type="button"
 			:ctrl="triggerButton"
 			v-bind="{ ...triggerAria, ...triggerDataset }"
-		/>
+		>
+			<template #trailing>
+				<Icon embedded="menu-button.arrow" :tag="arrowIconTag" />
+			</template>
+		</Button>
 		<slot v-else name="trigger" :triggerAria="triggerAria" :triggerDataset="triggerDataset" />
 
 		<!-- The panel owns focus and the menu role. The list inside it scrolls. -->

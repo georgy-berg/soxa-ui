@@ -56,7 +56,10 @@ export function useSetupMenu(
 	const refsCollection = useCollectionAdapter(collectionAdapter, props, emit)
 	const refs = useAdapter(adapter, props, emit)
 
-	return extendBinding(joinBindings(refs, refsCollection), { triggerButton: undefined })
+	return extendBinding(joinBindings(refs, refsCollection), {
+		triggerButton: undefined,
+		arrowIconTag: undefined,
+	})
 }
 
 export default {

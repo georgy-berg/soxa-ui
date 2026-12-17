@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { Dynamic, toRootProps } from '../../adapter'
+	import { Dynamic, roleIcon, toRootProps } from '../../adapter'
 	import type { IButton } from '@soxa-ui/core'
 	import { Button } from '../button'
 	import { Frame } from '../frame'
+	import { Icon } from '../icon'
 	import { drawItems } from './submenu/MenuSubmenuTemplate.svelte'
 
 	import type { MenuProps } from './base.component'
@@ -16,6 +17,8 @@
 		triggerButton?: IButton
 	} = $props()
 
+	const ARROW = roleIcon('arrowDown')
+
 	function triggerAria() {
 		const aria = binding.state.triggerAria ?? {}
 
@@ -24,6 +27,10 @@
 			: aria
 	}
 </script>
+
+{#snippet triggerArrow()}
+	<Icon embedded="menu-button.arrow" tag={ARROW} />
+{/snippet}
 
 <!-- Keep the trigger inside the root so a second click counts as an inside press. -->
 <Dynamic
@@ -37,6 +44,7 @@
 		tag="button"
 		type="button"
 		ctrl={triggerButton}
+		trailing={triggerArrow}
 		{...triggerAria()}
 		{...binding.state.triggerDataset}
 	/>{:else}{@render props.trigger?.({

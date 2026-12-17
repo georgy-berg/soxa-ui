@@ -1,5 +1,20 @@
 # @soxa-ui/theme-oren
 
+## 0.8.3
+
+### Patch Changes
+
+- 6160290: Style horizontal and vertical button groups with a single divider between adjacent buttons, including menu triggers. Keep the menu arrow visible when the caption is truncated and centered when the caption is empty.
+- 67711bb: Use Button backgrounds for ToggleButton and ToggleGroup across all views and interaction states. Keep group containers transparent so adjacent buttons share the same surface.
+
+  Join nested ToggleGroup items to adjacent ButtonGroup actions without an extra frame, padding, or gaps. Keep keyboard focus visible inside the group.
+- Updated dependencies [6160290]
+- Updated dependencies [6160290]
+- Updated dependencies [67711bb]
+  - @soxa-ui/core@1.4.1
+  - @soxa-ui/setup@1.4.1
+  - @soxa-ui/theme-base@0.8.2
+
 ## 0.8.2
 
 ### Patch Changes

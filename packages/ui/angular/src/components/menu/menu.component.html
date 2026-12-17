@@ -1,7 +1,4 @@
-<!--
-	Триггер — шаблон слота: новый контекст вывод отдаёт тому же представлению, поэтому
-	триггер — тот же узел при каждом открытии, и фокус на нём остаётся.
--->
+<!-- Keep the trigger node stable so closing the menu can restore focus. -->
 @if (slot('trigger'); as trigger) {
 	<ng-container
 		[ngTemplateOutlet]="trigger"
@@ -11,11 +8,6 @@
 		}"
 	/>
 }
-<!--
-	Пункт с `items` — подменю из данных (запись `submenus`); слоты — только заданные.
-	`item-content` — шаблон `default` подменю, с инжектором места (AGENTS.md (Angular),
-	«Шаблон слота с DI места вывода»). Дальше не идёт: такое подменю своих пунктов не рисует.
--->
 <ng-template #entries let-items>
 	@for (item of items; track item.uid) {
 		@if (state()['submenus']?.get(item); as submenu) {
@@ -152,11 +144,7 @@
 		}
 	}
 </ng-template>
-<!--
-	`aria` и пометка владельцем — одним объектом: директива набора на элементе одна.
-	`[class]` — рядом с классами Frame: Angular ставит и снимает классы привязки по одному.
-	`tabindex="-1"` — фокус на панели, пока ни один пункт не подсвечен.
--->
+<!-- Apply ARIA and dismissal attributes together so neither update clears the other. -->
 <div
 	so-frame
 	embedded="menu.frame"
@@ -170,17 +158,7 @@
 	[anchor_offset]="4"
 	[so-attributes]="{ ...state()['aria'], ...state()['dismiss_ownerAttribute'] }"
 >
-	<!--
-		Роль `menu` — у панели, а не у списка: фокус без подсветки держит панель.
-		Без пунктов разметки — пункты из данных по секциям (`sections`), порядком показанного.
-	-->
 	<div class="so-menu__list">
-		<!--
-			Items from the panel's first opening on (`contentRendered`). Markup items written as
-			a projection Angular creates with the menu and only inserts then; the `default`
-			template the menu creates itself, here, so its items come with the first opening.
-			Given, it is drawn instead of the projection.
-		-->
 		@if (state()['contentRendered']) {
 			@if (slot('default'); as content) {
 				<ng-container [ngTemplateOutlet]="content" />
@@ -213,7 +191,5 @@
 		}
 	</div>
 </div>
-<!--
-	Шаблоны слотов — в слив в конце: в основной проекции они сняли бы запасное содержимое.
--->
+<!-- Project slot templates separately so they do not suppress fallback items. -->
 <ng-content select="ng-template[slot]" />

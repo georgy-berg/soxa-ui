@@ -22,30 +22,8 @@
 	border-end-end-radius: 0;
 }
 
-.so-button-group--orientation-horizontal
-	> .so-button:not(:first-child):not(.so-button--view-outlined)::before,
-.so-button-group--orientation-horizontal
-	> .so-menu:not(:first-child)
-	> .so-button:not(.so-button--view-outlined)::before {
+.so-button-group > .so-button:not(:first-child):not(.so-button--view-outlined)::before,
+.so-button-group > .so-menu:not(:first-child) > .so-button:not(.so-button--view-outlined)::before {
 	content: '';
-	position: absolute;
-	pointer-events: none;
-	inset-inline-start: 0;
-	inset-block: 0;
-	inline-size: 1px;
-	background-color: color-mix(in srgb, currentColor 22%, transparent);
-}
-
-.so-button-group--orientation-vertical
-	> .so-button:not(:first-child):not(.so-button--view-outlined)::before,
-.so-button-group--orientation-vertical
-	> .so-menu:not(:first-child)
-	> .so-button:not(.so-button--view-outlined)::before {
-	content: '';
-	position: absolute;
-	pointer-events: none;
-	inset-block-start: 0;
-	inset-inline: 0;
-	block-size: 1px;
 	background-color: color-mix(in srgb, currentColor 22%, transparent);
 }

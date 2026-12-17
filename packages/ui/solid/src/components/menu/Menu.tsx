@@ -14,22 +14,15 @@ import { setupMenu } from './setup.component'
 import type { setupMenuButton } from '../menu-button/setup.component'
 import type { MenuProps } from './base.component'
 
-/**
- * Меню у кнопки или контекстное: корень — обёртка триггера и якорь панели. Роль
- * `menu` — у панели, а не у списка `so-menu__list`: фокус без подсветки держит
- * панель, и узел с ролью и фокусом должен быть один.
- */
 export function Menu(props: MenuProps): JSX.Element {
 	return renderMenu(setupMenu(props), props)
 }
 
-/** What the menu markup needs from its binding. */
 export type TMenuBinding = Pick<
 	ReturnType<typeof setupMenu>,
 	'ref' | 'rootElement' | 'forwardProps' | 'state' | 'layer'
 >
 
-/** Menu markup over its binding. */
 export function renderMenu(
 	binding: TMenuBinding | ReturnType<typeof setupMenuButton>,
 	props: MenuProps | Omit<MenuProps, 'ctrl'>,
@@ -71,7 +64,7 @@ export function renderMenu(
 						{...state.aria}
 						{...state.dismiss_ownerAttribute}
 					>
-						{/* Items from the panel's first opening on (`contentRendered`) */}
+						{/* Keep items mounted after the first opening. */}
 						<div class="so-menu__list">
 							<Show when={state.contentRendered}>
 								<ResolvedSlot

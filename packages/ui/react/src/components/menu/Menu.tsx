@@ -6,15 +6,10 @@ import { useSetupMenu } from './setup.component'
 import type { useSetupMenuButton } from '../menu-button/setup.component'
 import type { MenuProps } from './base.component'
 
-/**
- * Menu — меню действий у кнопки (APG Menu Button) или контекстное меню области.
- * docs/agents/patterns.md, «Готовые паттерны» (Menu).
- */
 export function Menu(props: MenuProps): ReactElement | null {
 	return renderMenu(useSetupMenu(props), props)
 }
 
-/** What the Menu markup needs from its binding. */
 export type TMenuBinding = Pick<
 	ReturnType<typeof useSetupMenu>,
 	'ref' | 'forwardProps' | 'state' | 'rootElement' | 'layer'
@@ -74,7 +69,7 @@ export function renderMenu(
 					{...toAriaProps(aria)}
 					{...toAriaProps(dismiss_ownerAttribute)}
 				>
-					{/* Items from the panel's first opening on (`contentRendered`) */}
+					{/* Keep items mounted after the first opening. */}
 					<div className="so-menu__list">
 						{!contentRendered
 							? null

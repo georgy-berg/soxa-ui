@@ -80,6 +80,12 @@
       "scope": "so-button-group"
     },
     {
+      "name": "so-button-group-item",
+      "sources": ["packages/core/src/components/custom/button-group/item/item.class.ts"],
+      "description": "Button that inherits group settings, including a menu button trigger.",
+      "scope": "so-button-group-item"
+    },
+    {
       "name": "so-calendar",
       "sources": ["packages/core/src/components/custom/calendar/calendar.class.ts"],
       "description": "Root of calendar. Inherited component classes use the concrete component's base name.",

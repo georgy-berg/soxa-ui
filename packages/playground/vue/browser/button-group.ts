@@ -7,6 +7,41 @@ import { render, cleanup } from './render'
 afterEach(cleanup)
 
 export function buttonGroupChecks(theme: string) {
+	it.each(['horizontal', 'vertical'] as const)(
+		theme + ' positions %s dividers in RTL',
+		(orientation) => {
+			document.documentElement.dataset.soTheme = theme
+			const node = render(
+				defineComponent({
+					render: () =>
+						h(ButtonGroup, { orientation, direction: 'rtl' }, () => [
+							h(ButtonGroup.Item, { text: 'Run' }),
+							h(ButtonGroup.Item, { text: 'Retry' }),
+							h(MenuButton, { aria_label: 'More' }),
+							h(ButtonGroup.Item, { text: 'Cancel', view: 'outlined' }),
+						]),
+				}),
+			)
+			const [first, action, menu, outlined] = node.querySelectorAll('button')
+			expect(getComputedStyle(first, '::before').content).toBe('none')
+			expect(getComputedStyle(outlined, '::before').content).toBe('none')
+
+			for (const button of [action, menu]) {
+				const divider = getComputedStyle(button, '::before')
+				expect(divider.content).not.toBe('none')
+				expect(divider.pointerEvents).toBe('none')
+				expect(divider.position).toBe('absolute')
+				if (orientation === 'horizontal') {
+					expect(divider.right).toBe('0px')
+					expect(divider.width).toBe('1px')
+				} else {
+					expect(divider.top).toBe('0px')
+					expect(divider.height).toBe('1px')
+				}
+			}
+		},
+	)
+
 	it(theme + ' joins three actions and keeps tab order and menu focus independent', async () => {
 		document.documentElement.dataset.soTheme = theme
 		const calls: string[] = []

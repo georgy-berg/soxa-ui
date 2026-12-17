@@ -1007,17 +1007,17 @@
     "id": "menu-adapter-bindings",
     "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
     "impact": "compatible",
-    "reason": "The setup functions keep their inputs. Their declarations expand the default menu arguments and reference the binding types at their defining modules. Vue exposes an undefined triggerButton on ordinary menus, preserving the trigger slot. Menu and Breadcrumbs include the corresponding internal component types.",
+    "reason": "The setup functions keep their inputs. Their declarations expand the default menu arguments and reference the binding types at their defining modules. The internal Vue triggerButton and arrowIconTag bindings are undefined on ordinary menus, preserving the consumer trigger slot. Menu and Breadcrumbs include the corresponding internal component types.",
     "guide": "docs/upgrade/1.4.1.md",
     "changes": [
       "f0cdf209ce74338027d5f4945c7cc0f6434c53905bcd541500019f8ffd2c497e",
       "941c769c239066fe7f535669145c6d38cf9b9f29529869d7e02ed27e79e5fc77",
       "11710c80dbf5049329edf7ccb6a374e761dec3cf0375f1406fe7cc0fdd8a03cb",
-      "a1d7ae008c7de3c3043fbb7490c9def24e4e6d18280b4c4894d9dc9f7a760325",
-      "deb94083b3eaafb0ffe186b467b68a72f05ddbedc8c000bbd59accf8cb0937c3",
-      "2b10f06f2b47abf8843ac75b2cf1e25882f228882c85ba274619287acb6e9ebd",
-      "358359cb06e8d02d8e30eebe1d6ae65b4606c1ee23d400b2b769d562de01e726",
-      "e7c576dd1269f3efa7c16d4d2561ed53978e71e35f651f8eae9c0e7e5551ebac"
+      "214606689ebbe46e251be78e84fc8139ac2ed99ee6a5b6e5f05564bad28084fc",
+      "62a7bb59fb51d4697870127fbc2a6fed78409a5a4786c75523cb439f0a324268",
+      "e760db7bd3425153536ba400e58043860385c46a340f227a0577363e07cb5d6e",
+      "ac15170aaa55747f1ef9ce3a1786fc3310bad5f4f864077f69ba5fc3a87f15b1",
+      "e167ad781dbbca41a25a11e3835773de9b01a3877d10c0ab4f8e4768b7110050"
     ]
   },
   {

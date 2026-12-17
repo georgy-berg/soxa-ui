@@ -138,6 +138,23 @@ test('accepts a trailing directory separator and checks the installed adapter be
 	const added = run('add', 'pin-input')
 	assert.equal(added.status, 0, added.stderr)
 	assert.ok(existsSync(join(cwd, 'src/ui/PinInput.vue')))
+
+	for (const [component, filename] of [
+		['button-group', 'ButtonGroup.vue'],
+		['button-group-item', 'ButtonGroupItem.vue'],
+		['menu-button', 'MenuButton.vue'],
+	]) {
+		await install('1.4.0')
+		const older = run('add', component)
+		assert.equal(older.status, 1)
+		assert.match(older.stderr, /requires \^1\.4\.1/)
+		assert.equal(existsSync(join(cwd, 'src/ui', filename)), false)
+
+		await install('1.4.1')
+		const supported = run('add', component)
+		assert.equal(supported.status, 0, supported.stderr)
+		assert.ok(existsSync(join(cwd, 'src/ui', filename)))
+	}
 })
 
 test('uses the Web Components entry that exports the requested part', async (t) => {

@@ -106,8 +106,8 @@ Oren `0.8.3`, Burg `0.5.2` and both icon packs at `0.3.6`. See the
 
 ## Add components with the CLI
 
-CLI 0.0.2 copies editable templates into an existing project with a Soxa UI adapter in the `^1.3.0`
-range. It supports Vue, React, Angular, Svelte, Solid and Web Components. The templates use the
+CLI 0.0.3 copies editable templates into an existing project with a Soxa UI adapter in the `^1.3.0`
+range. ButtonGroup, ButtonGroupItem and MenuButton templates require an adapter in the `^1.4.1` range. It supports Vue, React, Angular, Svelte, Solid and Web Components. The templates use the
 adapter for behavior and your app's theme for styling, including the default `variant` and `view`.
 
 Run these commands from the directory containing your project's `package.json`. `npx` uses the CLI

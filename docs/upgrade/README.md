@@ -8,6 +8,7 @@ compatibility ranges in their manifests.
 | Upgrade                                    | Status                                                                 | Guide                                      |
 | ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------ |
 | Components 1.4.1 and themes                | ButtonGroup, MenuButton and theme styles                               | [Upgrade guide](./1.4.1.md)                |
+| CLI 0.0.3                                  | Templates for grouped actions and menu buttons                         | [Upgrade guide](./cli-0.0.3.md)            |
 | Components 1.4.0                           | Adapter lifecycle, collection bindings and Solid hydration             | [Upgrade guide](./1.4.0.md)                |
 | Adapter lifecycle and collection bindings  | Shared Angular outputs, collection order and binding cleanup           | [Upgrade guide](./adapter-lifecycle.md)    |
 | Components 1.3.2                           | Native click handling and keyed plugin registration                    | [Upgrade guide](./1.3.2.md)                |

@@ -973,7 +973,7 @@
     "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
     "impact": "compatible",
     "reason": "TMenu and IMenu default to the existing menu props and events. The controller option stays optional. Breadcrumbs declarations spell out those same defaults on the overflow menu. The protected event sink forwards the same menu events.",
-    "guide": "docs/upgrade/button-group.md",
+    "guide": "docs/upgrade/1.4.1.md",
     "changes": [
       "a66eff3efbbd0298d144f74e5e562e959d47f538b726dcbfcb685961ab25d573",
       "e2d5019299393de45dae82e4170da264f5b8f434622241f6ee112e272b024eb2",
@@ -988,7 +988,7 @@
     "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
     "impact": "compatible",
     "reason": "The optional target callback directs accessible names to a specific part. Omitting it keeps the original component ARIA set and role behavior.",
-    "guide": "docs/upgrade/button-group.md",
+    "guide": "docs/upgrade/1.4.1.md",
     "changes": ["31ebde2c4c45ee58fc9a0963612d94f9f8e6b6d2a4c54f3857796e9a0c335797"]
   },
   {
@@ -996,7 +996,7 @@
     "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
     "impact": "compatible",
     "reason": "React and Solid accept the original two arguments and an optional trigger renderer. Svelte accepts the original props and binding with an optional trigger button. The additional binding types cover MenuButton without narrowing any existing calls.",
-    "guide": "docs/upgrade/button-group.md",
+    "guide": "docs/upgrade/1.4.1.md",
     "changes": [
       "f88a3aee55caeed27cfcd154b51d4394c44124325018031a6962f43f5099e534",
       "232198d1b277c6bbc972eee70784c3653842a864c9717379c73ac52c8fcdc1f1",
@@ -1008,7 +1008,7 @@
     "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
     "impact": "compatible",
     "reason": "The setup functions keep their inputs. Their declarations expand the default menu arguments and reference the binding types at their defining modules. Vue exposes an undefined triggerButton on ordinary menus, preserving the trigger slot. Menu and Breadcrumbs include the corresponding internal component types.",
-    "guide": "docs/upgrade/button-group.md",
+    "guide": "docs/upgrade/1.4.1.md",
     "changes": [
       "f0cdf209ce74338027d5f4945c7cc0f6434c53905bcd541500019f8ffd2c497e",
       "941c769c239066fe7f535669145c6d38cf9b9f29529869d7e02ed27e79e5fc77",
@@ -1025,7 +1025,7 @@
     "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
     "impact": "compatible",
     "reason": "Both themes add button-group and menu-button keys to the view and variant maps. Existing component keys and their allowed values are unchanged.",
-    "guide": "docs/upgrade/button-group.md",
+    "guide": "docs/upgrade/1.4.1.md",
     "changes": [
       "d25dbae22ff5a956073f1c17b008f367f268e4678b9d057b79861a1068364a7c",
       "8ae7fca1402de1bc5ccede4b6c46006ef207d041bfe70728ff41844362c328e7",

@@ -1,3 +1,5 @@
+import ButtonGroupPreview from './ButtonGroupPreview.svelte'
+import MenuButtonPreview from './MenuButtonPreview.svelte'
 import TreePreview from './TreePreview.svelte'
 import AlertPreview from './AlertPreview.svelte'
 import AvatarPreview from './AvatarPreview.svelte'
@@ -75,6 +77,8 @@ export type TPreview = Component<TPreviewProps>
 
 export const PREVIEWS: Record<string, TPreview> = {
 	button: ButtonPreview,
+	'button-group': ButtonGroupPreview,
+	'menu-button': MenuButtonPreview,
 	'toggle-button': ToggleButtonPreview,
 	'toggle-group': ToggleGroupPreview,
 	input: InputPreview,

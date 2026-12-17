@@ -1,0 +1,19 @@
+/* Independent controls share a row or column. Keep their focus rings above adjoining faces. */
+.so-button-group {
+	display: inline-flex;
+	align-items: stretch;
+	vertical-align: middle;
+	isolation: isolate;
+}
+
+.so-button-group--orientation-vertical {
+	flex-direction: column;
+}
+
+.so-button-group > .so-menu > .so-button {
+	flex: 1;
+}
+
+.so-button-group > :focus-within {
+	z-index: 1;
+}

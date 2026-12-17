@@ -48,8 +48,10 @@ import {
 	TTree,
 	TListBoxItemCollectionFacade,
 	TMenu,
+	TMenuButton,
 	TMenuCheckboxItem,
 	TMenuCollectionFacade,
+	TMenuItem,
 	TMenuItemCollectionFacade,
 	TMenuRadioItem,
 	TMenuSubmenu,
@@ -231,6 +233,16 @@ const COLLECTIONS: Readonly<Record<string, readonly [string | null, () => TMount
 			const facade = new TMenuCollectionFacade({}, { owner: new TMenu() })
 
 			facade.items = SOURCES.map((source) => new TMenuCheckboxItem(source))
+
+			return withItem(facade, new TMenuItemCollectionFacade())
+		},
+	],
+	MenuButtonCollectionDescriptor: [
+		null,
+		() => {
+			const facade = new TMenuCollectionFacade({}, { owner: new TMenuButton() })
+
+			facade.items = SOURCES.map((source) => new TMenuItem(source))
 
 			return withItem(facade, new TMenuItemCollectionFacade())
 		},

@@ -17,6 +17,8 @@ export const variants = {
 	breadcrumbs: ['normal'],
 	button: button,
 	'toggle-button': button,
+	'button-group': button,
+	'menu-button': button,
 	'toggle-group': button,
 	'item-row': button,
 	calendar: ['normal', 'negative', 'positive'],

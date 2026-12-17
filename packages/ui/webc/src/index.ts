@@ -201,3 +201,9 @@ export type {
 	TStepperContentElementProps,
 } from './components/stepper'
 export { TTreeElement, type TTreeElementProps } from './components/tree'
+
+export { TButtonGroupElement } from './components/button-group'
+export type { TButtonGroupElementProps } from './components/button-group'
+
+export { TMenuButtonElement } from './components/menu-button'
+export type { TMenuButtonElementProps } from './components/menu-button'

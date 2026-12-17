@@ -1,4 +1,4 @@
-import type { IComponentView, TDefaultValues } from '@soxa-ui/core'
+import type { TAria, IComponentView, TDefaultValues } from '@soxa-ui/core'
 import { TBasePlugin } from '../../base'
 import type { IPluginContext } from '../../base'
 import type {
@@ -64,7 +64,7 @@ export class TAriaPlugin extends TBasePlugin<any, TAriaPluginEvents> {
 		describedBy: undefined,
 	}
 
-	private _instance: IComponentView | null = null
+	private _aria: TAria | null = null
 	private _label = TAriaPlugin.defaultValues.label
 	private _labelledBy = TAriaPlugin.defaultValues.labelledBy
 	private _describedBy = TAriaPlugin.defaultValues.describedBy
@@ -75,7 +75,7 @@ export class TAriaPlugin extends TBasePlugin<any, TAriaPluginEvents> {
 	override install(ctx: IPluginContext, options?: IAriaPluginOptions): void {
 		super.install(ctx, options)
 
-		this._instance = ctx.getInstance<IComponentView>()
+		this._aria = options?.target?.(ctx) ?? ctx.getInstance<IComponentView>()?.aria ?? null
 		this._role = options?.role
 
 		this._apply()
@@ -191,7 +191,7 @@ export class TAriaPlugin extends TBasePlugin<any, TAriaPluginEvents> {
 
 	/** Пишет свою часть в общий набор компонента. */
 	private _apply(): void {
-		const aria = this._instance?.aria
+		const aria = this._aria
 
 		if (!aria) return
 
@@ -218,7 +218,7 @@ export class TAriaPlugin extends TBasePlugin<any, TAriaPluginEvents> {
 	}
 
 	override destroy(): void {
-		this._instance = null
+		this._aria = null
 		this._label = undefined
 		this._labelledBy = undefined
 		this._describedBy = undefined

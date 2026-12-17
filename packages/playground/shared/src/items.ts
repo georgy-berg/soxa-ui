@@ -15,6 +15,12 @@ export const COLLECTION_ITEMS = [
 	{ value: 'e', text: 'Пятый' },
 ] as const
 
+export const RUN_ACTIONS = [
+	{ value: 'staging', text: 'Запустить на Staging' },
+	{ value: 'dry-run', text: 'Dry-Run (проверка без деплоя)' },
+	{ value: 'logs', text: 'Открыть логи сборки' },
+]
+
 export const SIDEBAR_GROUPS = [
 	{
 		label: 'Выпуск',

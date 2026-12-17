@@ -1,3 +1,4 @@
+import type { TEventSink } from '../../../common'
 import type { TMenuVariant } from './types'
 import { TStylable } from '../../base/stylable'
 import type { TDefaultValues } from '../../base/component'
@@ -56,7 +57,16 @@ const samePoint = (a: TMenuPoint | null, b: TMenuPoint | null): boolean =>
  * владельца). Рисует его разметка, по секциям показанного (`sections` фасада
  * меню).
  */
-export class TMenu extends TStylable<IMenuProps, TMenuEvents> implements IMenu {
+export class TMenu<
+	TProps extends IMenuProps = IMenuProps,
+	TEvents extends TMenuEvents = TMenuEvents,
+>
+	extends TStylable<TProps, TEvents>
+	implements IMenu<TProps, TEvents>
+{
+	protected override get _sink(): TEventSink<TMenuEvents> {
+		return this.events
+	}
 	static override baseClass = 'so-menu'
 
 	static defaultValues: typeof TStylable.defaultValues &
@@ -80,7 +90,7 @@ export class TMenu extends TStylable<IMenuProps, TMenuEvents> implements IMenu {
 	protected _triggerAria: TAria
 	protected _panelClasses: TClasses
 
-	constructor(props: Partial<IMenuProps> = {}) {
+	constructor(props: Partial<NoInfer<TProps>> = {}) {
 		super(props)
 
 		const ctor = new.target as typeof TMenu
@@ -95,7 +105,7 @@ export class TMenu extends TStylable<IMenuProps, TMenuEvents> implements IMenu {
 
 		this._triggerAria = new TAria()
 		this._triggerAria.subscribe((_set, oldValue) =>
-			this.events.emit('change:triggerAria', {
+			this._sink.emit('change:triggerAria', {
 				newValue: this._triggerAria.toObject(),
 				oldValue,
 			}),
@@ -105,7 +115,7 @@ export class TMenu extends TStylable<IMenuProps, TMenuEvents> implements IMenu {
 		// корня ставит `TStylable`
 		this._panelClasses = new TClasses(`${ctor.baseClass}__panel`)
 		this._panelClasses.subscribe((_set, oldValue) =>
-			this.events.emit('change:panelClasses', {
+			this._sink.emit('change:panelClasses', {
 				newValue: this._panelClasses.toArray(),
 				oldValue,
 			}),
@@ -120,7 +130,7 @@ export class TMenu extends TStylable<IMenuProps, TMenuEvents> implements IMenu {
 		// Вариант панели меню — его вариант: сменился он — сменился и её
 		this.events.on('change:variant', (payload) => {
 			this._applyPanelVariant(payload.newValue, payload.oldValue)
-			this.events.emit('change:panelVariant', payload)
+			this._sink.emit('change:panelVariant', payload)
 		})
 
 		this._applyOpen(props.open ?? ctor.defaultValues.open)
@@ -136,7 +146,7 @@ export class TMenu extends TStylable<IMenuProps, TMenuEvents> implements IMenu {
 		if (this._open === value) return
 
 		this._applyOpen(value)
-		this.events.emit('change:open', { newValue: value, oldValue: oldOpen })
+		this._sink.emit('change:open', { newValue: value, oldValue: oldOpen })
 	}
 
 	/**
@@ -163,7 +173,7 @@ export class TMenu extends TStylable<IMenuProps, TMenuEvents> implements IMenu {
 		if (this._placement === value) return
 
 		this._placement = value
-		this.events.emit('change:placement', { newValue: value, oldValue: oldPlacement })
+		this._sink.emit('change:placement', { newValue: value, oldValue: oldPlacement })
 	}
 
 	/**
@@ -188,7 +198,7 @@ export class TMenu extends TStylable<IMenuProps, TMenuEvents> implements IMenu {
 		this._openOn = value
 		this.point = null
 		this._syncTriggerAria()
-		this.events.emit('change:openOn', { newValue: value, oldValue: oldOpenOn })
+		this._sink.emit('change:openOn', { newValue: value, oldValue: oldOpenOn })
 	}
 
 	/**
@@ -206,7 +216,7 @@ export class TMenu extends TStylable<IMenuProps, TMenuEvents> implements IMenu {
 		if (this._groupSeparators === value) return
 
 		this._groupSeparators = value
-		this.events.emit('change:groupSeparators', {
+		this._sink.emit('change:groupSeparators', {
 			newValue: value,
 			oldValue: oldGroupSeparators,
 		})
@@ -233,7 +243,7 @@ export class TMenu extends TStylable<IMenuProps, TMenuEvents> implements IMenu {
 		if (samePoint(this._point, value)) return
 
 		this._point = value === null ? null : { x: value.x, y: value.y }
-		this.events.emit('change:point', { newValue: this._point, oldValue: oldPoint })
+		this._sink.emit('change:point', { newValue: this._point, oldValue: oldPoint })
 	}
 
 	/**
@@ -339,7 +349,7 @@ export class TMenu extends TStylable<IMenuProps, TMenuEvents> implements IMenu {
 		this._panelClasses.swap({ prefix: '--variant-', oldValue, newValue })
 	}
 
-	override getProps(): IMenuProps {
+	override getProps(): TProps {
 		return {
 			...super.getProps(),
 			open: this._open,

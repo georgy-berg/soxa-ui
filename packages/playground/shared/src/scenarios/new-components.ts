@@ -44,6 +44,47 @@ export const NEW_COMPONENT_SCENARIOS: readonly TScenario[] = [
 		},
 	},
 	{
+		id: 'button-group/events/audit',
+		component: 'button-group',
+		topic: 'events',
+		kind: 'auto',
+		title: 'ButtonGroup — independent actions',
+		description: 'Disabling the group reaches all native buttons.',
+		props: { aria_label: 'Build' },
+		run: async (ctx) => {
+			ctx.instance.disabled = true
+			await ctx.until(
+				() => ctx.scene.querySelectorAll('.so-button-group button:disabled').length === 3,
+				'disabled group',
+			)
+			ctx.check(
+				!ctx.scene.querySelector('[aria-pressed]'),
+				'Actions have no persistent pressed state',
+			)
+		},
+	},
+	{
+		id: 'menu-button/events/audit',
+		component: 'menu-button',
+		topic: 'events',
+		kind: 'auto',
+		title: 'MenuButton — trigger',
+		description: 'The built-in trigger opens the action menu.',
+		props: { text: 'Actions' },
+		run: async (ctx) => {
+			const button = ctx.scene.querySelector('.so-menu-button__trigger')
+			if (!(button instanceof HTMLButtonElement)) throw new Error('Missing menu trigger')
+
+			button.click()
+			await ctx.until(
+				() => button.getAttribute('aria-expanded') === 'true',
+				'expanded trigger',
+			)
+			ctx.check(ctx.instance.open === true, 'The menu is open')
+			ctx.instance.open = false
+		},
+	},
+	{
 		id: 'toggle-button/events/audit',
 		component: 'toggle-button',
 		topic: 'events',

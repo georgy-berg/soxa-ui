@@ -1,4 +1,5 @@
 <script lang="ts">
+import { Button } from '../button'
 import { Frame } from '../frame'
 import { MenuGroup } from './group'
 import { MenuItem } from './item'
@@ -8,7 +9,7 @@ import SetupMenu from './setup.component'
 
 export default {
 	...SetupMenu,
-	components: { Frame, MenuGroup, MenuItem, MenuSeparator, MenuSubmenu },
+	components: { Button, Frame, MenuGroup, MenuItem, MenuSeparator, MenuSubmenu },
 }
 </script>
 
@@ -43,7 +44,15 @@ export default {
 			button's arrow. For a context menu (`openOn: 'contextmenu'`) this is an
 			area — a row, a file, a picture — and its link is empty.
 		-->
-		<slot name="trigger" :triggerAria="triggerAria" :triggerDataset="triggerDataset" />
+		<Button
+			embedded="menu-button.trigger"
+			tag="button"
+			v-if="triggerButton"
+			type="button"
+			:ctrl="triggerButton"
+			v-bind="{ ...triggerAria, ...triggerDataset }"
+		/>
+		<slot v-else name="trigger" :triggerAria="triggerAria" :triggerDataset="triggerDataset" />
 
 		<!--
 			The panel is a Frame: the teleport, the layer, the anchoring to the root

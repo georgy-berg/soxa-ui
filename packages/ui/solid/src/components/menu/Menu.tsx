@@ -11,6 +11,7 @@ import {
 import { Frame } from '../frame'
 import { drawItems } from './submenu/Submenu'
 import { setupMenu } from './setup.component'
+import type { setupMenuButton } from '../menu-button/setup.component'
 import type { MenuProps } from './base.component'
 
 /**
@@ -29,7 +30,11 @@ export type TMenuBinding = Pick<
 >
 
 /** Menu markup over its binding. */
-export function renderMenu(binding: TMenuBinding, props: MenuProps): JSX.Element {
+export function renderMenu(
+	binding: TMenuBinding | ReturnType<typeof setupMenuButton>,
+	props: MenuProps | Omit<MenuProps, 'ctrl'>,
+	triggerSlot: MenuProps['trigger'] = props.trigger,
+): JSX.Element {
 	const state = binding.state
 	const root = createRootProps(() => ({
 		state,
@@ -52,7 +57,7 @@ export function renderMenu(binding: TMenuBinding, props: MenuProps): JSX.Element
 		<Show when={state.rendered}>
 			<Root tag={state.tag} attributes={root} ref={binding.ref}>
 				<Elevate layer={binding.layer}>
-					{renderSlot(props.trigger, trigger)}
+					{renderSlot(triggerSlot, trigger)}
 					<Frame
 						embedded="menu.frame"
 						class={toPartClass(state.panelClasses)}

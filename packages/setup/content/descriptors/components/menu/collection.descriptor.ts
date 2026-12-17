@@ -105,3 +105,8 @@ export const MenuCollectionRadioItemDescriptor = defineDescriptor(() =>
 		extends: MenuCollectionCheckboxItemDescriptor(),
 	}),
 )
+
+/** MenuButton owns a menu collection with the same actions, groups and submenus. */
+export const MenuButtonCollectionDescriptor = defineDescriptor(() =>
+	defineComponent({ ctor: TMenuCollectionFacade, extends: MenuCollectionDescriptor() }),
+)

@@ -16,6 +16,8 @@ export const views = {
 	tags: ['filled', 'plain', 'outlined', 'none'],
 	toasts,
 	'toggle-button': button,
+	'button-group': button,
+	'menu-button': button,
 	'toggle-group': button,
 	'item-row': button,
 	'toasts-item': toasts,

@@ -1,0 +1,14 @@
+/* Keep the chevron in the text run so the trigger also works without a caption. */
+.so-menu-button__trigger > .so-button__text::after {
+	content: '';
+	display: inline-block;
+	inline-size: 0.42em;
+	block-size: 0.42em;
+	border: solid currentColor;
+	border-width: 0 0.1em 0.1em 0;
+	transform: translateY(-0.2em) rotate(45deg);
+}
+
+.so-menu-button__trigger > .so-button__text:not(:empty)::after {
+	margin-inline-start: 0.75em;
+}

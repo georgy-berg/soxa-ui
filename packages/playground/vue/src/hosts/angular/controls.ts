@@ -1,4 +1,4 @@
-import { ALERT_SAMPLE, SIDEBAR_GROUPS } from '@soxa-ui/playground-shared'
+import { RUN_ACTIONS, ALERT_SAMPLE, SIDEBAR_GROUPS } from '@soxa-ui/playground-shared'
 import { SIDEBAR_BRAND, SIDEBAR_PROFILE, SIDEBAR_SEARCH } from '../sidebar-content'
 import {
 	BREADCRUMBS_ITEMS,
@@ -25,6 +25,8 @@ import {
 	TSplitterHandleComponent,
 	TSplitterPanelComponent,
 	TButtonComponent,
+	TMenuButtonComponent,
+	TButtonGroupComponent,
 	TToggleButtonComponent,
 	TToggleGroupComponent,
 	TCalendarComponent,
@@ -1731,4 +1733,118 @@ export class PinInputPreview implements TFixture {
 	readonly id = input<TPinInputComponent['id']>()
 	readonly copy = viewChild.required(CopyDirective)
 	readonly subjects = viewChildren(TPinInputComponent)
+}
+
+@Component({
+	selector: 'pg-button-group-preview',
+	imports: [TButtonGroupComponent, TButtonComponent, TMenuButtonComponent, CopyDirective],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	host: { style: 'display: contents' },
+	template: `<ng-template pg-copy
+		><span
+			so-button-group
+			[ctrl]="ctrl()"
+			[rendered]="rendered()"
+			[visible]="visible()"
+			[direction]="direction()"
+			[size]="size()"
+			[variant]="variant()"
+			[disabled]="disabled()"
+			[view]="view()"
+			[orientation]="orientation()"
+			[aria_label]="aria_label()"
+			[aria_labelledBy]="aria_labelledBy()"
+			[aria_describedBy]="aria_describedBy()"
+			><button so-button type="button" text="Запустить"></button
+			><button
+				so-button
+				type="button"
+				text="↻"
+				aria_label="Перезапустить"
+				view="outlined"
+			></button
+			><span
+				so-menu-button
+				aria_label="Варианты запуска"
+				[items]="actions"
+				placement="bottom-end"
+				view="outlined"
+			></span></span
+	></ng-template>`,
+})
+export class ButtonGroupPreview implements TFixture {
+	readonly actions = RUN_ACTIONS
+	readonly ctrl = input<TButtonGroupComponent['ctrl']>()
+	readonly rendered = input<TButtonGroupComponent['rendered']>()
+	readonly visible = input<TButtonGroupComponent['visible']>()
+	readonly direction = input<TButtonGroupComponent['direction']>()
+	readonly size = input<TButtonGroupComponent['size']>()
+	readonly variant = input<TButtonGroupComponent['variant']>()
+	readonly disabled = input<TButtonGroupComponent['disabled']>()
+	readonly view = input<TButtonGroupComponent['view']>()
+	readonly orientation = input<TButtonGroupComponent['orientation']>()
+	readonly aria_label = input<TButtonGroupComponent['aria_label']>()
+	readonly aria_labelledBy = input<TButtonGroupComponent['aria_labelledBy']>()
+	readonly aria_describedBy = input<TButtonGroupComponent['aria_describedBy']>()
+	readonly copy = viewChild.required(CopyDirective)
+	readonly subjects = viewChildren(TButtonGroupComponent)
+}
+
+@Component({
+	selector: 'pg-menu-button-preview',
+	imports: [TMenuButtonComponent, CopyDirective],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	host: { style: 'display: contents' },
+	template: `<ng-template pg-copy
+		><span
+			so-menu-button
+			[ctrl]="ctrl()"
+			[rendered]="rendered()"
+			[visible]="visible()"
+			[direction]="direction()"
+			[size]="size()"
+			[variant]="variant()"
+			[disabled]="disabled()"
+			[view]="view()"
+			[text]="text()"
+			[aria_label]="aria_label()"
+			[aria_labelledBy]="aria_labelledBy()"
+			[aria_describedBy]="aria_describedBy()"
+			[open]="open()"
+			[placement]="placement()"
+			[groupSeparators]="groupSeparators()"
+			[items]="items() ?? actions"
+			[engine]="engine()"
+			[trackBy]="trackBy()"
+			[groupBy]="groupBy()"
+			[groups]="groups()"
+			[dismiss_enabled]="dismiss_enabled()"
+		></span
+	></ng-template>`,
+})
+export class MenuButtonPreview implements TFixture {
+	readonly actions = RUN_ACTIONS
+	readonly ctrl = input<TMenuButtonComponent['ctrl']>()
+	readonly rendered = input<TMenuButtonComponent['rendered']>()
+	readonly visible = input<TMenuButtonComponent['visible']>()
+	readonly direction = input<TMenuButtonComponent['direction']>()
+	readonly size = input<TMenuButtonComponent['size']>()
+	readonly variant = input<TMenuButtonComponent['variant']>()
+	readonly disabled = input<TMenuButtonComponent['disabled']>()
+	readonly view = input<TMenuButtonComponent['view']>()
+	readonly text = input<TMenuButtonComponent['text']>()
+	readonly aria_label = input<TMenuButtonComponent['aria_label']>()
+	readonly aria_labelledBy = input<TMenuButtonComponent['aria_labelledBy']>()
+	readonly aria_describedBy = input<TMenuButtonComponent['aria_describedBy']>()
+	readonly open = input<TMenuButtonComponent['open']>()
+	readonly placement = input<TMenuButtonComponent['placement']>()
+	readonly groupSeparators = input<TMenuButtonComponent['groupSeparators']>()
+	readonly items = input<TMenuButtonComponent['items']>()
+	readonly engine = input<TMenuButtonComponent['engine']>()
+	readonly trackBy = input<TMenuButtonComponent['trackBy']>()
+	readonly groupBy = input<TMenuButtonComponent['groupBy']>()
+	readonly groups = input<TMenuButtonComponent['groups']>()
+	readonly dismiss_enabled = input<TMenuButtonComponent['dismiss_enabled']>()
+	readonly copy = viewChild.required(CopyDirective)
+	readonly subjects = viewChildren(TMenuButtonComponent)
 }

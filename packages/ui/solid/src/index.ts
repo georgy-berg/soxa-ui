@@ -296,3 +296,9 @@ export { Guide, type GuideProps, type GuideEventProps } from './components/guide
 export { Stepper, StepperItem, StepperContent } from './components/stepper'
 export type { StepperProps, StepperItemProps, StepperContentProps } from './components/stepper'
 export { Tree, type TreeProps, type TreeAttributes, type TreeEventProps } from './components/tree'
+
+export { ButtonGroup } from './components/button-group'
+export type { ButtonGroupProps } from './components/button-group/base.component'
+
+export { MenuButton } from './components/menu-button'
+export type { MenuButtonProps } from './components/menu-button/base.component'

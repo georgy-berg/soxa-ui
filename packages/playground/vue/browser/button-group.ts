@@ -1,0 +1,98 @@
+import { it, expect, afterEach } from 'vitest'
+import { userEvent } from 'vitest/browser'
+import { h, defineComponent, ref } from 'vue'
+import { Button, ButtonGroup, MenuButton } from '@soxa-ui/vue'
+import { render, cleanup } from './render'
+
+afterEach(cleanup)
+
+export function buttonGroupChecks(theme: string) {
+	it(theme + ' joins three actions and keeps tab order and menu focus independent', async () => {
+		document.documentElement.dataset.soTheme = theme
+		const calls: string[] = []
+		const disabled = ref(false)
+		const vertical = ref(false)
+		const node = render(
+			defineComponent({
+				render: () =>
+					h(
+						'form',
+						{
+							style: 'padding:60px',
+							onSubmit: (event: Event) => {
+								event.preventDefault()
+								calls.push('submit')
+							},
+						},
+						[
+							h(
+								ButtonGroup,
+								{
+									disabled: disabled.value,
+									aria_label: 'Build',
+									orientation: vertical.value ? 'vertical' : 'horizontal',
+								},
+								() => [
+									h(Button, {
+										text: 'Run',
+										type: 'button',
+										onClick: () => calls.push('run'),
+									}),
+									h(Button, {
+										text: 'Retry',
+										type: 'button',
+										view: 'outlined',
+										onClick: () => calls.push('retry'),
+									}),
+									h(MenuButton, {
+										aria_label: 'More',
+										view: 'outlined',
+										items: [{ value: 'log', text: 'Log' }],
+										placement: 'bottom-end',
+										onChoose: () => calls.push('log'),
+									}),
+								],
+							),
+						],
+					),
+			}),
+		)
+		const [run, retry, more] = node.querySelectorAll('button')
+		await expect.poll(() => more.getBoundingClientRect().height).toBeGreaterThan(0)
+		expect(run.getBoundingClientRect().right).toBeCloseTo(retry.getBoundingClientRect().left)
+		expect(retry.getBoundingClientRect().right).toBeCloseTo(more.getBoundingClientRect().left)
+		expect(getComputedStyle(run).borderTopRightRadius).toBe('0px')
+		expect(getComputedStyle(more).borderTopLeftRadius).toBe('0px')
+		expect(parseFloat(getComputedStyle(more).borderTopRightRadius)).toBeGreaterThan(0)
+
+		await userEvent.click(run)
+		run.focus()
+		await userEvent.keyboard('{Tab}')
+		expect(document.activeElement).toBe(retry)
+		await userEvent.keyboard('{Enter}{Tab}')
+		expect(document.activeElement).toBe(more)
+		await userEvent.keyboard('{ArrowDown}')
+		await expect.poll(() => document.activeElement?.getAttribute('role')).toBe('menuitem')
+		await userEvent.keyboard('{Escape}')
+		await expect.poll(() => document.activeElement).toBe(more)
+		await userEvent.keyboard('{ArrowDown}')
+		await expect.poll(() => document.activeElement?.getAttribute('role')).toBe('menuitem')
+		await userEvent.keyboard('{Enter}')
+		await expect.poll(() => calls).toEqual(['run', 'retry', 'log'])
+		await expect.poll(() => document.activeElement).toBe(more)
+		vertical.value = true
+		await expect
+			.poll(
+				() =>
+					getComputedStyle(node.querySelector<HTMLElement>('[role=group]') ?? run)
+						.flexDirection,
+			)
+			.toBe('column')
+		expect(run.getBoundingClientRect().bottom).toBeCloseTo(retry.getBoundingClientRect().top)
+		expect(retry.getBoundingClientRect().bottom).toBeCloseTo(more.getBoundingClientRect().top)
+		expect(getComputedStyle(run).borderBottomLeftRadius).toBe('0px')
+		expect(getComputedStyle(more).borderTopRightRadius).toBe('0px')
+		disabled.value = true
+		await expect.poll(() => node.querySelectorAll('button:disabled').length).toBe(3)
+	})
+}

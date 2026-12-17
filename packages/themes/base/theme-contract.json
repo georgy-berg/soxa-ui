@@ -74,6 +74,12 @@
       "scope": "so-button"
     },
     {
+      "name": "so-button-group",
+      "sources": ["packages/core/src/components/custom/button-group/button-group.class.ts"],
+      "description": "Group of independent actions.",
+      "scope": "so-button-group"
+    },
+    {
       "name": "so-calendar",
       "sources": ["packages/core/src/components/custom/calendar/calendar.class.ts"],
       "description": "Root of calendar. Inherited component classes use the concrete component's base name.",
@@ -192,6 +198,12 @@
       "sources": ["packages/core/src/components/custom/menu/menu.class.ts"],
       "description": "Root of menu. Inherited component classes use the concrete component's base name.",
       "scope": "so-menu"
+    },
+    {
+      "name": "so-menu-button",
+      "sources": ["packages/core/src/components/custom/menu-button/menu-button.class.ts"],
+      "description": "Menu with a built-in trigger.",
+      "scope": "so-menu-button"
     },
     {
       "name": "so-menu-group",
@@ -2155,6 +2167,12 @@
       "scope": "so-menu"
     },
     {
+      "name": "so-menu-button__trigger",
+      "sources": ["packages/core/src/components/custom/menu-button/menu-button.class.ts"],
+      "description": "Button that opens the action menu.",
+      "scope": "so-menu-button__trigger"
+    },
+    {
       "name": "so-menu-group__label",
       "sources": [
         "packages/ui/angular/src/components/menu/group/menu-group.component.html",
@@ -3969,6 +3987,7 @@
     {
       "name": "--orientation-",
       "sources": [
+        "packages/core/src/components/custom/button-group/button-group.class.ts",
         "packages/core/src/components/custom/progress-linear/progress-linear.class.ts",
         "packages/core/src/components/custom/separator/separator.class.ts",
         "packages/core/src/components/custom/slider/slider.class.ts",
@@ -4225,6 +4244,7 @@
       "name": "data-disabled",
       "sources": [
         "packages/core/src/components/base/control/control.class.ts",
+        "packages/core/src/components/custom/button-group/button-group.class.ts",
         "packages/core/src/components/custom/splitter/handle/handle.class.ts",
         "packages/plugins/src/custom/splitter/handle.ts"
       ],

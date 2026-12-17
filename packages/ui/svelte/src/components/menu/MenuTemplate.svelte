@@ -1,12 +1,28 @@
 <script lang="ts">
 	import { Dynamic, toRootProps } from '../../adapter'
+	import type { IButton } from '@soxa-ui/core'
+	import { Button } from '../button'
 	import { Frame } from '../frame'
 	import { drawItems } from './submenu/MenuSubmenuTemplate.svelte'
 
 	import type { MenuProps } from './base.component'
 	import type { TMenuBinding } from './setup.component'
 
-	let { binding, props }: { binding: TMenuBinding; props: MenuProps } = $props()
+	import type { TMenuButtonBinding } from '../menu-button/setup.component'
+
+	let { binding, props, triggerButton }: {
+		binding: TMenuBinding | TMenuButtonBinding
+		props: MenuProps | Omit<MenuProps, 'ctrl'>
+		triggerButton?: IButton
+	} = $props()
+
+	function triggerAria() {
+		const aria = binding.state.triggerAria ?? {}
+
+		return !binding.rootElement && aria['aria-controls']
+			? { ...aria, 'aria-controls': null }
+			: aria
+	}
 </script>
 
 <!--
@@ -22,13 +38,17 @@
 	attributes={toRootProps(binding.state, [binding.state.attrs, binding.state.dataset], binding.forwardProps)}
 	attach={binding.attachElement}
 >
-	{@render props.trigger?.({
-		triggerAria:
-			!binding.rootElement && binding.state.triggerAria?.['aria-controls']
-				? { ...binding.state.triggerAria, 'aria-controls': null }
-				: (binding.state.triggerAria ?? {}),
+	{#if triggerButton}<Button
+		embedded="menu-button.trigger"
+		tag="button"
+		type="button"
+		ctrl={triggerButton}
+		{...triggerAria()}
+		{...binding.state.triggerDataset}
+	/>{:else}{@render props.trigger?.({
+		triggerAria: triggerAria(),
 		triggerDataset: binding.state.triggerDataset ?? {},
-	})}<Frame
+	})}{/if}<Frame
 		embedded="menu.frame"
 		class={binding.state.panelClasses}
 		tabindex={-1}

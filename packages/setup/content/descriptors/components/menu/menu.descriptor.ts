@@ -26,6 +26,42 @@ import {
 	MenuPointerPluginDescriptor,
 } from '../../plugins'
 
+export const MENU_CONTENT_SLOTS = {
+	default: { description: 'Пункты меню, группы и разделители' },
+	item: {
+		scope: {
+			item: defineType<IMenuItem>(Object),
+			text: defineType<string>(String),
+		},
+		description: 'Содержимое пункта-действия при работе через проп items',
+	},
+	'item-leading': {
+		scope: { item: defineType<IMenuItem>(Object) },
+		description: 'Значок пункта — действия и подменю — при работе через проп items',
+	},
+	'item-trailing': {
+		scope: { item: defineType<IMenuItem>(Object) },
+		description: 'Подсказка сочетания клавиш при работе через проп items',
+	},
+	'item-header': {
+		scope: {
+			item: defineType<IMenuItem>(Object),
+			text: defineType<string>(String),
+			open: defineType<boolean>(Boolean),
+		},
+		description: 'Текст строки подменю при работе через проп items',
+	},
+	'item-arrow-icon': {
+		scope: { item: defineType<IMenuItem>(Object) },
+		description: 'Стрелка подменю при работе через проп items',
+	},
+	'item-content': {
+		scope: { item: defineType<IMenuItem>(Object) },
+		description:
+			'Пункты подменю разметкой вместо его items. Пусто — подменю рисует свои пункты из данных',
+	},
+}
+
 export const MenuDescriptor = defineDescriptor(() =>
 	defineComponent({
 		ctor: TMenu,
@@ -57,39 +93,7 @@ export const MenuDescriptor = defineDescriptor(() =>
 					description:
 						'Кнопка, которая открывает меню, а у контекстного меню — область. ARIA и data-* для кнопки — в scope',
 				},
-				default: { description: 'Пункты меню, группы и разделители' },
-				item: {
-					scope: {
-						item: defineType<IMenuItem>(Object),
-						text: defineType<string>(String),
-					},
-					description: 'Содержимое пункта-действия при работе через проп items',
-				},
-				'item-leading': {
-					scope: { item: defineType<IMenuItem>(Object) },
-					description: 'Значок пункта — действия и подменю — при работе через проп items',
-				},
-				'item-trailing': {
-					scope: { item: defineType<IMenuItem>(Object) },
-					description: 'Подсказка сочетания клавиш при работе через проп items',
-				},
-				'item-header': {
-					scope: {
-						item: defineType<IMenuItem>(Object),
-						text: defineType<string>(String),
-						open: defineType<boolean>(Boolean),
-					},
-					description: 'Текст строки подменю при работе через проп items',
-				},
-				'item-arrow-icon': {
-					scope: { item: defineType<IMenuItem>(Object) },
-					description: 'Стрелка подменю при работе через проп items',
-				},
-				'item-content': {
-					scope: { item: defineType<IMenuItem>(Object) },
-					description:
-						'Пункты подменю разметкой вместо его items. Пусто — подменю рисует свои пункты из данных',
-				},
+				...MENU_CONTENT_SLOTS,
 			},
 			props: {
 				open: { type: Boolean, triggers: ['change:open'] },

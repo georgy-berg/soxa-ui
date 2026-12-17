@@ -103,7 +103,7 @@ export async function collectManifests(): Promise<TManifest[]> {
 
 		if (typeof mod.descriptor !== 'function') continue
 
-		const markup = templateMarkup(path.join(componentsDir, folder))
+		const markup = templateMarkup(path.join(componentsDir, mod.templateFolder ?? folder))
 
 		manifests.push({
 			name: folder.split('/').join('-'),

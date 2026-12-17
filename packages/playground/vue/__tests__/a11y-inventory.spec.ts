@@ -28,7 +28,9 @@ describe('mandatory axe inventory', () => {
 		const entries = [
 			...new Map(A11Y_CASES.map((entry) => [entry.component, entry.coverage])).entries(),
 		]
-		expect(entries.filter(([, coverage]) => coverage === 'direct')).toHaveLength(51)
+		expect(entries.filter(([, coverage]) => coverage === 'direct')).toHaveLength(53)
+		expect(entries).toContainEqual(['button-group', 'direct'])
+		expect(entries).toContainEqual(['menu-button', 'direct'])
 		expect(entries).toContainEqual(['tree', 'direct'])
 		expect(entries).toContainEqual(['pin-input', 'direct'])
 		expect(entries).toContainEqual(['sidebar', 'direct'])

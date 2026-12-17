@@ -1,3 +1,4 @@
+import { RUN_ACTIONS } from '@soxa-ui/playground-shared'
 import { STEPPER_ITEMS, ALERT_SAMPLE, SIDEBAR_GROUPS } from '@soxa-ui/playground-shared'
 import { SIDEBAR_BRAND, SIDEBAR_PROFILE, SIDEBAR_SEARCH } from '../sidebar-content'
 import {
@@ -521,6 +522,37 @@ export const PREVIEWS: Record<string, TPreview> = {
 	// The label is the `text` prop from the preview props, not content: a given
 	// slot overrides the prop, and the `text` row would change nothing visible
 	button: { tag: 'button', is: 'so-button' },
+	'button-group': {
+		tag: 'span',
+		is: 'so-button-group',
+		slots: {
+			default: [
+				{
+					tag: 'button',
+					is: 'so-button',
+					attributes: { type: 'button' },
+					props: { text: 'Запустить' },
+				},
+				{
+					tag: 'button',
+					is: 'so-button',
+					attributes: { type: 'button' },
+					props: { text: '↻', aria_label: 'Перезапустить', view: 'outlined' },
+				},
+				{
+					tag: 'span',
+					is: 'so-menu-button',
+					props: {
+						aria_label: 'Варианты запуска',
+						items: RUN_ACTIONS,
+						placement: 'bottom-end',
+						view: 'outlined',
+					},
+				},
+			],
+		},
+	},
+	'menu-button': { tag: 'span', is: 'so-menu-button', props: { items: RUN_ACTIONS } },
 	'toggle-button': { tag: 'button', is: 'so-toggle-button' },
 	'toggle-group': {
 		tag: 'div',

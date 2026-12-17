@@ -32,6 +32,7 @@ import {
 	TCalendar,
 	TListBox,
 	TMenu,
+	TMenuButton,
 	TMenuSubmenu,
 	TPagination,
 	TRadioGroup,
@@ -126,6 +127,10 @@ const ENGINES: Readonly<Record<string, () => TOwnedEngine>> = {
 		const owner = new TListBox()
 
 		return { owner, engine: createEngineListBox({ owner }) }
+	},
+	MenuButtonDescriptor: () => {
+		const owner = new TMenuButton()
+		return { owner, engine: createEngineMenu({ owner }) }
 	},
 	MenuDescriptor: () => {
 		const owner = new TMenu()

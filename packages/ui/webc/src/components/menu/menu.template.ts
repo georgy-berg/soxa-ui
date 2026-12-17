@@ -12,7 +12,8 @@
  * Frame — AGENTS.md (Web Components), «Поддерево».
  */
 
-import type { IMenu, TMenuCollectionFacade } from '@soxa-ui/core'
+import { TButtonElement, type TButtonElementProps } from '../button'
+import type { IMenuButton, IMenu, TMenuCollectionFacade } from '@soxa-ui/core'
 import { DEFAULT_SLOT } from '@soxa-ui/setup'
 import {
 	bind,
@@ -35,7 +36,8 @@ function triggerOf(nodes: readonly ChildNode[]): Element | undefined {
 	return nodes.find((node): node is Element => node instanceof Element)
 }
 
-export const menuTemplate: ITemplate<IMenu, TMenuCollectionFacade, TMenuOutputs> = {
+const buttons = new WeakMap<HTMLElement, TButtonElementProps>()
+const sharedMenuTemplate: ITemplate<IMenu | IMenuButton, TMenuCollectionFacade, TMenuOutputs> = {
 	create: (root, { hasSlot }) => {
 		const { ownerDocument } = root
 		const panel = createDetail(ownerDocument, TFrameElement, {
@@ -100,8 +102,13 @@ export const menuTemplate: ITemplate<IMenu, TMenuCollectionFacade, TMenuOutputs>
 		}),
 
 		// Scope у слотов нет: связку и вид «нажат» триггеру кладёт шаблон
-		bind(['triggerAria', 'triggerDataset'], ({ state, slotted }) => {
-			const trigger = triggerOf(slotted('trigger'))
+		bind(['triggerAria', 'triggerDataset'], ({ root, ctrl, state, slotted }) => {
+			const button = buttons.get(root)
+
+			if (button && ctrl && 'triggerButton' in ctrl && button.ctrl !== ctrl.triggerButton)
+				button.ctrl = ctrl.triggerButton
+
+			const trigger = button ?? triggerOf(slotted('trigger'))
 
 			if (trigger) ownerAttributes(trigger, { ...state.triggerAria, ...state.triggerDataset })
 		}),
@@ -124,4 +131,22 @@ export const menuTemplate: ITemplate<IMenu, TMenuCollectionFacade, TMenuOutputs>
 			)
 		}),
 	],
+}
+
+export const menuTemplate: ITemplate<IMenu, TMenuCollectionFacade, TMenuOutputs> =
+	sharedMenuTemplate
+export const menuButtonTemplate: ITemplate<IMenuButton, TMenuCollectionFacade, TMenuOutputs> = {
+	create(root, ctx) {
+		const parts = sharedMenuTemplate.create(root, ctx)
+		const button = createDetail(root.ownerDocument, TButtonElement, {
+			embedded: 'menu-button.trigger',
+			attributes: { type: 'button' },
+		})
+
+		buttons.set(root, button)
+		root.prepend(button)
+
+		return parts
+	},
+	bindings: sharedMenuTemplate.bindings,
 }

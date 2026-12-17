@@ -43,6 +43,7 @@ import {
 	TCollectionComponent,
 	TListBox,
 	TMenu,
+	TMenuButton,
 	TMenuSubmenu,
 	TPagination,
 	TRadioGroup,
@@ -80,6 +81,8 @@ import {
 	CalendarDescriptor,
 	ListBoxCollectionDescriptor,
 	ListBoxDescriptor,
+	MenuButtonCollectionDescriptor,
+	MenuButtonDescriptor,
 	MenuCollectionDescriptor,
 	MenuDescriptor,
 	MenuSubmenuCollectionDescriptor,
@@ -265,6 +268,17 @@ const COLLECTIONS: Readonly<Record<string, TCollectionKit>> = {
 			owner,
 			engine,
 			mount: (ctrl) => mountOver(MenuDescriptor(), MenuCollectionDescriptor(), ctrl, engine),
+		}
+	},
+	MenuButtonCollectionDescriptor: () => {
+		const owner = new TMenuButton()
+		const engine = createEngineMenu()
+
+		return {
+			owner,
+			engine,
+			mount: (ctrl) =>
+				mountOver(MenuButtonDescriptor(), MenuButtonCollectionDescriptor(), ctrl, engine),
 		}
 	},
 	// Пункт с подменю — владелец своих пунктов: фасад тот же, что у меню

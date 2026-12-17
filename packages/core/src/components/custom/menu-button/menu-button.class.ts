@@ -1,6 +1,7 @@
 import type { TDefaultValues } from '../../base/component'
 import { TMenu } from '../menu/menu.class'
-import { TButton, type TButtonView } from '../button'
+import type { TButtonView } from '../button'
+import { TButtonGroupItem } from '../button-group/item'
 import type { IMenuButton, IMenuButtonProps, TMenuButtonEvents } from './types'
 
 /** A Menu with a persistent native Button trigger. The menu owns the popup and focus. */
@@ -13,14 +14,14 @@ export class TMenuButton extends TMenu<IMenuButtonProps, TMenuButtonEvents> impl
 		view: undefined,
 	}
 
-	readonly triggerButton: TButton
+	readonly triggerButton: TButtonGroupItem
 
 	constructor(props: Partial<IMenuButtonProps> = {}) {
 		super(props)
 		const defaults = (new.target as typeof TMenuButton).defaultValues
 
 		this.classes.add('so-menu-button', false)
-		this.triggerButton = new TButton({
+		this.triggerButton = new TButtonGroupItem({
 			text: props.text ?? defaults.text,
 			view: props.view ?? defaults.view,
 			disabled: props.disabled ?? defaults.disabled,

@@ -20,6 +20,7 @@ import { exportedDescriptors } from './helpers'
 /** Фокус держит сам корень: правило не нужно. */
 const ROOT_HOLDS_FOCUS = new Set([
 	'ButtonDescriptor',
+	'ButtonGroupItemDescriptor',
 	'ToggleButtonDescriptor',
 	'SidebarItemDescriptor',
 	'ToggleGroupItemDescriptor',

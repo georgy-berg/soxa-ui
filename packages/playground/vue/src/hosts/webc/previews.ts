@@ -529,13 +529,13 @@ export const PREVIEWS: Record<string, TPreview> = {
 			default: [
 				{
 					tag: 'button',
-					is: 'so-button',
+					is: 'so-button-group-item',
 					attributes: { type: 'button' },
 					props: { text: 'Запустить' },
 				},
 				{
 					tag: 'button',
-					is: 'so-button',
+					is: 'so-button-group-item',
 					attributes: { type: 'button' },
 					props: { text: '↻', aria_label: 'Перезапустить', view: 'outlined' },
 				},

@@ -27,6 +27,7 @@ import {
 	TButtonComponent,
 	TMenuButtonComponent,
 	TButtonGroupComponent,
+	TButtonGroupItemComponent,
 	TToggleButtonComponent,
 	TToggleGroupComponent,
 	TCalendarComponent,
@@ -1737,7 +1738,12 @@ export class PinInputPreview implements TFixture {
 
 @Component({
 	selector: 'pg-button-group-preview',
-	imports: [TButtonGroupComponent, TButtonComponent, TMenuButtonComponent, CopyDirective],
+	imports: [
+		TButtonGroupComponent,
+		TButtonGroupItemComponent,
+		TMenuButtonComponent,
+		CopyDirective,
+	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { style: 'display: contents' },
 	template: `<ng-template pg-copy
@@ -1755,9 +1761,9 @@ export class PinInputPreview implements TFixture {
 			[aria_label]="aria_label()"
 			[aria_labelledBy]="aria_labelledBy()"
 			[aria_describedBy]="aria_describedBy()"
-			><button so-button type="button" text="Запустить"></button
+			><button so-button-group-item type="button" text="Запустить"></button
 			><button
-				so-button
+				so-button-group-item
 				type="button"
 				text="↻"
 				aria_label="Перезапустить"

@@ -2,9 +2,10 @@
  * Layout and appearance defaults for a group of independent actions.
  */
 
-import { TButtonGroup } from '@soxa-ui/core'
+import { TButtonGroup, TButtonGroupItem } from '@soxa-ui/core'
 import { defineComponent, defineDescriptor } from '../../../protected/define'
 import { AriaPluginDescriptor } from '../plugins'
+import { ButtonDescriptor, BUTTON_SLOTS } from './button.descriptor'
 import { StylableDescriptor } from './stylable.descriptor'
 
 export const ButtonGroupDescriptor = defineDescriptor(() =>
@@ -21,5 +22,13 @@ export const ButtonGroupDescriptor = defineDescriptor(() =>
 			slots: { default: { description: 'Кнопки действий и кнопки меню' } },
 		},
 		plugins: [AriaPluginDescriptor],
+	}),
+)
+
+export const ButtonGroupItemDescriptor = defineDescriptor(() =>
+	defineComponent({
+		ctor: TButtonGroupItem,
+		extends: ButtonDescriptor(),
+		contribution: { slots: BUTTON_SLOTS },
 	}),
 )

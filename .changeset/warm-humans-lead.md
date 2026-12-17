@@ -2,4 +2,4 @@
 '@soxa-ui/cli': patch
 ---
 
-Add standalone ButtonGroup and MenuButton templates for all six adapters.
+Add ButtonGroup, ButtonGroupItem and MenuButton templates for all six adapters.

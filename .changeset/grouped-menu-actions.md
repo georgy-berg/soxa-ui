@@ -10,4 +10,4 @@
 '@soxa-ui/webc': patch
 ---
 
-Add ButtonGroup for independent actions and MenuButton for action menus with a built-in accessible trigger.
+Add ButtonGroup and ButtonGroup.Item for independent actions and MenuButton for action menus with a built-in accessible trigger.

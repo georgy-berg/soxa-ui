@@ -387,8 +387,8 @@ export const PREVIEWS: Record<string, TPreview> = {
 	button: (bind) => <Button {...bind} />,
 	'button-group': (bind) => (
 		<ButtonGroup {...bind}>
-			<Button type="button" text="Запустить" />
-			<Button type="button" text="↻" aria_label="Перезапустить" view="outlined" />
+			<ButtonGroup.Item type="button" text="Запустить" />
+			<ButtonGroup.Item type="button" text="↻" aria_label="Перезапустить" view="outlined" />
 			<MenuButton
 				aria_label="Варианты запуска"
 				items={RUN_ACTIONS}

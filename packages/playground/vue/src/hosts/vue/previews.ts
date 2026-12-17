@@ -484,8 +484,13 @@ export const PREVIEWS: Record<string, TPreview> = {
 	button: (bind) => h(Button, bind),
 	'button-group': (bind) =>
 		h(ButtonGroup, bind, () => [
-			h(Button, { type: 'button', text: 'Запустить' }),
-			h(Button, { type: 'button', text: '↻', aria_label: 'Перезапустить', view: 'outlined' }),
+			h(ButtonGroup.Item, { type: 'button', text: 'Запустить' }),
+			h(ButtonGroup.Item, {
+				type: 'button',
+				text: '↻',
+				aria_label: 'Перезапустить',
+				view: 'outlined',
+			}),
 			h(MenuButton, {
 				aria_label: 'Варианты запуска',
 				items: RUN_ACTIONS,

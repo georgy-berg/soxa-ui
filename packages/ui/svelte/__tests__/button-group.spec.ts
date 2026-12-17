@@ -14,6 +14,8 @@ it('groups independent actions with a native menu trigger', async () => {
 	expect(trigger.getAttribute('aria-haspopup')).toBe('menu')
 	expect(trigger.getAttribute('aria-label')).toBe('More')
 	expect(trigger.classList.contains('so-button--size-lg')).toBe(true)
+	expect(buttons[0].classList.contains('so-button-group-item')).toBe(true)
+	expect(buttons[0].classList.contains('so-button--size-lg')).toBe(true)
 	expect(buttons[0].hasAttribute('aria-pressed')).toBe(false)
 	buttons[0].click()
 	expect(trigger.getAttribute('aria-expanded')).toBe('false')

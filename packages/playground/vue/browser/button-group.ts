@@ -1,7 +1,7 @@
 import { it, expect, afterEach } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { h, defineComponent, ref } from 'vue'
-import { Button, ButtonGroup, MenuButton } from '@soxa-ui/vue'
+import { ButtonGroup, MenuButton } from '@soxa-ui/vue'
 import { render, cleanup } from './render'
 
 afterEach(cleanup)
@@ -33,12 +33,12 @@ export function buttonGroupChecks(theme: string) {
 									orientation: vertical.value ? 'vertical' : 'horizontal',
 								},
 								() => [
-									h(Button, {
+									h(ButtonGroup.Item, {
 										text: 'Run',
 										type: 'button',
 										onClick: () => calls.push('run'),
 									}),
-									h(Button, {
+									h(ButtonGroup.Item, {
 										text: 'Retry',
 										type: 'button',
 										view: 'outlined',

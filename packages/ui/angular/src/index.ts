@@ -422,6 +422,6 @@ export { TPinInputSurface as ɵTPinInputSurface } from './generated/pin-input.me
 export { setupPinInput as ɵsetupPinInput } from './components/pin-input/setup.component'
 export { pinInputTemplate as ɵpinInputTemplate } from './generated/authoring-templates'
 
-export { TButtonGroupComponent } from './components/button-group'
+export { TButtonGroupComponent, TButtonGroupItemComponent } from './components/button-group'
 
 export { TMenuButtonComponent } from './components/menu-button'

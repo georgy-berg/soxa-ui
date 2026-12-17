@@ -1,8 +1,12 @@
-import { TButton, type IButton, type IButtonGroup } from '@soxa-ui/core'
+import type { IButtonGroupItem, IButton, IButtonGroup } from '@soxa-ui/core'
 import type { TInstanceContext } from '../../../protected/adapter/context'
 import type { IElevatorKey, TElevatorFactory } from '../../../protected/adapter/elevator'
 
 const BUTTON_GROUP: IElevatorKey<IButtonGroup> = { name: 'soxa:button-group' }
+
+function isGroupItem(button: IButton): button is IButtonGroupItem {
+	return 'applyButtonGroup' in button && typeof button.applyButtonGroup === 'function'
+}
 
 export class TButtonGroupExtension {
 	constructor(
@@ -16,10 +20,13 @@ export class TButtonGroupExtension {
 /** Apply defaults during assembly, but subscribe to the owner only after attachment. */
 export class TGroupedButtonExtension {
 	constructor(context: TInstanceContext<IButton>, { elevator }: { elevator: TElevatorFactory }) {
-		const group = elevator(BUTTON_GROUP).up()
 		const button = context.instance
 
-		if (!group || !(button instanceof TButton)) return
+		if (!isGroupItem(button)) return
+
+		const group = elevator(BUTTON_GROUP).up()
+
+		if (!group) return
 
 		const sync = () => button.applyButtonGroup(group)
 

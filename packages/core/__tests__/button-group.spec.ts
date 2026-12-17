@@ -1,9 +1,9 @@
 import { it, expect } from 'vitest'
-import { TButton, TButtonGroup, TMenuButton } from '../src'
+import { TButtonGroupItem, TButtonGroup, TMenuButton } from '../src'
 
 it('resolves group defaults and restores edits made while the group is disabled', () => {
 	const group = new TButtonGroup({ size: 'lg', view: 'ghost', disabled: true })
-	const button = new TButton({ size: 'sm', view: 'solid' })
+	const button = new TButtonGroupItem({ size: 'sm', view: 'solid' })
 
 	button.applyButtonGroup(group)
 	expect(button.disabled).toBe(true)

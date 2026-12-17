@@ -299,6 +299,34 @@
       }
     }
   },
+  "button-group-item": {
+    "name": "ButtonGroupItem",
+    "frameworks": {
+      "vue": {
+        "exportName": "ButtonGroupItem"
+      },
+      "react": {
+        "exportName": "ButtonGroupItem"
+      },
+      "angular": {
+        "exportName": "TButtonGroupItemComponent",
+        "selector": "button[so-button-group-item], [so-button-group-item]",
+        "owner": "button-group"
+      },
+      "solid": {
+        "exportName": "ButtonGroupItem"
+      },
+      "svelte": {
+        "exportName": "ButtonGroupItem"
+      },
+      "webc": {
+        "exportName": "TButtonGroupItemElement",
+        "selector": "button[is=\"so-button-group-item\"]",
+        "subpath": "/button-group",
+        "typeName": "TButtonGroupItemElementProps"
+      }
+    }
+  },
   "calendar": {
     "name": "Calendar",
     "frameworks": {

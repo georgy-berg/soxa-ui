@@ -1,5 +1,16 @@
 # @soxa-ui/theme-burg
 
+## 0.5.2
+
+### Patch Changes
+
+- 6160290: Style horizontal and vertical button groups and menu button triggers.
+- Updated dependencies [6160290]
+- Updated dependencies [6160290]
+  - @soxa-ui/core@1.4.1
+  - @soxa-ui/setup@1.4.1
+  - @soxa-ui/theme-base@0.8.2
+
 ## 0.5.1
 
 ### Patch Changes

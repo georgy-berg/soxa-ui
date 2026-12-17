@@ -1,5 +1,11 @@
 # @soxa-ui/core
 
+## 1.4.1
+
+### Patch Changes
+
+- 6160290: Add ButtonGroup and ButtonGroup.Item for independent actions and MenuButton for action menus with a built-in accessible trigger.
+
 ## 1.4.0
 
 ### Minor Changes

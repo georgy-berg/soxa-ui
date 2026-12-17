@@ -1,5 +1,15 @@
 # @soxa-ui/react
 
+## 1.4.1
+
+### Patch Changes
+
+- 6160290: Add ButtonGroup and ButtonGroup.Item for independent actions and MenuButton for action menus with a built-in accessible trigger.
+- Updated dependencies [6160290]
+  - @soxa-ui/core@1.4.1
+  - @soxa-ui/setup@1.4.1
+  - @soxa-ui/plugins@1.4.1
+
 ## 1.4.0
 
 ### Minor Changes

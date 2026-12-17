@@ -100,7 +100,9 @@ export class TClasses extends TSubscribable<string[]> {
 	 */
 	add(entry: TClassEntry, withBase = true): this {
 		if (typeof entry === 'string' && this.has(entry, withBase)) return this
+
 		const oldValue = this.toArray()
+
 		if (typeof entry === 'function') {
 			if (this._dynamics) this._dynamics.push(entry)
 			else this._dynamics = [entry]

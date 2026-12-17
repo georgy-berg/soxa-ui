@@ -1,4 +1,4 @@
-import { RUN_ACTIONS } from '@soxa-ui/playground-shared'
+import { RUN_ACTIONS, type PRIMARY_RUN } from '@soxa-ui/playground-shared'
 import { STEPPER_ITEMS, ALERT_SAMPLE, SIDEBAR_GROUPS } from '@soxa-ui/playground-shared'
 import { SIDEBAR_BRAND, SIDEBAR_PROFILE, SIDEBAR_SEARCH } from '../sidebar-content'
 import {
@@ -518,11 +518,8 @@ const REORDERABLE: TPreview = {
 	},
 }
 
-export const PREVIEWS: Record<string, TPreview> = {
-	// The label is the `text` prop from the preview props, not content: a given
-	// slot overrides the prop, and the `text` row would change nothing visible
-	button: { tag: 'button', is: 'so-button' },
-	'button-group': {
+export function buttonGroupPreview(run?: typeof PRIMARY_RUN): TPreview {
+	return {
 		tag: 'span',
 		is: 'so-button-group',
 		slots: {
@@ -531,13 +528,13 @@ export const PREVIEWS: Record<string, TPreview> = {
 					tag: 'button',
 					is: 'so-button-group-item',
 					attributes: { type: 'button' },
-					props: { text: 'Запустить' },
+					props: { text: 'Запустить', ...run },
 				},
 				{
 					tag: 'button',
 					is: 'so-button-group-item',
 					attributes: { type: 'button' },
-					props: { text: '↻', aria_label: 'Перезапустить', view: 'outlined' },
+					props: { text: '↻', aria_label: 'Перезапустить' },
 				},
 				{
 					tag: 'span',
@@ -546,12 +543,18 @@ export const PREVIEWS: Record<string, TPreview> = {
 						aria_label: 'Варианты запуска',
 						items: RUN_ACTIONS,
 						placement: 'bottom-end',
-						view: 'outlined',
 					},
 				},
 			],
 		},
-	},
+	}
+}
+
+export const PREVIEWS: Record<string, TPreview> = {
+	// The label is the `text` prop from the preview props, not content: a given
+	// slot overrides the prop, and the `text` row would change nothing visible
+	button: { tag: 'button', is: 'so-button' },
+	'button-group': buttonGroupPreview(),
 	'menu-button': { tag: 'span', is: 'so-menu-button', props: { items: RUN_ACTIONS } },
 	'toggle-button': { tag: 'button', is: 'so-toggle-button' },
 	'toggle-group': {

@@ -15,6 +15,9 @@ export const COLLECTION_ITEMS = [
 	{ value: 'e', text: 'Пятый' },
 ] as const
 
+export const PRIMARY_RUN = { view: 'filled', variant: 'positive' } as const
+export const RUN_TARGETS = [{ text: 'Dev' }, { text: 'Prod' }] as const
+
 export const RUN_ACTIONS = [
 	{ value: 'staging', text: 'Запустить на Staging' },
 	{ value: 'dry-run', text: 'Dry-Run (проверка без деплоя)' },

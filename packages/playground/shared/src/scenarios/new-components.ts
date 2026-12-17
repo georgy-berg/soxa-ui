@@ -46,12 +46,25 @@ export const NEW_COMPONENT_SCENARIOS: readonly TScenario[] = [
 	{
 		id: 'button-group/events/audit',
 		component: 'button-group',
+		fixture: 'button-group-primary',
 		topic: 'events',
 		kind: 'auto',
 		title: 'ButtonGroup — independent actions',
-		description: 'Disabling the group reaches all native buttons.',
-		props: { aria_label: 'Build' },
+		description:
+			'The primary action keeps its view and disabling the group reaches every button.',
+		props: { aria_label: 'Build', view: 'outlined' },
 		run: async (ctx) => {
+			await ctx.until(
+				() =>
+					ctx.scene.querySelectorAll('.so-button-group .so-button--view-outlined')
+						.length === 2 &&
+					Boolean(
+						ctx.scene.querySelector(
+							'.so-button--view-filled.so-button--variant-positive',
+						),
+					),
+				'primary action with outlined siblings',
+			)
 			ctx.instance.disabled = true
 			await ctx.until(
 				() => ctx.scene.querySelectorAll('.so-button-group button:disabled').length === 3,
@@ -61,6 +74,38 @@ export const NEW_COMPONENT_SCENARIOS: readonly TScenario[] = [
 				!ctx.scene.querySelector('[aria-pressed]'),
 				'Actions have no persistent pressed state',
 			)
+		},
+	},
+	{
+		id: 'button-group/events/toggles',
+		component: 'button-group',
+		fixture: 'button-group-toggles',
+		requires: ['toggle-button', 'toggle-group', 'menu-button'],
+		topic: 'events',
+		kind: 'auto',
+		title: 'ButtonGroup — independent toggle and single selection',
+		description: 'Switching the run target preserves the automatic run setting.',
+		props: { aria_label: 'Run settings', view: 'outlined' },
+		run: async (ctx) => {
+			await ctx.frame()
+			const auto = ctx.scene.querySelector<HTMLButtonElement>('.so-toggle-button')
+			const targets = ctx.scene.querySelectorAll<HTMLButtonElement>('.so-toggle-group-item')
+			if (!auto || targets.length !== 2) throw new Error('Missing run settings')
+
+			const [dev, prod] = targets
+			auto.click()
+			dev.click()
+			await ctx.until(
+				() =>
+					dev.getAttribute('aria-pressed') === 'true' &&
+					auto.getAttribute('aria-pressed') === 'true',
+				'automatic Dev run',
+			)
+
+			prod.click()
+			await ctx.until(() => prod.getAttribute('aria-pressed') === 'true', 'Prod selected')
+			ctx.check(dev.getAttribute('aria-pressed') === 'false', 'Dev is deselected')
+			ctx.check(auto.getAttribute('aria-pressed') === 'true', 'Auto stays pressed')
 		},
 	},
 	{

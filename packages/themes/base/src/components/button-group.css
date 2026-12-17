@@ -18,22 +18,30 @@
 	z-index: 1;
 }
 
-/* Themes draw the divider on the next button, including a wrapped menu trigger. */
+/* A nested group owns its internal joins. Its position in the outer group
+ * determines which edges join neighbouring controls. */
 .so-button-group > .so-button:not(:first-child)::before,
-.so-button-group > .so-menu:not(:first-child) > .so-button::before {
+.so-button-group > :is(.so-menu, .so-toggle-group):not(:first-child) > .so-button::before,
+.so-button-group > .so-toggle-group > .so-button:not(:first-child)::before {
 	position: absolute;
 	pointer-events: none;
 }
 
 .so-button-group--orientation-horizontal > .so-button:not(:first-child)::before,
-.so-button-group--orientation-horizontal > .so-menu:not(:first-child) > .so-button::before {
+.so-button-group--orientation-horizontal
+	> :is(.so-menu, .so-toggle-group):not(:first-child)
+	> .so-button::before,
+.so-button-group > .so-toggle-group--orientation-horizontal > .so-button:not(:first-child)::before {
 	inset-inline-start: 0;
 	inset-block: 0;
 	inline-size: 1px;
 }
 
 .so-button-group--orientation-vertical > .so-button:not(:first-child)::before,
-.so-button-group--orientation-vertical > .so-menu:not(:first-child) > .so-button::before {
+.so-button-group--orientation-vertical
+	> :is(.so-menu, .so-toggle-group):not(:first-child)
+	> .so-button::before,
+.so-button-group > .so-toggle-group--orientation-vertical > .so-button:not(:first-child)::before {
 	inset-block-start: 0;
 	inset-inline: 0;
 	block-size: 1px;

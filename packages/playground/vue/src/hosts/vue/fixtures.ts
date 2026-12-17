@@ -3,6 +3,10 @@ import {
 	Avatar,
 	Badge,
 	Button,
+	ButtonGroup,
+	MenuButton,
+	ToggleButton,
+	ToggleGroup,
 	CheckBox,
 	DateInput,
 	DatePicker,
@@ -21,7 +25,8 @@ import {
 } from '@soxa-ui/vue'
 import { h, type Component } from 'vue'
 
-import type { TPreview } from './previews'
+import { PRIMARY_RUN, RUN_ACTIONS, RUN_TARGETS } from '@soxa-ui/playground-shared'
+import { buttonGroupPreview, type TPreview } from './previews'
 
 /** Glyphs as `roleIcon` components, made once: Icon's `tag` is the root, not a role. */
 const CHECK = roleIcon('check')
@@ -43,6 +48,18 @@ const ARROW_RIGHT = roleIcon('arrowRight')
  * `__tests__/scenarios.spec.ts`).
  */
 export const FIXTURES: Record<string, TPreview> = {
+	'button-group-primary': buttonGroupPreview(PRIMARY_RUN),
+	'button-group-toggles': (bind) =>
+		h(ButtonGroup, bind, () => [
+			h(ButtonGroup.Item, { type: 'button', text: 'Запустить' }),
+			h(ToggleButton, { text: 'Авто', view: 'outlined' }),
+			h(ToggleGroup, { aria_label: 'Среда запуска', view: 'plain', items: RUN_TARGETS }),
+			h(MenuButton, {
+				aria_label: 'Варианты запуска',
+				items: RUN_ACTIONS,
+				placement: 'bottom-end',
+			}),
+		]),
 	'select-separators': (bind) =>
 		h(Select, { ...bind, open: true }, () => [
 			h(Select.Group, { label: 'First' }, () =>

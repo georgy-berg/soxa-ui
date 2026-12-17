@@ -1,4 +1,4 @@
-import { RUN_ACTIONS } from '@soxa-ui/playground-shared'
+import { RUN_ACTIONS, type PRIMARY_RUN } from '@soxa-ui/playground-shared'
 import { STEPPER_ITEMS, ALERT_SAMPLE, SIDEBAR_GROUPS } from '@soxa-ui/playground-shared'
 import { SIDEBAR_BRAND, SIDEBAR_PROFILE, SIDEBAR_SEARCH } from '../sidebar-content'
 import {
@@ -476,28 +476,30 @@ const layer =
 	(bind) =>
 		h(ComponentView, bind, { default: () => label })
 
+export function buttonGroupPreview(run?: typeof PRIMARY_RUN): TPreview {
+	return (bind) =>
+		h(ButtonGroup, bind, () => [
+			h(ButtonGroup.Item, { type: 'button', text: 'Запустить', ...run }),
+			h(ButtonGroup.Item, {
+				type: 'button',
+				text: '↻',
+				aria_label: 'Перезапустить',
+			}),
+			h(MenuButton, {
+				aria_label: 'Варианты запуска',
+				items: RUN_ACTIONS,
+				placement: 'bottom-end',
+			}),
+		])
+}
+
 export const PREVIEWS: Record<string, TPreview> = {
 	stepper: (bind) => h(Stepper, { items: STEPPER_ITEMS, ...bind }),
 	// The label is the `text` prop from the preview props, not a slot: a given
 	// `default` slot overrides the prop, and the `text` row would change nothing
 	// visible
 	button: (bind) => h(Button, bind),
-	'button-group': (bind) =>
-		h(ButtonGroup, bind, () => [
-			h(ButtonGroup.Item, { type: 'button', text: 'Запустить' }),
-			h(ButtonGroup.Item, {
-				type: 'button',
-				text: '↻',
-				aria_label: 'Перезапустить',
-				view: 'outlined',
-			}),
-			h(MenuButton, {
-				aria_label: 'Варианты запуска',
-				items: RUN_ACTIONS,
-				placement: 'bottom-end',
-				view: 'outlined',
-			}),
-		]),
+	'button-group': buttonGroupPreview(),
 	'menu-button': (bind) => h(MenuButton, { items: RUN_ACTIONS, ...bind }),
 	'toggle-button': (bind) => h(ToggleButton, bind),
 	'toggle-group': (bind) =>

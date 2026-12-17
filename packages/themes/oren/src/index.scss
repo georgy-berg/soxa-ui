@@ -15,9 +15,8 @@
 //   before every part with a view by context on its rows and close buttons;
 //   Popover and ListBox before Calendar, which sets its month and year picker
 //   over them, and Calendar before DatePicker;
-// - the modifiers of Button stand after every part, in the layer of modifiers
-//   (`components/button/_modifiers.scss`): a view or a variant the consumer
-//   sets overrides a view by context.
+// - Button modifiers override contextual views. ButtonGroup joins the edges
+//   after those modifiers have applied the border of each button.
 //
 // Every part is a module loaded into its layer (`meta.load-css`), not `@use`:
 // the CSS of a module goes where it is loaded, and the layer wraps it.
@@ -37,9 +36,6 @@
 	@include meta.load-css('components/button/button');
 }
 
-@layer components.so.button-group {
-	@include meta.load-css('components/button-group/button-group');
-}
 @layer components.so.toggle-group {
 	@include meta.load-css('components/toggle-group/toggle-group');
 }
@@ -205,6 +201,10 @@
 
 @layer components.so.modifiers.button {
 	@include meta.load-css('components/button/modifiers');
+}
+
+@layer components.so.button-group {
+	@include meta.load-css('components/button-group/button-group');
 }
 
 @layer components.so.badge {

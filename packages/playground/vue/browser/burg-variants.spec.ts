@@ -322,8 +322,8 @@ it.each(themes)('paints button groups and input controls in %s', async (theme) =
 	})
 	const root = find('[data-so-theme]', scene)
 	const parts = [
-		['.so-toggle-button', 'color'],
-		['.so-toggle-group-item', 'color'],
+		['.so-toggle-button', 'backgroundColor', '::after'],
+		['.so-toggle-group-item', 'backgroundColor', '::after'],
 		['.so-check-box__container', 'backgroundColor'],
 		['.so-switch__track', 'backgroundColor'],
 		['.so-radio-group-item__indicator', 'backgroundColor'],
@@ -340,7 +340,7 @@ it.each(themes)('paints button groups and input controls in %s', async (theme) =
 	] as const) {
 		variant.value = value
 		await nextTick()
-		for (const [selector, property] of parts) {
+		for (const [selector, property, pseudo] of parts) {
 			const element = find(selector, root)
 			const color = themeColor(
 				root,
@@ -348,7 +348,7 @@ it.each(themes)('paints button groups and input controls in %s', async (theme) =
 					? 'neutral-300'
 					: token,
 			)
-			expect(style(element)[property], selector).toBe(color)
+			expect(style(element, pseudo)[property], selector).toBe(color)
 		}
 	}
 })

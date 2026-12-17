@@ -13,6 +13,7 @@ import PropRow from '../components/PropRow.vue'
 import GroupsDemo from '../components/GroupsDemo.vue'
 import ComponentScene from '../components/ComponentScene.vue'
 import SidebarDemo from '../components/SidebarDemo.vue'
+import PreviewStage from '../components/PreviewStage.vue'
 
 const props = defineProps<{ framework: string; id: string }>()
 
@@ -68,6 +69,23 @@ function sink(column: 'props' | 'instance'): TPreviewEventSink {
 		</p>
 
 		<SidebarDemo v-if="entry.id === 'sidebar'" :host="host" />
+
+		<template v-if="entry.id === 'button-group'">
+			<h2 class="pg__group">Группа с основной кнопкой</h2>
+			<PreviewStage
+				:host="host"
+				component="button-group"
+				fixture="button-group-primary"
+				:bind="{ view: 'outlined', aria_label: 'Запуск сборки' }"
+			/>
+			<h2 class="pg__group">ToggleButton и ToggleGroup внутри ButtonGroup</h2>
+			<PreviewStage
+				:host="host"
+				component="button-group"
+				fixture="button-group-toggles"
+				:bind="{ view: 'outlined', aria_label: 'Параметры запуска' }"
+			/>
+		</template>
 
 		<!--
 			Строк нет — одна сцена с теми же колонками. Ключ — идентификатор

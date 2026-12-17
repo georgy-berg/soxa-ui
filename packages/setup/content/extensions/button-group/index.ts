@@ -1,8 +1,15 @@
-import type { IButtonGroupItem, IButton, IButtonGroup } from '@soxa-ui/core'
+import { createEngine } from '@soxa-ui/core'
+import type { IButtonGroupItem, IButton, IButtonGroup, IPlainExtension } from '@soxa-ui/core'
 import type { TInstanceContext } from '../../../protected/adapter/context'
 import type { IElevatorKey, TElevatorFactory } from '../../../protected/adapter/elevator'
 
-const BUTTON_GROUP: IElevatorKey<IButtonGroup> = { name: 'soxa:button-group' }
+type TButtonGroupContext = {
+	owner: IButtonGroup
+	items: IPlainExtension<IButtonGroupItem>
+}
+
+// The menu has its own collection. Only its trigger joins the surrounding group.
+const BUTTON_GROUP: IElevatorKey<TButtonGroupContext> = { name: 'soxa:button-group' }
 
 function isGroupItem(button: IButton): button is IButtonGroupItem {
 	return 'applyButtonGroup' in button && typeof button.applyButtonGroup === 'function'
@@ -13,11 +20,30 @@ export class TButtonGroupExtension {
 		context: TInstanceContext<IButtonGroup>,
 		{ elevator }: { elevator: TElevatorFactory },
 	) {
-		elevator(BUTTON_GROUP).down(context.instance)
+		const owner = context.instance
+		const { plain, batch } = createEngine<IButtonGroupItem>().extensions
+		const sync = () => batch.items.forEach((button) => button.applyButtonGroup(owner))
+
+		elevator(BUTTON_GROUP).down({ owner, items: plain })
+
+		context.events.on('attach', () => {
+			owner.events.on('change:size', sync)
+			owner.events.on('change:variant', sync)
+			owner.events.on('change:view', sync)
+			owner.events.on('change:disabled', sync)
+			sync()
+		})
+
+		context.events.on('destroy', () => {
+			owner.events.off('change:size', sync)
+			owner.events.off('change:variant', sync)
+			owner.events.off('change:view', sync)
+			owner.events.off('change:disabled', sync)
+		})
 	}
 }
 
-/** Apply defaults during assembly, but subscribe to the owner only after attachment. */
+/** Render inherited values during SSR. Only committed buttons enter the collection. */
 export class TGroupedButtonExtension {
 	constructor(context: TInstanceContext<IButton>, { elevator }: { elevator: TElevatorFactory }) {
 		const button = context.instance
@@ -28,22 +54,15 @@ export class TGroupedButtonExtension {
 
 		if (!group) return
 
-		const sync = () => button.applyButtonGroup(group)
+		button.applyButtonGroup(group.owner)
 
-		sync()
 		context.events.on('attach', () => {
-			group.events.on('change:size', sync)
-			group.events.on('change:variant', sync)
-			group.events.on('change:view', sync)
-			group.events.on('change:disabled', sync)
-			sync()
+			group.items.push(button)
+			button.applyButtonGroup(group.owner)
 		})
 
 		context.events.on('destroy', () => {
-			group.events.off('change:size', sync)
-			group.events.off('change:variant', sync)
-			group.events.off('change:view', sync)
-			group.events.off('change:disabled', sync)
+			group.items.remove(button)
 			button.applyButtonGroup(undefined)
 		})
 	}

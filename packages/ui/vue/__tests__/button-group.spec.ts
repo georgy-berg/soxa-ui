@@ -1,11 +1,77 @@
 import { it, expect } from 'vitest'
 import { renderToString } from 'vue/server-renderer'
 import { mount } from '@vue/test-utils'
-import { h, nextTick } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import { TButtonGroupItem } from '@soxa-ui/core'
 import { Button, ButtonGroup, MenuButton, Menu } from '../src'
 
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+
+it('updates inherited views and restores inheritance when local views are cleared', async () => {
+	const local = ref<'solid' | 'ghost'>()
+	const app = mount(ButtonGroup, {
+		props: { view: 'ghost' },
+		slots: {
+			default: () => [
+				h(ButtonGroup.Item, { text: 'Run' }),
+				h(ButtonGroup.Item, { text: 'Retry', view: local.value }),
+				h(MenuButton, { aria_label: 'More', view: local.value }),
+			],
+		},
+	})
+	const views = () =>
+		app
+			.findAll('button')
+			.map((button) => button.classes().find((name) => name.startsWith('so-button--view-')))
+	const ghost = 'so-button--view-ghost'
+	const solid = 'so-button--view-solid'
+
+	try {
+		expect(views()).toEqual([ghost, ghost, ghost])
+		await app.setProps({ view: 'solid' })
+		expect(views()).toEqual([solid, solid, solid])
+
+		local.value = 'ghost'
+		await nextTick()
+		expect(views()).toEqual([solid, ghost, ghost])
+		await app.setProps({ view: undefined })
+		expect(views()).toEqual([undefined, ghost, ghost])
+		await app.setProps({ view: 'solid' })
+		expect(views()).toEqual([solid, ghost, ghost])
+
+		local.value = undefined
+		await nextTick()
+		expect(views()).toEqual([solid, solid, solid])
+		await app.setProps({ view: 'ghost' })
+		expect(views()).toEqual([ghost, ghost, ghost])
+	} finally {
+		app.unmount()
+	}
+})
+
+it('stops updating a removed button and reapplies the current view when it rejoins', async () => {
+	const item = new TButtonGroupItem()
+	const visible = ref(true)
+	const app = mount(ButtonGroup, {
+		props: { view: 'solid' },
+		slots: { default: () => (visible.value ? h(Button, { ctrl: item }) : null) },
+	})
+
+	try {
+		expect(item.view).toBe('solid')
+		visible.value = false
+		await nextTick()
+		expect(item.view).toBeUndefined()
+		await app.setProps({ view: 'ghost' })
+		expect(item.view).toBeUndefined()
+
+		visible.value = true
+		await nextTick()
+		expect(item.view).toBe('ghost')
+	} finally {
+		app.unmount()
+	}
+})
 
 it('groups independent actions with a native menu trigger', async () => {
 	const chosen: unknown[] = []

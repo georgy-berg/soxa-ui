@@ -1,9 +1,12 @@
-@use '../button/mixins' as button;
+// The horizontal scroll viewport clips outer rings on joined segments.
+.so-toggle-group > .so-toggle-group-item:focus-visible {
+	outline-offset: -2px;
+}
 
-// Segments share one frame: no inset or rounded tiles between actions.
-.so-toggle-group {
+// ButtonGroup supplies the frame and joins when it contains this group.
+.so-toggle-group:where(:not(.so-button-group > *)) {
 	border-radius: var(--so-toggle-group-radius, var(--so-radius));
-	@apply border bg-so-component-surface;
+	@apply border;
 	border-color: var(--so-neutral-300);
 	gap: 0;
 	padding: 0;
@@ -12,14 +15,9 @@
 
 	> .so-toggle-group-item {
 		border-radius: 0;
-
-		// The horizontal scroll viewport clips outer rings on joined segments.
-		&:focus-visible {
-			outline-offset: -2px;
-		}
 	}
 
-	&--orientation-horizontal {
+	&.so-toggle-group--orientation-horizontal {
 		> .so-toggle-group-item:first-child {
 			border-start-start-radius: calc(var(--so-toggle-group-radius, var(--so-radius)) - 1px);
 			border-end-start-radius: calc(var(--so-toggle-group-radius, var(--so-radius)) - 1px);
@@ -31,7 +29,7 @@
 		}
 	}
 
-	&--orientation-vertical {
+	&.so-toggle-group--orientation-vertical {
 		> .so-toggle-group-item:first-child {
 			border-start-start-radius: calc(var(--so-toggle-group-radius, var(--so-radius)) - 1px);
 			border-start-end-radius: calc(var(--so-toggle-group-radius, var(--so-radius)) - 1px);
@@ -44,7 +42,7 @@
 	}
 
 	// Outlined segments keep their own frames, separated by the base gap.
-	&--view-outlined {
+	&.so-toggle-group--view-outlined {
 		gap: var(--so-toggle-group-gap-value);
 		padding: calc(var(--so-toggle-group-gap-value) / 2);
 	}
@@ -66,10 +64,4 @@
 			border-color: ButtonText;
 		}
 	}
-}
-
-// Quiet idle segments let the shared frame carry the group. Explicit views
-// still win from the Button modifier layer, including an inherited outlined.
-:where(.so-toggle-group > .so-toggle-group-item) {
-	@include button.button-view('plain');
 }

@@ -3,6 +3,10 @@ import {
 	Avatar,
 	Badge,
 	Button,
+	ButtonGroup,
+	MenuButton,
+	ToggleButton,
+	ToggleGroup,
 	CheckBox,
 	DateInput,
 	DatePicker,
@@ -19,7 +23,8 @@ import {
 	Toasts,
 	roleIcon,
 } from '@soxa-ui/solid'
-import type { TPreview } from './previews'
+import { PRIMARY_RUN, RUN_ACTIONS, RUN_TARGETS } from '@soxa-ui/playground-shared'
+import { buttonGroupPreview, type TPreview } from './previews'
 
 /**
  * Разметка сценариев, которой нет у превью: содержимое слотов под проверку —
@@ -36,6 +41,15 @@ const CHECK = roleIcon('check')
 const ARROW_RIGHT = roleIcon('arrowRight')
 
 export const FIXTURES: Record<string, TPreview> = {
+	'button-group-primary': buttonGroupPreview(PRIMARY_RUN),
+	'button-group-toggles': (bind) => (
+		<ButtonGroup {...bind()}>
+			<ButtonGroup.Item type="button" text="Запустить" />
+			<ToggleButton text="Авто" view="outlined" />
+			<ToggleGroup aria_label="Среда запуска" view="none" items={RUN_TARGETS} />
+			<MenuButton aria_label="Варианты запуска" items={RUN_ACTIONS} placement="bottom-end" />
+		</ButtonGroup>
+	),
 	'select-separators': (bind) => (
 		<Select {...bind()} open>
 			<Select.Group label="First">

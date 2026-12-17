@@ -135,9 +135,10 @@ The `wave` animation falls back to a pulse when motion is reduced.
 
 ### Parameter controls
 
-ToggleButton and ToggleGroup use the Button scale. ToggleGroup keeps the
-shared scroll and keyboard behavior and pairs quiet segments with a visible
-selection. NumberInput uses the Input height, font size, and focus ring.
+ToggleButton and the items in ToggleGroup and ButtonGroup use the Button
+scale and backgrounds. The default view is `filled`. A selected toggle uses
+the pressed Button background for its view. ToggleGroup keeps the shared
+scroll and keyboard behavior. NumberInput uses the Input height, font size, and focus ring.
 At normal size, Slider uses a 3px rail and a 17px thumb. Rating uses a 20px
 star box and preserves fractional values.
 
@@ -198,6 +199,8 @@ rest, hover and selected states, with the keyboard focus indicator preserved.
 The ordinary setup import does not load this catalogue into the application.
 
 ToggleGroup passes its view to each item, which renders the shared
-so-button--view-* modifier. Filled, outlined, plain and none change the segments;
-the group's outer frame and background stay the same. In particular, none removes
-the segment surfaces, including selected segments, while retaining keyboard focus.
+`so-button--view-*` modifier. A standalone group keeps its outer frame and a
+transparent background in every view. As a direct child of ButtonGroup, it
+shares the surrounding frame and dividers without extra padding or gaps.
+With `none`, even selected segments stay transparent and retain their keyboard
+focus indicator.

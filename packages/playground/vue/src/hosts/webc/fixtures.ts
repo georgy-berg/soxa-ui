@@ -1,4 +1,5 @@
-import type { TPreview } from './previews'
+import { PRIMARY_RUN, RUN_ACTIONS, RUN_TARGETS } from '@soxa-ui/playground-shared'
+import { buttonGroupPreview, type TPreview } from './previews'
 
 /**
  * Разметка сценариев, которой нет у превью: содержимое слотов под проверку —
@@ -15,6 +16,40 @@ import type { TPreview } from './previews'
  * (`slotScope: false`).
  */
 export const FIXTURES: Record<string, TPreview> = {
+	'button-group-primary': buttonGroupPreview(PRIMARY_RUN),
+	'button-group-toggles': {
+		tag: 'span',
+		is: 'so-button-group',
+		slots: {
+			default: [
+				{
+					tag: 'button',
+					is: 'so-button-group-item',
+					attributes: { type: 'button' },
+					props: { text: 'Запустить' },
+				},
+				{
+					tag: 'button',
+					is: 'so-toggle-button',
+					props: { text: 'Авто', view: 'outlined' },
+				},
+				{
+					tag: 'div',
+					is: 'so-toggle-group',
+					props: { aria_label: 'Среда запуска', view: 'plain', items: RUN_TARGETS },
+				},
+				{
+					tag: 'span',
+					is: 'so-menu-button',
+					props: {
+						aria_label: 'Варианты запуска',
+						items: RUN_ACTIONS,
+						placement: 'bottom-end',
+					},
+				},
+			],
+		},
+	},
 	'list-box-separators': {
 		tag: 'div',
 		is: 'so-list-box',

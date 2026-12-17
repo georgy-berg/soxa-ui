@@ -1762,19 +1762,12 @@ export class PinInputPreview implements TFixture {
 			[aria_labelledBy]="aria_labelledBy()"
 			[aria_describedBy]="aria_describedBy()"
 			><button so-button-group-item type="button" text="Запустить"></button
-			><button
-				so-button-group-item
-				type="button"
-				text="↻"
-				aria_label="Перезапустить"
-				view="outlined"
-			></button
+			><button so-button-group-item type="button" text="↻" aria_label="Перезапустить"></button
 			><span
 				so-menu-button
 				aria_label="Варианты запуска"
 				[items]="actions"
 				placement="bottom-end"
-				view="outlined"
 			></span></span
 	></ng-template>`,
 })

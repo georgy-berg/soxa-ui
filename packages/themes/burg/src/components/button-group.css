@@ -1,32 +1,86 @@
 :where([data-so-theme='burg'], [data-so-theme='burg-dark']) {
+	/* Continue the shared outline across plain toggles without changing their fill. */
+	.so-button-group
+		> .so-toggle-group:where(
+			:is(.so-button--view-outlined, .so-menu:has(> .so-button--view-outlined)) + *,
+			:has(+ .so-button--view-outlined, + .so-menu > .so-button--view-outlined)
+		)
+		> .so-button--view-plain {
+		--so-burg-button-border: var(--so-burg-button-variant, var(--so-neutral-300));
+
+		&::before {
+			display: none;
+		}
+	}
+
 	.so-button-group--orientation-horizontal > .so-button:not(:first-child),
-	.so-button-group--orientation-horizontal > .so-menu:not(:first-child) > .so-button {
+	.so-button-group--orientation-horizontal
+		> :is(.so-menu, .so-toggle-group):not(:first-child)
+		> .so-button,
+	.so-button-group > .so-toggle-group--orientation-horizontal > .so-button:not(:first-child) {
 		border-start-start-radius: 0;
 		border-end-start-radius: 0;
 	}
 
 	.so-button-group--orientation-horizontal > .so-button:not(:last-child),
-	.so-button-group--orientation-horizontal > .so-menu:not(:last-child) > .so-button {
+	.so-button-group--orientation-horizontal
+		> :is(.so-menu, .so-toggle-group):not(:last-child)
+		> .so-button,
+	.so-button-group > .so-toggle-group--orientation-horizontal > .so-button:not(:last-child) {
 		border-start-end-radius: 0;
 		border-end-end-radius: 0;
 	}
 
 	.so-button-group--orientation-vertical > .so-button:not(:first-child),
-	.so-button-group--orientation-vertical > .so-menu:not(:first-child) > .so-button {
+	.so-button-group--orientation-vertical
+		> :is(.so-menu, .so-toggle-group):not(:first-child)
+		> .so-button,
+	.so-button-group > .so-toggle-group--orientation-vertical > .so-button:not(:first-child) {
 		border-start-start-radius: 0;
 		border-start-end-radius: 0;
 	}
 
 	.so-button-group--orientation-vertical > .so-button:not(:last-child),
-	.so-button-group--orientation-vertical > .so-menu:not(:last-child) > .so-button {
+	.so-button-group--orientation-vertical
+		> :is(.so-menu, .so-toggle-group):not(:last-child)
+		> .so-button,
+	.so-button-group > .so-toggle-group--orientation-vertical > .so-button:not(:last-child) {
 		border-end-start-radius: 0;
 		border-end-end-radius: 0;
 	}
 
+	/* Keep the shared frame steady when a segment receives keyboard focus. */
+	.so-button-group > .so-button::after,
+	.so-button-group > :is(.so-menu, .so-toggle-group) > .so-button::after {
+		border-color: var(--so-burg-button-border);
+	}
+
+	/* Burg draws the border on the moving face. The next face owns the shared edge. */
+	.so-button-group--orientation-horizontal > .so-button:not(:last-child)::after,
+	.so-button-group--orientation-horizontal
+		> :is(.so-menu, .so-toggle-group):not(:last-child)
+		> .so-button::after,
+	.so-button-group
+		> .so-toggle-group--orientation-horizontal
+		> .so-button:not(:last-child)::after {
+		border-inline-end-width: 0;
+	}
+
+	.so-button-group--orientation-vertical > .so-button:not(:last-child)::after,
+	.so-button-group--orientation-vertical
+		> :is(.so-menu, .so-toggle-group):not(:last-child)
+		> .so-button::after,
+	.so-button-group > .so-toggle-group--orientation-vertical > .so-button:not(:last-child)::after {
+		border-block-end-width: 0;
+	}
+
 	.so-button-group > .so-button:not(:first-child):not(.so-button--view-outlined)::before,
 	.so-button-group
-		> .so-menu:not(:first-child)
-		> .so-button:not(.so-button--view-outlined)::before {
+		> :is(.so-menu, .so-toggle-group):not(:first-child)
+		> .so-button:not(.so-button--view-outlined)::before,
+	.so-button-group
+		> .so-toggle-group
+		> .so-button:not(:first-child, .so-button--view-outlined)::before {
 		content: '';
 		background-color: color-mix(in srgb, currentColor 22%, transparent);
 	}

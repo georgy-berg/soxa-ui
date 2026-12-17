@@ -2,6 +2,7 @@ import { it, expect, onTestFinished } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { userEvent } from 'vitest/browser'
 import { Button, ToggleButton, ToggleGroup } from '@soxa-ui/vue'
+import { find } from './colors'
 import { render } from './render'
 import '@soxa-ui/theme-oren'
 
@@ -254,10 +255,10 @@ for (const theme of ['oren', 'oren-dark']) {
 	}
 }
 
-it('keeps default segments quiet and gives a pressed segment a visible fill', async () => {
+it('matches the default Button fill and keeps a pressed segment visible', async () => {
 	await show()
 	const idle = getComputedStyle(button(0)).backgroundColor
-	expect(idle).toBe('rgba(0, 0, 0, 0)')
+	expect(idle).toBe(getComputedStyle(find('#before')).backgroundColor)
 	button(0).focus()
 	await userEvent.keyboard(' ')
 	await expect.poll(() => button(0).getAttribute('aria-pressed')).toBe('true')

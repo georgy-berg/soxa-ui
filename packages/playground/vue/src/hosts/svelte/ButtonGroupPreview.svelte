@@ -1,18 +1,13 @@
 <script lang="ts">
-	import { RUN_ACTIONS } from '@soxa-ui/playground-shared'
+	import { RUN_ACTIONS, type PRIMARY_RUN } from '@soxa-ui/playground-shared'
 	import { ButtonGroup, MenuButton } from '@soxa-ui/svelte'
 	import type { TPreviewProps } from './previews'
 
-	const bind: TPreviewProps = $props()
+	const { run, ...bind }: TPreviewProps & { run?: typeof PRIMARY_RUN } = $props()
 </script>
 
 <ButtonGroup {...bind}>
-	<ButtonGroup.Item type="button" text="Запустить" />
-	<ButtonGroup.Item type="button" text="↻" aria_label="Перезапустить" view="outlined" />
-	<MenuButton
-		aria_label="Варианты запуска"
-		items={RUN_ACTIONS}
-		placement="bottom-end"
-		view="outlined"
-	/>
+	<ButtonGroup.Item type="button" text="Запустить" {...run} />
+	<ButtonGroup.Item type="button" text="↻" aria_label="Перезапустить" />
+	<MenuButton aria_label="Варианты запуска" items={RUN_ACTIONS} placement="bottom-end" />
 </ButtonGroup>

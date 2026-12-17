@@ -10,6 +10,8 @@ import A11yInvalidTextarea from './A11yInvalidTextarea.svelte'
 import A11yInvalidDateInput from './A11yInvalidDateInput.svelte'
 import A11yInvalidDatePicker from './A11yInvalidDatePicker.svelte'
 import ButtonSlotIcons from './ButtonSlotIcons.svelte'
+import ButtonGroupPrimary from './ButtonGroupPrimary.svelte'
+import ButtonGroupToggles from './ButtonGroupToggles.svelte'
 import ButtonSlotLabels from './ButtonSlotLabels.svelte'
 import LabelCheckBox from './LabelCheckBox.svelte'
 import LabelRadio from './LabelRadio.svelte'
@@ -26,6 +28,8 @@ import type { TPreview } from './previews'
  * именами.
  */
 export const FIXTURES: Record<string, TPreview> = {
+	'button-group-primary': ButtonGroupPrimary,
+	'button-group-toggles': ButtonGroupToggles,
 	'list-box-separators': ListBoxSeparators,
 	'select-separators': SelectSeparators,
 	'alert-dialog-footer': AlertDialogFooter,

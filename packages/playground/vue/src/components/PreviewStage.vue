@@ -22,6 +22,7 @@ const props = defineProps<{
 	host: IPreviewHost
 	/** Идентификатор компонента в реестре — ключ карты превью хоста. */
 	component: string
+	fixture?: string
 	/** Пропсы компонента — целиком, новым объектом на каждую смену. */
 	bind: Readonly<Record<string, unknown>>
 	/** Куда отдать события компонента; нет — хост их не слушает. */
@@ -38,6 +39,7 @@ function mount(): void {
 
 	handle = props.host.mount(node.value, {
 		component: props.component,
+		fixture: props.fixture,
 		props: props.bind,
 		onEvent: props.sink,
 	})
@@ -51,7 +53,7 @@ function unmount(): void {
 onMounted(mount)
 onBeforeUnmount(unmount)
 
-watch([() => props.host, () => props.component, version], () => {
+watch([() => props.host, () => props.component, () => props.fixture, version], () => {
 	unmount()
 	mount()
 })

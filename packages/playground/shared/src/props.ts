@@ -712,7 +712,7 @@ const SPLITTER_PANELS = [
 export const PREVIEW_PROPS: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
 	stepper: { value: 'shipping' },
 	guide: { steps: GUIDE_STEPS, backdrop: 'dim' },
-	'button-group': { aria_label: 'Запуск сборки' },
+	'button-group': { aria_label: 'Запуск сборки', view: 'outlined' },
 	'menu-button': { text: 'Действия' },
 	'toggle-button': { text: 'Жирный' },
 	'toggle-group': {

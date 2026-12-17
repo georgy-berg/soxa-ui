@@ -4,4 +4,4 @@
 '@soxa-ui/theme-burg': patch
 ---
 
-Style horizontal and vertical button groups and menu button triggers. Keep the menu arrow visible when the caption is truncated and centered when the caption is empty.
+Style horizontal and vertical button groups with a single divider between adjacent buttons, including menu triggers. Keep the menu arrow visible when the caption is truncated and centered when the caption is empty.

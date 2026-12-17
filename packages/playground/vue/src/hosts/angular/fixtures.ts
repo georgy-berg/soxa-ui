@@ -5,6 +5,11 @@ import {
 	TBadgeComponent,
 	TAvatarComponent,
 	TButtonComponent,
+	TButtonGroupComponent,
+	TButtonGroupItemComponent,
+	TMenuButtonComponent,
+	TToggleButtonComponent,
+	TToggleGroupComponent,
 	TCheckBoxComponent,
 	TDateInputComponent,
 	TDatePickerComponent,
@@ -37,6 +42,7 @@ import {
 	type Type,
 } from '@angular/core'
 import type { IButton, ILabel } from '@soxa-ui/core'
+import { PRIMARY_RUN, RUN_ACTIONS, RUN_TARGETS } from '@soxa-ui/playground-shared'
 
 import { CopyDirective } from './copy.directive'
 
@@ -426,7 +432,98 @@ class ListBoxSeparators implements TFixture {
 	readonly subjects = viewChildren(TListBoxComponent)
 }
 
+@Component({
+	selector: 'pg-button-group-primary',
+	imports: [
+		TButtonGroupComponent,
+		TButtonGroupItemComponent,
+		TMenuButtonComponent,
+		CopyDirective,
+	],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	host: { style: 'display: contents' },
+	template: `
+		<ng-template pg-copy>
+			<span so-button-group [ctrl]="ctrl()" [view]="view()" [aria_label]="aria_label()">
+				<button
+					so-button-group-item
+					type="button"
+					text="Запустить"
+					[view]="run.view"
+					[variant]="run.variant"
+				></button>
+				<button
+					so-button-group-item
+					type="button"
+					text="↻"
+					aria_label="Перезапустить"
+				></button>
+				<span
+					so-menu-button
+					aria_label="Варианты запуска"
+					[items]="actions"
+					placement="bottom-end"
+				></span>
+			</span>
+		</ng-template>
+	`,
+})
+class ButtonGroupPrimary implements TFixture {
+	readonly run = PRIMARY_RUN
+	readonly actions = RUN_ACTIONS
+	readonly ctrl = input<TButtonGroupComponent['ctrl']>()
+	readonly view = input<TButtonGroupComponent['view']>()
+	readonly aria_label = input<TButtonGroupComponent['aria_label']>()
+	readonly copy = viewChild.required(CopyDirective)
+	readonly subjects = viewChildren(TButtonGroupComponent)
+}
+
+@Component({
+	selector: 'pg-button-group-toggles',
+	imports: [
+		TButtonGroupComponent,
+		TButtonGroupItemComponent,
+		TToggleButtonComponent,
+		TToggleGroupComponent,
+		TMenuButtonComponent,
+		CopyDirective,
+	],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	host: { style: 'display: contents' },
+	template: `
+		<ng-template pg-copy>
+			<span so-button-group [ctrl]="ctrl()" [view]="view()" [aria_label]="aria_label()">
+				<button so-button-group-item type="button" text="Запустить"></button>
+				<button so-toggle-button text="Авто" view="outlined"></button>
+				<span
+					so-toggle-group
+					aria_label="Среда запуска"
+					view="plain"
+					[items]="targets"
+				></span>
+				<span
+					so-menu-button
+					aria_label="Варианты запуска"
+					[items]="actions"
+					placement="bottom-end"
+				></span>
+			</span>
+		</ng-template>
+	`,
+})
+class ButtonGroupToggles implements TFixture {
+	readonly targets = RUN_TARGETS
+	readonly actions = RUN_ACTIONS
+	readonly ctrl = input<TButtonGroupComponent['ctrl']>()
+	readonly view = input<TButtonGroupComponent['view']>()
+	readonly aria_label = input<TButtonGroupComponent['aria_label']>()
+	readonly copy = viewChild.required(CopyDirective)
+	readonly subjects = viewChildren(TButtonGroupComponent)
+}
+
 export const FIXTURES: Record<string, Type<TFixture>> = {
+	'button-group-primary': ButtonGroupPrimary,
+	'button-group-toggles': ButtonGroupToggles,
 	'select-separators': SelectSeparators,
 	'list-box-separators': ListBoxSeparators,
 	'alert-dialog-footer': AlertDialogFooter,

@@ -1,5 +1,14 @@
 # @soxa-ui/setup
 
+## 1.4.1
+
+### Patch Changes
+
+- 6160290: Add ButtonGroup and ButtonGroup.Item for independent actions and MenuButton for action menus with a built-in accessible trigger. Group items and menu triggers inherit the group's view unless they specify their own. The trigger uses the registered `arrowDown` icon in the button's trailing slot.
+- Updated dependencies [6160290]
+  - @soxa-ui/core@1.4.1
+  - @soxa-ui/plugins@1.4.1
+
 ## 1.4.0
 
 ### Minor Changes

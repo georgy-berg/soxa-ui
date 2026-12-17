@@ -1,6 +1,6 @@
 {
   "name": "@soxa-ui/plugins",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Плагины поведения в рантайме, ставятся в TPluginBundle: DOM, фокус, клавиатура, оверлей",
   "keywords": [
     "soxa",
@@ -36,7 +36,7 @@
     "dist"
   ],
   "dependencies": {
-    "@soxa-ui/core": "1.4.0"
+    "@soxa-ui/core": "1.4.1"
   },
   "scripts": {
     "build": "vite build -c vite.lib.config.ts && tsc -p tsconfig.build.json",

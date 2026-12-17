@@ -53,7 +53,7 @@ export const MENU_CONTENT_SLOTS = {
 		description:
 			'Пункты подменю разметкой вместо его items. Пусто — подменю рисует свои пункты из данных',
 	},
-}
+} as const
 
 export const MenuDescriptor = defineDescriptor(() =>
 	defineComponent({

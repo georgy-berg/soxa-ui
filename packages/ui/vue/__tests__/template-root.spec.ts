@@ -18,8 +18,9 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { readFileSync, readdirSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
+import { readdirSync } from 'node:fs'
+import { resolve, sep } from 'node:path'
+import { templateSource } from './template-source'
 import { compileTemplate, parse, type SFCTemplateCompileResults } from 'vue/compiler-sfc'
 
 /** `PatchFlags.DEV_ROOT_FRAGMENT` из `@vue/shared`: во фрагменте, кроме комментариев, один узел. */
@@ -68,7 +69,7 @@ const templates = readdirSync(COMPONENTS, { recursive: true, encoding: 'utf8' })
 
 describe('корень шаблона компонента — один узел и с комментариями', () => {
 	it.each(templates)('%s', (file) => {
-		const { descriptor } = parse(readFileSync(join(COMPONENTS, file), 'utf8'), {
+		const { descriptor } = parse(templateSource(COMPONENTS, file), {
 			filename: file,
 		})
 

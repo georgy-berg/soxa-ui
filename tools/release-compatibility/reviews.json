@@ -666,7 +666,6 @@
       "665654b91b1c009559ddb1045d75090dd996e3d8f2e097e282e032f72581511e",
       "66a445259f7c27f7bd3f43964e2f1cac39e449af6288b6e324b983d5addf5126",
       "7788f579bf65453fb777f9d685c28f61f1a9f4c59343cf6ba25338aee3838b4e",
-      "77cd999f7b6a106a29ef081d52ca5a782314c2f220d79654ec951a654e94e3f8",
       "7b6497241527f4a923a61e6363c980b68c491ae331955a385742112d94ebe089",
       "7c2d605720b96886fc74124e71f42a2f848c64371694b12adf3e06ed493cd53a",
       "855a2d44b3bf6ccddfedafcea4bff3d0db6a2c35875dfc8434c1301d24cc1114",
@@ -700,7 +699,6 @@
       "c3b4644c4a6be5b666836a099f6ee0ef673262956e27c7563cd12e47bd372f64",
       "c3c96d9ebe9c70aa2a596c6cce3a135a8a2d1aff39e92ae980d08019333bbba2",
       "c62ca31303700dd2208c26902a574c3cc32f830490bb52b71cec982a32eda106",
-      "c71188466d8322748ced078d0b5a60eb069b19b339133dc234f9632f73e35279",
       "c88084854346aea9ed0e5910f9b4a22d6c46306c3957713a3f3736d6ed10ac8a",
       "c8a16df3d7ac20ecfe5b80fd0ecee7131fa2cc137766b6540b9e967582507157",
       "c8cb2702e5ee51a694c4f7834a0cdfcc93862abe62471aa5bacad1477122d081",
@@ -823,7 +821,6 @@
       "ca4aaa4146028031252b0f98559c6f2519b5b3987f05e83b6ab1e6811f1ecc45",
       "cb4af025adc3b90aa31c5e0ef073b2bfbdf4cffd9cd83bc6ea3676e3f77de755",
       "d062d7f3a2053f4848f507c8a97fea907d8aaabd8edb6b8356d85044d0b3f131",
-      "d1a790d58e40aa744d7e5c586932b9aa600fafb3d4783ce40bf1fbeae0ea306c",
       "d2de2ae78ea60a24ef17dcabe53a98ffa148ec887cade86e638f365894744336",
       "d49ce6d0106bb7ee253689d04d42bd7805c365cb8c370f52d35b8c5b2210be59",
       "da8a603fa3fc04be3f38c3e9a9737a501d42b4e7c1e5563f6cfe2a3aebb8c85c",
@@ -910,7 +907,6 @@
       "c1d34f6b96ac5204ac9a0e8a0d7d679a7cb45ad520057cc3e3a9e9416376b4f1",
       "c4a2cbb5ea4483ca6f77fe4b64cb3a68ff9c314007f703eb4b9d895e771a32da",
       "c77fd52a46908cd2cbbd9470cf55c11c4cac3fd8649db00c9e1e9a71e363d812",
-      "c9045be7426a3022e54c66f34fd6e11119d4d5daa98bdc246c6f9a96d35ff532",
       "cc8ca2ef87a0e91abce4ab2f5d3ec816e99e65a4b23b64523b317297a16f5411",
       "d3844c2b379a4b92b95ca1a68450b7b17ad9ceacf28f037e73bfba25c3c610a6",
       "d4b2df4246742bd5f2c4e1900eb984ef74f0ebbb31f792898ae488fbe7f09efa",
@@ -944,7 +940,6 @@
     "guide": "docs/upgrade/adapter-lifecycle.md",
     "changes": [
       "01276890ffa0ac2158bd1caed325e36638271b9c55eda0f00ea02fe331ee92cb",
-      "0303f8d76e21d7f9f4e079a8a79048a2ccb6a2ec22d4de3ba94d3531ae17e07e",
       "119388ea145df7d8cff2af9af916796fbca15ef67dd6d00cc7b8b032de695374",
       "11a3e7bdf9add11b127a143168d33bfaa97b786b4b2e24c21340c1d6bc12bb48",
       "368eadbf08ce77cf5dc98ad7cd100ec4d9b456fb39f92c0c06c6bb8064a42f5c",
@@ -956,11 +951,9 @@
       "9c211124aeac4c4f275aac11497d37cfcbcb3d07b9e70aae64f4e485dfc1e3e3",
       "9f887a0d9a579f097a4c31015df43e5aabbc7be78f10ebde3ea7c62679a02511",
       "a68a7143aa6dd36445968a77f28048c0b54089b18437a00d3821b4ed69775065",
-      "c6dc14ecabacf614a80223bb6e6c561a6eb3cea683b44fb1f9f13bb310647b08",
       "d2288fd8d7d4202c0e2531e447b7d871f036f92e044fd7decb262da0e588128a",
       "dd77e1977a7a615fb18d4c09da66f0bb198d64bebcc7748a8a8bae6da543d25c",
-      "ef154e9bd06c631d7c58a50800390bb7db7e3d05fdd92c564f30de564c70eeac",
-      "f25d54f1157d6d8f0ee7f807f7d9cf3c5c13d9547bf7b8aa2c60ab406d4b35b9"
+      "ef154e9bd06c631d7c58a50800390bb7db7e3d05fdd92c564f30de564c70eeac"
     ]
   },
   {
@@ -974,5 +967,78 @@
       "0c2e18bf99533360f6700c223cfc6199c4c234fa7b43fa6b7ab150385b103108",
       "6a2d42080dbfbbdd97b05698248cc13cdc24cc3f624cf297ff780499ab695745"
     ]
+  },
+  {
+    "id": "menu-controller-defaults",
+    "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
+    "impact": "compatible",
+    "reason": "TMenu and IMenu default to the existing menu props and events. The controller option stays optional. Breadcrumbs declarations spell out those same defaults on the overflow menu. The protected event sink forwards the same menu events.",
+    "guide": "docs/upgrade/button-group.md",
+    "changes": [
+      "a66eff3efbbd0298d144f74e5e562e959d47f538b726dcbfcb685961ab25d573",
+      "e2d5019299393de45dae82e4170da264f5b8f434622241f6ee112e272b024eb2",
+      "2fd032b28edc443b3b7796e0863223d91e07b6321c101e693a98c25a64d691c0",
+      "b8a522b2525253c535e7d2f90d7b031609d872923913805e287b8033afa53489",
+      "f827cbe815a55bdbcb4a0195f9c00b96f3205667f0d7b60699b6ea296e213828",
+      "bf9ead299071d34283573344e00dacfbda3e54f223a9235f8d51af2ce6c5f7ff"
+    ]
+  },
+  {
+    "id": "aria-attribute-target",
+    "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
+    "impact": "compatible",
+    "reason": "The optional target callback directs accessible names to a specific part. Omitting it keeps the original component ARIA set and role behavior.",
+    "guide": "docs/upgrade/button-group.md",
+    "changes": ["31ebde2c4c45ee58fc9a0963612d94f9f8e6b6d2a4c54f3857796e9a0c335797"]
+  },
+  {
+    "id": "menu-renderer-trigger",
+    "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
+    "impact": "compatible",
+    "reason": "React and Solid accept the original two arguments and an optional trigger renderer. Svelte accepts the original props and binding with an optional trigger button. The additional binding types cover MenuButton without narrowing any existing calls.",
+    "guide": "docs/upgrade/button-group.md",
+    "changes": [
+      "f88a3aee55caeed27cfcd154b51d4394c44124325018031a6962f43f5099e534",
+      "232198d1b277c6bbc972eee70784c3653842a864c9717379c73ac52c8fcdc1f1",
+      "257ca16f2f56c525a3728d1e48e8d1f3236d923ba3de8066b1ef58939bbe539b"
+    ]
+  },
+  {
+    "id": "menu-adapter-bindings",
+    "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
+    "impact": "compatible",
+    "reason": "The setup functions keep their inputs. Their declarations expand the default menu arguments and reference the binding types at their defining modules. Vue exposes an undefined triggerButton on ordinary menus, preserving the trigger slot. Menu and Breadcrumbs include the corresponding internal component types.",
+    "guide": "docs/upgrade/button-group.md",
+    "changes": [
+      "f0cdf209ce74338027d5f4945c7cc0f6434c53905bcd541500019f8ffd2c497e",
+      "941c769c239066fe7f535669145c6d38cf9b9f29529869d7e02ed27e79e5fc77",
+      "11710c80dbf5049329edf7ccb6a374e761dec3cf0375f1406fe7cc0fdd8a03cb",
+      "a1d7ae008c7de3c3043fbb7490c9def24e4e6d18280b4c4894d9dc9f7a760325",
+      "deb94083b3eaafb0ffe186b467b68a72f05ddbedc8c000bbd59accf8cb0937c3",
+      "2b10f06f2b47abf8843ac75b2cf1e25882f228882c85ba274619287acb6e9ebd",
+      "358359cb06e8d02d8e30eebe1d6ae65b4606c1ee23d400b2b769d562de01e726",
+      "e7c576dd1269f3efa7c16d4d2561ed53978e71e35f651f8eae9c0e7e5551ebac"
+    ]
+  },
+  {
+    "id": "grouped-button-theme-maps",
+    "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
+    "impact": "compatible",
+    "reason": "Both themes add button-group and menu-button keys to the view and variant maps. Existing component keys and their allowed values are unchanged.",
+    "guide": "docs/upgrade/button-group.md",
+    "changes": [
+      "d25dbae22ff5a956073f1c17b008f367f268e4678b9d057b79861a1068364a7c",
+      "8ae7fca1402de1bc5ccede4b6c46006ef207d041bfe70728ff41844362c328e7",
+      "701f9e176f003f1ee8d83c220f52d105c9d58d5b18de1b3d70755c0b7999f192",
+      "74778d762fa5ed164c2c9ca338a6ac7a91b20377807214ef5bc49900e40b3dd7"
+    ]
+  },
+  {
+    "id": "react-tabs-inferred-bindings",
+    "baseline": "86bfd79a5e23376fba027f8b3ee30dc1e5c66e0220316761c8512f37a6a5e370",
+    "impact": "compatible",
+    "reason": "The emitted binding references the elevator layer and root source directly. Moving the optional initial field within the state intersection preserves the same field types and call signature.",
+    "guide": "docs/upgrade/adapter-lifecycle.md",
+    "changes": ["6267769013fef13573ff3d9095b48ba38e531ff5b0edf982d3c600c7454d6b60"]
   }
 ]

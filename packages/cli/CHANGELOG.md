@@ -1,5 +1,11 @@
 # @soxa-ui/cli
 
+## 0.0.3
+
+### Patch Changes
+
+- 6160290: Add ButtonGroup, ButtonGroupItem and MenuButton templates for all six adapters.
+
 ## 0.0.2
 
 ### Patch Changes

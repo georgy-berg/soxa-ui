@@ -1,6 +1,6 @@
 {
   "name": "@soxa-ui/cli",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Copy editable Soxa UI component templates into an existing project",
   "type": "module",
   "license": "MIT",

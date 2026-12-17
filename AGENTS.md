@@ -50,6 +50,126 @@ See `tools/agent-flow/README.md` for credentials, setup, and the CLI fallback.
   Необходимость переходного периода и его форму решает владелец вместе с
   конкретной ломающей правкой.
 
+## Code layout and logical blocks (critical)
+
+Use Soxa UI's `TClasses` as the style reference for new and changed code,
+tests and examples. The excerpts below show the pattern for any checkout.
+Follow the local EditorConfig and Prettier settings. Preserve behavior,
+template whitespace and the surrounding code's structure.
+
+- Give each step one purpose. Use one blank line when the purpose changes.
+  Typical boundaries include reading state, rejecting a no-op, taking a
+  snapshot, applying a change, notifying listeners and returning the result.
+  Keep the existing execution order. Skip steps the operation does not need.
+- Keep related declarations, option defaults, assignments and assertions
+  together. A short write and its immediate notification can form one step.
+  Separate independent conditions, listener setup and cleanup, and test setup, action
+  and assertions. Avoid a blank line after every statement.
+- Group related fields with their JSDoc. Leave one blank line between methods,
+  accessors and standalone functions. Keep a comment with the code it explains.
+
+In `add`, the snapshot stands alone between the guard and the branches that
+use it. The inline comment explains why the order matters. In a short
+setter like `setBase`, keep the snapshot, assignment and immediate notification
+together between the guard and the final `return this`.
+
+```ts
+/**
+ * Adds each static class once. Dynamic entries can repeat.
+ * Subscribers receive the previous list only when an entry is added.
+ *
+ * @param withBase — Set to `false` for a complete class name. Ignored for functions.
+ */
+add(entry: TClassEntry, withBase = true): this {
+    // Reading the list evaluates every dynamic entry, so skip it for duplicates.
+    if (typeof entry === 'string' && this.has(entry, withBase)) return this
+
+    const oldValue = this.toArray()
+
+    if (typeof entry === 'function') {
+        if (this._dynamics) this._dynamics.push(entry)
+        else this._dynamics = [entry]
+
+        this._notify(oldValue)
+    } else if (this._addStatic(this.resolve(entry, { withBase }))) {
+        this._notify(oldValue)
+    }
+
+    return this
+}
+```
+
+## Comments and JSDoc (critical)
+
+Write new and edited comments and JSDoc in English. Translate a touched
+comment block in full. Leave unrelated comments alone.
+
+- Start class JSDoc with its responsibility. Use a separate paragraph for
+  shared invariants, ownership, lifecycle or a verified design constraint.
+  Document a field or accessor in one line when it carries a useful guarantee,
+  e.g. `/** The base class always comes first in the rendered list. */`
+- Describe what a caller can rely on, including defaults, no-op cases,
+  ordering, side effects and limits. Give private helpers the same treatment
+  when their contract is subtle. Omit boilerplate on obvious wiring.
+- Use `@param` for meaningful inputs and nested options, and `@returns` for
+  result semantics such as order, fallback or absence. Skip tags that only
+  repeat TypeScript types. Keep required domain-specific documentation.
+- Place `//` immediately above a non-obvious decision to explain why it matters.
+  Explain framework or accessibility constraints where they affect the code.
+  Avoid narrating statements, repeating JSDoc or inventing a rationale.
+
+In `resolve`, the two defaults belong together. Computing the class and
+formatting the result are separate steps.
+
+```ts
+/**
+ * Resolves a suffix or a complete class name.
+ *
+ * @param entry — A suffix such as `--small` or a complete class name.
+ * @param options.withBase — Set to `false` for a complete name. Defaults to `true`.
+ * @param options.point — Add a leading dot when `true`. Defaults to `false`.
+ * @returns For base `so-button` and suffix `--small`, `so-button--small`
+ * or `.so-button--small` when `point` is enabled.
+ */
+resolve(entry: string, options?: { withBase?: boolean; point?: boolean }): string {
+    const withBase = options?.withBase ?? true
+    const point = options?.point ?? false
+
+    const cls = withBase ? `${this._base}${entry}` : entry
+
+    return point ? `.${cls}` : cls
+}
+```
+
+After formatting, read the changed lines manually. Check that blank lines
+mark real transitions, related lines stay together and every explanation
+matches the implementation. Include these rules in delegated instructions
+and review the resulting diff against them.
+
+### Soxa UI examples
+
+See [TClasses](packages/core/src/common/classes/classes.ts) for the full model.
+For cancellable events, separate the guard, notification, cancellation check
+and accepted update.
+
+```ts
+if (value === this._value) return
+
+const event = new TChangeEvent(value, this._value)
+this.events.emit('change:value:before', event)
+
+if (event.defaultPrevented) return
+
+this._value = event.value
+this.events.emit('change:value', { newValue: event.value, oldValue: event.oldValue })
+```
+
+In Badge, explain why the wrapper stays neutral.
+
+```ts
+// Keep image semantics on the indicator so the interactive anchor stays accessible.
+```
+
 ## Commands
 
 ```bash
@@ -352,57 +472,6 @@ README) правило тоже не затрагивает.
 Если правильное решение выходит за рамки задачи — **не делать половину молча**.
 Сказать, что упёрлись, и получить решение: сузить задачу или расширить. Тихо
 поставленный костыль хуже и невыполненной задачи, и прямого отказа.
-
-## Code layout and logical blocks (critical)
-
-Follow nearby code and the repository's EditorConfig/Prettier settings. Separate
-meaningful steps with blank lines: reading state, guard checks, preparing and
-emitting cancellable events, state mutation, binding/unbinding listeners, and
-cleanup. Separate methods and accessors, but keep closely related declarations,
-assignments and assertions together; do not add a blank line after every statement.
-
-For example, keep the guard, cancellable notification and accepted update distinct:
-
-```ts
-if (value === this._value) return
-
-const event = new TChangeEvent(value, this._value)
-this.events.emit('change:value:before', event)
-
-if (event.defaultPrevented) return
-
-this._value = event.value
-this.events.emit('change:value', { newValue: event.value, oldValue: event.oldValue })
-```
-
-Apply this to implementation, tests and examples. Prettier does not establish
-logical boundaries: review readability manually before committing, and carry this
-requirement into delegated work and the review of its result.
-
-## Comments and JSDoc (critical)
-
-Aim for moderate comment density in new or modified code. Use the cleaned
-[Button model](packages/core/src/components/custom/button/button.class.ts) and
-[descriptor](packages/setup/content/descriptors/components/button.descriptor.ts)
-as references: explain meaningful decisions, not every line or method.
-
-Add concise comments for non-obvious reasons, invariants, lifecycle/ownership
-constraints, framework or accessibility pitfalls, and choices whose rationale
-would otherwise be lost. Use short JSDoc for classes, functions and public
-contracts when it adds useful purpose, behavior, limits or side effects beyond
-the name and TypeScript signature; do not require it on every symbol.
-
-For example, a Badge note should explain why the wrapper stays neutral:
-
-```ts
-// Keep image semantics on the indicator so the interactive anchor stays accessible.
-```
-
-Keep straightforward getters, setters and standard adapter wiring uncluttered.
-Avoid restating code or types, long block-by-block narration, duplicate explanations
-across layers, and invented historical rationale; link to the authoritative rule
-when needed. Follow the English-comment rule and update affected explanations
-with the code. Include this balance in delegated instructions and manual review.
 
 ## Layer boundaries (critical)
 

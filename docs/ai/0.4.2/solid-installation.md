@@ -6,7 +6,7 @@ contain complete package.json and tsconfig.json files. Use Node 24+, run npm
 install, npm run check and npm run build. For SolidStart run npm start after the
 build; for Vite run npm run dev. Keep the generated package lock.
 
-The recipes pin Solid 1.9.17, Vite 8.3.5, vite-plugin-solid 2.11.16 and TypeScript
+The recipes pin Solid 1.9.17, Vite 8.3.7, vite-plugin-solid 2.11.16 and TypeScript
 6.0.3. SolidStart additionally pins @solidjs/start 2.2.3, @solidjs/router 0.16.1 and
 Nitro 3.0.261103-rc. These are tested combinations, not minimum support claims.
 Component packages are pinned to 0.4.2; independent Base/Oren themes use 0.4.1;

@@ -3,8 +3,8 @@
 Retrieve the files attached to this record, preserving paths. Copy examples/webc
 to a new directory outside any Soxa workspace. With Node 24+, run npm install,
 npm run check and npm run build; npm run dev serves development. Keep the lock.
-The checked stack is TypeScript 6.0.3 and Vite 8.3.5; these are tested versions,
-not a minimum-support claim. All included Soxa packages are pinned to 0.3.0.
+The recipe pins TypeScript 6.0.3 and Vite 8.3.7. These versions do not
+set the minimum supported versions. All included Soxa packages are pinned to 0.3.0.
 Oren and Material are independently versioned packages pinned here to 0.3.0.
 
 The example imports the root of @soxa-ui/webc, registering all elements. For a

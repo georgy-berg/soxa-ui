@@ -13,10 +13,8 @@ render it in Vue, React, Angular, Svelte, Solid and Web Components.**
 [![npm](https://img.shields.io/npm/v/@soxa-ui/core?label=npm)](https://www.npmjs.com/org/soxa-ui)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Soxa UI 1.4.0** provides stable setup and presentation layers for 80
-> components and parts across all six adapters, including PinInput. Collection
-> authors can install adapter-context extensions through the shared collection
-> setup option.
+> **Soxa UI 1.4.1** adds ButtonGroup and MenuButton across all six adapters.
+> Combine independent actions and an action menu in one group, or use MenuButton on its own.
 > Sidebar, Tree, Guide, Stepper, Splitter and FileUpload are included across all six adapters.
 > Every released component in [the component table](#components) is available in all six adapters:
 > Vue, React, Angular, Svelte, Solid and Web Components. The public API has been frozen since the first beta;
@@ -102,9 +100,9 @@ dependency on that same version. A theme and an icon pack have versions of their
 the range of library versions they work with, which npm checks on install. Then plug in the theme
 and the icons at the application entry point, as shown below.
 
-The stable release includes component packages at `1.4.0`, Theme Base `0.8.1`,
-Oren `0.8.2`, Burg `0.5.1` and both icon packs at `0.3.6`. See the
-[1.4.0 upgrade guide](docs/upgrade/1.4.0.md).
+The stable release includes component packages at `1.4.1`, Theme Base `0.8.2`,
+Oren `0.8.3`, Burg `0.5.2` and both icon packs at `0.3.6`. See the
+[1.4.1 upgrade guide](docs/upgrade/1.4.1.md).
 
 ## Add components with the CLI
 
@@ -324,6 +322,7 @@ release that includes the component in at least one adapter. `0.3.0` is the firs
 | Component       | What it is                                                                                                    | Frameworks | Release |
 | --------------- | ------------------------------------------------------------------------------------------------------------- | ---------- | ------- |
 | Button          | Button: text, icons in slots, four views                                                                      | *          | 0.3.0   |
+| ButtonGroup     | Independent actions in a row or column with shared settings                                                   | *          | 1.4.1   |
 | Input           | Text field with slots for icons and buttons                                                                   | *          | 0.3.0   |
 | NumberInput     | Number field in the locale's format: step and bounds, arrow keys, − and + buttons with hold                   | *          | 0.3.0   |
 | PinInput        | Positional PIN and verification code input with masks and OTP autocomplete                                    | *          | 1.3.0   |
@@ -358,6 +357,7 @@ release that includes the component in at least one adapter. `0.3.0` is the firs
 | Virtual         | Window for long lists: ListBox and Table inside render only the visible items                                 | *          | 0.3.0   |
 | Pagination      | Page navigation with a picker for hidden pages, previous and next, first and last                             | *          | 0.3.0   |
 | Menu            | Action menu at a button or on right click: submenus, checkbox and radio items                                 | *          | 0.3.0   |
+| MenuButton      | Built-in button trigger for an action menu                                                                    | *          | 1.4.1   |
 | Textarea        | Multi-line text field that grows with its content                                                             | *          | 0.3.0   |
 | Field           | Field wrapper: description, error message and invalid state linked to the control                             | *          | 0.3.0   |
 | Alert           | Inline message with composable content, optional actions and localized dismissal                              | *          | 0.4.0   |

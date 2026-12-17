@@ -73,7 +73,7 @@ async function add(component, option) {
 		throw new Error(`"${component}" is available for ${Object.keys(adapters).join(', ')}.`)
 	}
 
-	await checkAdapterVersion(framework)
+	await checkAdapterVersion(framework, id)
 	const config = await readConfig(framework)
 	const { filename, contents } = await renderComponent(id, framework, config)
 	const directory = await ensureDirectory(config.directoryParts)

@@ -2,7 +2,7 @@
 
 Я разрабатываю Soxa UI полтора года. На неё ушло столько времени и денег, что иногда я всерьёз думаю, что она нахуй никому не нужна. Я пока не знаю, сколько людей выберут её для своего проекта. Зато могу разобрать несколько решений, на которые ушло это время и которые можно проверить по исходникам. Одно из них начинается с простого вопроса. Если закрыть активную вкладку с клавиатуры, какая вкладка должна стать активной и куда уйдёт фокус? Когда один и тот же компонент живёт в Vue, React, Angular, Svelte, Solid и Web Components, ответ быстро перестаёт быть делом одного обработчика `keydown`.
 
-*[Здесь место для авторской истории. Что побудило начать проект, как менялся его замысел и какой момент заставил пойти дальше Vue.]*
+_[Здесь место для авторской истории. Что побудило начать проект, как менялся его замысел и какой момент заставил пойти дальше Vue.]_
 
 ## Одна клавиша в шести реализациях
 
@@ -33,7 +33,7 @@ const dialog = new TDialog()
 const saving = ref(false)
 const failed = ref(false)
 
-dialog.events.on('close:before', event => {
+dialog.events.on('close:before', (event) => {
   if (saving.value) event.preventDefault()
 })
 
@@ -90,7 +90,7 @@ const engine = createEngineTabs({ owner: tabs, items: [first, middle, last] })
 engine.extensions.activation.activate(middle)
 engine.extensions.tabs.closeTab(middle)
 
-console.log(engine.extensions.batch.items.map(item => item.value)) // ['a', 'c']
+console.log(engine.extensions.batch.items.map((item) => item.value)) // ['a', 'c']
 console.log(engine.extensions.activation.activeItem?.value) // 'c'
 ```
 

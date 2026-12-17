@@ -218,3 +218,17 @@ test('does not follow a linked component directory', async (t) => {
 	assert.match(result.stderr, /must be a real directory/)
 	assert.equal(existsSync(join(outside.cwd, 'nested')), false)
 })
+
+test('standalone action components are not Angular parts of Button or Menu', async (t) => {
+	const { run } = await fixture(t, 'angular')
+	const button = run('add', 'button')
+	const menu = run('add', 'menu')
+	assert.equal(button.status, 0, button.stderr)
+	assert.equal(menu.status, 0, menu.stderr)
+	assert.doesNotMatch(button.stdout, /button-group/)
+	const group = run('add', 'button-group')
+	assert.equal(group.status, 0, group.stderr)
+	assert.match(group.stdout, /button-group-item/)
+	assert.doesNotMatch(menu.stdout, /menu-button/)
+	assert.match(menu.stdout, /menu-item/)
+})

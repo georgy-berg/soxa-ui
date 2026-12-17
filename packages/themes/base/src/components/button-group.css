@@ -1,0 +1,40 @@
+/* Independent controls share a row or column. Keep their focus rings above adjoining faces. */
+.so-button-group {
+	display: inline-flex;
+	align-items: stretch;
+	vertical-align: middle;
+	isolation: isolate;
+}
+
+.so-button-group--orientation-vertical {
+	flex-direction: column;
+}
+
+.so-button-group > .so-menu > .so-button {
+	flex: 1;
+}
+
+.so-button-group > :focus-within {
+	z-index: 1;
+}
+
+/* Themes draw the divider on the next button, including a wrapped menu trigger. */
+.so-button-group > .so-button:not(:first-child)::before,
+.so-button-group > .so-menu:not(:first-child) > .so-button::before {
+	position: absolute;
+	pointer-events: none;
+}
+
+.so-button-group--orientation-horizontal > .so-button:not(:first-child)::before,
+.so-button-group--orientation-horizontal > .so-menu:not(:first-child) > .so-button::before {
+	inset-inline-start: 0;
+	inset-block: 0;
+	inline-size: 1px;
+}
+
+.so-button-group--orientation-vertical > .so-button:not(:first-child)::before,
+.so-button-group--orientation-vertical > .so-menu:not(:first-child) > .so-button::before {
+	inset-block-start: 0;
+	inset-inline: 0;
+	block-size: 1px;
+}

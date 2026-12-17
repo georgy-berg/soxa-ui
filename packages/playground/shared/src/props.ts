@@ -218,6 +218,17 @@ const OWN: Record<string, Record<string, string>> = {
 		dot: 'Точка вместо текста или числа',
 		view: 'Заливка или контур',
 	},
+	'button-group': {
+		orientation: 'Направление группы кнопок',
+		view: 'Общий вид кнопок без собственного оформления',
+	},
+	'menu-button': {
+		aria_label: 'Доступное имя кнопки без текста',
+		view: 'Вид кнопки',
+		placement: 'Сторона и выравнивание меню',
+		open: 'Открыто ли меню',
+		groupSeparators: 'Разделители между группами действий',
+	},
 	'toggle-button': {
 		pressed: 'Сохранённое нажатое состояние кнопки',
 		view: 'Оформление кнопки, заданное темой',
@@ -614,6 +625,8 @@ const OPTIONS: Record<string, Record<string, readonly string[]>> = {
 		anchor_placement: FRAME_PLACEMENTS,
 	},
 	button: { view: BUTTON_VIEWS },
+	'button-group': { view: BUTTON_VIEWS, orientation: ORIENTATIONS },
+	'menu-button': { view: BUTTON_VIEWS, placement: MENU_PLACEMENTS },
 	'toggle-button': { view: BUTTON_VIEWS },
 	'toggle-group': {
 		view: BUTTON_VIEWS,
@@ -699,6 +712,8 @@ const SPLITTER_PANELS = [
 export const PREVIEW_PROPS: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
 	stepper: { value: 'shipping' },
 	guide: { steps: GUIDE_STEPS, backdrop: 'dim' },
+	'button-group': { aria_label: 'Запуск сборки' },
+	'menu-button': { text: 'Действия' },
 	'toggle-button': { text: 'Жирный' },
 	'toggle-group': {
 		aria_label: 'Форматирование',
@@ -861,6 +876,7 @@ export const PRESETS: Record<string, Record<string, Record<string, unknown>>> = 
 		// Линия стоит между секциями групп, а у элементов превью групп нет
 		groupSeparators: GROUPED,
 	},
+	'menu-button': { groupSeparators: GROUPED },
 	menu: {
 		// Свойство не трогает ручные `Menu.Separator` пунктов превью: линии,
 		// которые оно ставит и снимает, есть только у секций групп из данных

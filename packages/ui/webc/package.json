@@ -41,6 +41,14 @@
       "types": "./dist/components/accordion/index.d.ts",
       "default": "./dist/components/accordion/index.js"
     },
+    "./button-group": {
+      "types": "./dist/components/button-group/index.d.ts",
+      "default": "./dist/components/button-group/index.js"
+    },
+    "./menu-button": {
+      "types": "./dist/components/menu-button/index.d.ts",
+      "default": "./dist/components/menu-button/index.js"
+    },
     "./button": {
       "types": "./dist/components/button/index.d.ts",
       "default": "./dist/components/button/index.js"

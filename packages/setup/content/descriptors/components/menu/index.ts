@@ -9,6 +9,7 @@ export { MenuRadioGroupDescriptor } from './radio-group.descriptor'
 export { MenuSeparatorDescriptor } from './separator.descriptor'
 export {
 	MenuCollectionDescriptor,
+	MenuButtonCollectionDescriptor,
 	MenuSubmenuCollectionDescriptor,
 	MenuCollectionItemDescriptor,
 	MenuCollectionCheckboxItemDescriptor,

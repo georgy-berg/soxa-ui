@@ -37,7 +37,8 @@
       },
       "angular": {
         "exportName": "TAccordionItemComponent",
-        "selector": "div[so-accordion-item], [so-accordion-item]"
+        "selector": "div[so-accordion-item], [so-accordion-item]",
+        "owner": "accordion"
       },
       "solid": {
         "exportName": "AccordionItem"
@@ -145,7 +146,8 @@
       },
       "angular": {
         "exportName": "TAvatarGroupComponent",
-        "selector": "span[so-avatar-group], [so-avatar-group]"
+        "selector": "span[so-avatar-group], [so-avatar-group]",
+        "owner": "avatar"
       },
       "solid": {
         "exportName": "AvatarGroup"
@@ -226,7 +228,8 @@
       },
       "angular": {
         "exportName": "TBreadcrumbsItemComponent",
-        "selector": "li[so-breadcrumbs-item], [so-breadcrumbs-item]"
+        "selector": "li[so-breadcrumbs-item], [so-breadcrumbs-item]",
+        "owner": "breadcrumbs"
       },
       "solid": {
         "exportName": "BreadcrumbsItem"
@@ -269,6 +272,61 @@
       }
     }
   },
+  "button-group": {
+    "name": "ButtonGroup",
+    "frameworks": {
+      "vue": {
+        "exportName": "ButtonGroup"
+      },
+      "react": {
+        "exportName": "ButtonGroup"
+      },
+      "angular": {
+        "exportName": "TButtonGroupComponent",
+        "selector": "span[so-button-group], [so-button-group]"
+      },
+      "solid": {
+        "exportName": "ButtonGroup"
+      },
+      "svelte": {
+        "exportName": "ButtonGroup"
+      },
+      "webc": {
+        "exportName": "TButtonGroupElement",
+        "selector": "span[is=\"so-button-group\"]",
+        "subpath": "/button-group",
+        "typeName": "TButtonGroupElementProps"
+      }
+    }
+  },
+  "button-group-item": {
+    "name": "ButtonGroupItem",
+    "frameworks": {
+      "vue": {
+        "exportName": "ButtonGroupItem"
+      },
+      "react": {
+        "exportName": "ButtonGroupItem"
+      },
+      "angular": {
+        "exportName": "TButtonGroupItemComponent",
+        "selector": "button[so-button-group-item], [so-button-group-item]",
+        "owner": "button-group"
+      },
+      "solid": {
+        "exportName": "ButtonGroupItem"
+      },
+      "svelte": {
+        "exportName": "ButtonGroupItem"
+      },
+      "webc": {
+        "exportName": "TButtonGroupItemElement",
+        "selector": "button[is=\"so-button-group-item\"]",
+        "subpath": "/button-group",
+        "typeName": "TButtonGroupItemElementProps"
+      }
+    }
+  },
   "calendar": {
     "name": "Calendar",
     "frameworks": {
@@ -307,7 +365,8 @@
       },
       "angular": {
         "exportName": "TCalendarItemComponent",
-        "selector": "td[so-calendar-item], [so-calendar-item]"
+        "selector": "td[so-calendar-item], [so-calendar-item]",
+        "owner": "calendar"
       },
       "solid": {
         "exportName": "CalendarItem"
@@ -784,7 +843,8 @@
       },
       "angular": {
         "exportName": "TListBoxGroupComponent",
-        "selector": "div[so-list-box-group], [so-list-box-group]"
+        "selector": "div[so-list-box-group], [so-list-box-group]",
+        "owner": "list-box"
       },
       "solid": {
         "exportName": "ListBoxGroup"
@@ -811,7 +871,8 @@
       },
       "angular": {
         "exportName": "TListBoxItemComponent",
-        "selector": "div[so-list-box-item], [so-list-box-item]"
+        "selector": "div[so-list-box-item], [so-list-box-item]",
+        "owner": "list-box"
       },
       "solid": {
         "exportName": "ListBoxItem"
@@ -838,7 +899,8 @@
       },
       "angular": {
         "exportName": "TListBoxSeparatorComponent",
-        "selector": "div[so-list-box-separator], [so-list-box-separator]"
+        "selector": "div[so-list-box-separator], [so-list-box-separator]",
+        "owner": "list-box"
       },
       "solid": {
         "exportName": "ListBoxSeparator"
@@ -907,6 +969,33 @@
       }
     }
   },
+  "menu-button": {
+    "name": "MenuButton",
+    "frameworks": {
+      "vue": {
+        "exportName": "MenuButton"
+      },
+      "react": {
+        "exportName": "MenuButton"
+      },
+      "angular": {
+        "exportName": "TMenuButtonComponent",
+        "selector": "span[so-menu-button], [so-menu-button]"
+      },
+      "solid": {
+        "exportName": "MenuButton"
+      },
+      "svelte": {
+        "exportName": "MenuButton"
+      },
+      "webc": {
+        "exportName": "TMenuButtonElement",
+        "selector": "span[is=\"so-menu-button\"]",
+        "subpath": "/menu-button",
+        "typeName": "TMenuButtonElementProps"
+      }
+    }
+  },
   "menu-checkbox-item": {
     "name": "MenuCheckboxItem",
     "frameworks": {
@@ -918,7 +1007,8 @@
       },
       "angular": {
         "exportName": "TMenuCheckboxItemComponent",
-        "selector": "div[so-menu-checkbox-item], [so-menu-checkbox-item]"
+        "selector": "div[so-menu-checkbox-item], [so-menu-checkbox-item]",
+        "owner": "menu"
       },
       "solid": {
         "exportName": "MenuCheckboxItem"
@@ -945,7 +1035,8 @@
       },
       "angular": {
         "exportName": "TMenuGroupComponent",
-        "selector": "div[so-menu-group], [so-menu-group]"
+        "selector": "div[so-menu-group], [so-menu-group]",
+        "owner": "menu"
       },
       "solid": {
         "exportName": "MenuGroup"
@@ -972,7 +1063,8 @@
       },
       "angular": {
         "exportName": "TMenuItemComponent",
-        "selector": "div[so-menu-item], [so-menu-item]"
+        "selector": "div[so-menu-item], [so-menu-item]",
+        "owner": "menu"
       },
       "solid": {
         "exportName": "MenuItem"
@@ -999,7 +1091,8 @@
       },
       "angular": {
         "exportName": "TMenuPopoverItemComponent",
-        "selector": "div[so-menu-popover-item], [so-menu-popover-item]"
+        "selector": "div[so-menu-popover-item], [so-menu-popover-item]",
+        "owner": "menu"
       },
       "solid": {
         "exportName": "MenuPopoverItem"
@@ -1026,7 +1119,8 @@
       },
       "angular": {
         "exportName": "TMenuRadioGroupComponent",
-        "selector": "div[so-menu-radio-group], [so-menu-radio-group]"
+        "selector": "div[so-menu-radio-group], [so-menu-radio-group]",
+        "owner": "menu"
       },
       "solid": {
         "exportName": "MenuRadioGroup"
@@ -1053,7 +1147,8 @@
       },
       "angular": {
         "exportName": "TMenuRadioItemComponent",
-        "selector": "div[so-menu-radio-item], [so-menu-radio-item]"
+        "selector": "div[so-menu-radio-item], [so-menu-radio-item]",
+        "owner": "menu"
       },
       "solid": {
         "exportName": "MenuRadioItem"
@@ -1080,7 +1175,8 @@
       },
       "angular": {
         "exportName": "TMenuSeparatorComponent",
-        "selector": "div[so-menu-separator], [so-menu-separator]"
+        "selector": "div[so-menu-separator], [so-menu-separator]",
+        "owner": "menu"
       },
       "solid": {
         "exportName": "MenuSeparator"
@@ -1107,7 +1203,8 @@
       },
       "angular": {
         "exportName": "TMenuSubmenuComponent",
-        "selector": "div[so-menu-submenu], [so-menu-submenu]"
+        "selector": "div[so-menu-submenu], [so-menu-submenu]",
+        "owner": "menu"
       },
       "solid": {
         "exportName": "MenuSubmenu"
@@ -1323,7 +1420,8 @@
       },
       "angular": {
         "exportName": "TRadioGroupItemComponent",
-        "selector": "label[so-radio-group-item], [so-radio-group-item]"
+        "selector": "label[so-radio-group-item], [so-radio-group-item]",
+        "owner": "radio-group"
       },
       "solid": {
         "exportName": "RadioGroupItem"
@@ -1431,7 +1529,8 @@
       },
       "angular": {
         "exportName": "TSelectGroupComponent",
-        "selector": "div[so-select-group], [so-select-group]"
+        "selector": "div[so-select-group], [so-select-group]",
+        "owner": "select"
       },
       "solid": {
         "exportName": "SelectGroup"
@@ -1458,7 +1557,8 @@
       },
       "angular": {
         "exportName": "TSelectItemComponent",
-        "selector": "div[so-select-item], [so-select-item]"
+        "selector": "div[so-select-item], [so-select-item]",
+        "owner": "select"
       },
       "solid": {
         "exportName": "SelectItem"
@@ -1485,7 +1585,8 @@
       },
       "angular": {
         "exportName": "TSelectSeparatorComponent",
-        "selector": "div[so-select-separator], [so-select-separator]"
+        "selector": "div[so-select-separator], [so-select-separator]",
+        "owner": "select"
       },
       "solid": {
         "exportName": "SelectSeparator"
@@ -1566,7 +1667,8 @@
       },
       "angular": {
         "exportName": "TSidebarItemComponent",
-        "selector": "button[so-sidebar-item], [so-sidebar-item]"
+        "selector": "button[so-sidebar-item], [so-sidebar-item]",
+        "owner": "sidebar"
       },
       "solid": {
         "exportName": "SidebarItem"
@@ -1674,7 +1776,8 @@
       },
       "angular": {
         "exportName": "TSplitterHandleComponent",
-        "selector": "[so-splitter-handle]"
+        "selector": "[so-splitter-handle]",
+        "owner": "splitter"
       },
       "solid": {
         "exportName": "SplitterHandle"
@@ -1701,7 +1804,8 @@
       },
       "angular": {
         "exportName": "TSplitterPanelComponent",
-        "selector": "[so-splitter-panel]"
+        "selector": "[so-splitter-panel]",
+        "owner": "splitter"
       },
       "solid": {
         "exportName": "SplitterPanel"
@@ -1755,7 +1859,8 @@
       },
       "angular": {
         "exportName": "TStepperContentComponent",
-        "selector": "div[so-stepper-content], [so-stepper-content]"
+        "selector": "div[so-stepper-content], [so-stepper-content]",
+        "owner": "stepper"
       },
       "solid": {
         "exportName": "StepperContent"
@@ -1782,7 +1887,8 @@
       },
       "angular": {
         "exportName": "TStepperItemComponent",
-        "selector": "li[so-stepper-item], [so-stepper-item]"
+        "selector": "li[so-stepper-item], [so-stepper-item]",
+        "owner": "stepper"
       },
       "solid": {
         "exportName": "StepperItem"
@@ -1863,7 +1969,8 @@
       },
       "angular": {
         "exportName": "TTableColumnComponent",
-        "selector": "th[so-table-column], [so-table-column]"
+        "selector": "th[so-table-column], [so-table-column]",
+        "owner": "table"
       },
       "solid": {
         "exportName": "TableColumn"
@@ -1890,7 +1997,8 @@
       },
       "angular": {
         "exportName": "TTableRowComponent",
-        "selector": "tr[so-table-row], [so-table-row]"
+        "selector": "tr[so-table-row], [so-table-row]",
+        "owner": "table"
       },
       "solid": {
         "exportName": "TableRow"
@@ -1944,7 +2052,8 @@
       },
       "angular": {
         "exportName": "TTabsContentComponent",
-        "selector": "div[so-tabs-content], [so-tabs-content]"
+        "selector": "div[so-tabs-content], [so-tabs-content]",
+        "owner": "tabs"
       },
       "solid": {
         "exportName": "TabsContent"
@@ -1971,7 +2080,8 @@
       },
       "angular": {
         "exportName": "TTabsItemComponent",
-        "selector": "div[so-tabs-item], [so-tabs-item]"
+        "selector": "div[so-tabs-item], [so-tabs-item]",
+        "owner": "tabs"
       },
       "solid": {
         "exportName": "TabsItem"
@@ -2025,7 +2135,8 @@
       },
       "angular": {
         "exportName": "TTagsItemComponent",
-        "selector": "div[so-tags-item], [so-tags-item]"
+        "selector": "div[so-tags-item], [so-tags-item]",
+        "owner": "tags"
       },
       "solid": {
         "exportName": "TagsItem"
@@ -2160,7 +2271,8 @@
       },
       "angular": {
         "exportName": "TToggleGroupItemComponent",
-        "selector": "button[so-toggle-group-item], [so-toggle-group-item]"
+        "selector": "button[so-toggle-group-item], [so-toggle-group-item]",
+        "owner": "toggle-group"
       },
       "solid": {
         "exportName": "ToggleGroupItem"

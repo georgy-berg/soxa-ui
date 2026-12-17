@@ -1,5 +1,10 @@
-import { ButtonDescriptor } from '@soxa-ui/setup'
-import { createSvelteAdapterContext, useAdapter, type TRootReceiver } from '../../adapter'
+import { ButtonDescriptor, TGroupedButtonExtension } from '@soxa-ui/setup'
+import {
+	createSvelteAdapterContext,
+	useAdapter,
+	useElevator,
+	type TRootReceiver,
+} from '../../adapter'
 import type { ButtonProps } from './base.component'
 
 export type TButtonBinding = Pick<
@@ -8,11 +13,12 @@ export type TButtonBinding = Pick<
 >
 
 export function setupButton(getProps: () => ButtonProps, mountId: string, receive: TRootReceiver) {
+	const elevator = useElevator()
 	const adapter = createSvelteAdapterContext(ButtonDescriptor(), {
 		ctrl: getProps().ctrl,
 		props: getProps(),
 		mountId,
-	})
+	}).use(TGroupedButtonExtension, { elevator })
 
 	return useAdapter(adapter, getProps, receive)
 }

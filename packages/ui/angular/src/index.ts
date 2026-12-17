@@ -421,3 +421,7 @@ export { virtualTemplate as ɵvirtualTemplate } from './generated/authoring-temp
 export { TPinInputSurface as ɵTPinInputSurface } from './generated/pin-input.metadata'
 export { setupPinInput as ɵsetupPinInput } from './components/pin-input/setup.component'
 export { pinInputTemplate as ɵpinInputTemplate } from './generated/authoring-templates'
+
+export { TButtonGroupComponent, TButtonGroupItemComponent } from './components/button-group'
+
+export { TMenuButtonComponent } from './components/menu-button'

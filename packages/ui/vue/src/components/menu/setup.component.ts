@@ -7,6 +7,7 @@ import {
 	type ICollectionAdapterSetupOptions,
 } from '@soxa-ui/setup'
 import {
+	extendBinding,
 	useAdapter,
 	joinBindings,
 	useExpose,
@@ -55,7 +56,7 @@ export function useSetupMenu(
 	const refsCollection = useCollectionAdapter(collectionAdapter, props, emit)
 	const refs = useAdapter(adapter, props, emit)
 
-	return joinBindings(refs, refsCollection)
+	return extendBinding(joinBindings(refs, refsCollection), { triggerButton: undefined })
 }
 
 export default {

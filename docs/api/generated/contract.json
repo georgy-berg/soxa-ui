@@ -244,6 +244,55 @@
       }
     },
     {
+      "id": "button-group-item",
+      "name": "ButtonGroupItem",
+      "contract": "button-group-item",
+      "sources": [
+        {
+          "role": "descriptor",
+          "descriptor": "ButtonGroupItemDescriptor",
+          "source": "packages/setup/content/descriptors/components/button-group.descriptor.ts"
+        }
+      ],
+      "frameworks": {
+        "vue": { "exportName": "ButtonGroupItem" },
+        "react": { "exportName": "ButtonGroupItem" },
+        "angular": {
+          "exportName": "TButtonGroupItemComponent",
+          "selector": "button[so-button-group-item], [so-button-group-item]"
+        },
+        "solid": { "exportName": "ButtonGroupItem" },
+        "svelte": { "exportName": "ButtonGroupItem" },
+        "webc": {
+          "exportName": "TButtonGroupItemElement",
+          "selector": "button[is=\"so-button-group-item\"]"
+        }
+      }
+    },
+    {
+      "id": "button-group",
+      "name": "ButtonGroup",
+      "contract": "button-group",
+      "sources": [
+        {
+          "role": "descriptor",
+          "descriptor": "ButtonGroupDescriptor",
+          "source": "packages/setup/content/descriptors/components/button-group.descriptor.ts"
+        }
+      ],
+      "frameworks": {
+        "vue": { "exportName": "ButtonGroup" },
+        "react": { "exportName": "ButtonGroup" },
+        "angular": {
+          "exportName": "TButtonGroupComponent",
+          "selector": "span[so-button-group], [so-button-group]"
+        },
+        "solid": { "exportName": "ButtonGroup" },
+        "svelte": { "exportName": "ButtonGroup" },
+        "webc": { "exportName": "TButtonGroupElement", "selector": "span[is=\"so-button-group\"]" }
+      }
+    },
+    {
       "id": "calendar-item",
       "name": "CalendarItem",
       "contract": "calendar-item",
@@ -986,6 +1035,34 @@
         "solid": { "exportName": "MenuSubmenu" },
         "svelte": { "exportName": "MenuSubmenu" },
         "webc": { "exportName": "TMenuSubmenuElement" }
+      }
+    },
+    {
+      "id": "menu-button",
+      "name": "MenuButton",
+      "contract": "menu-button",
+      "sources": [
+        {
+          "role": "descriptor",
+          "descriptor": "MenuButtonDescriptor",
+          "source": "packages/setup/content/descriptors/components/menu-button.descriptor.ts"
+        },
+        {
+          "role": "facade",
+          "descriptor": "MenuButtonCollectionDescriptor",
+          "source": "packages/setup/content/descriptors/components/menu/collection.descriptor.ts"
+        }
+      ],
+      "frameworks": {
+        "vue": { "exportName": "MenuButton" },
+        "react": { "exportName": "MenuButton" },
+        "angular": {
+          "exportName": "TMenuButtonComponent",
+          "selector": "span[so-menu-button], [so-menu-button]"
+        },
+        "solid": { "exportName": "MenuButton" },
+        "svelte": { "exportName": "MenuButton" },
+        "webc": { "exportName": "TMenuButtonElement", "selector": "span[is=\"so-menu-button\"]" }
       }
     },
     {
@@ -8434,6 +8511,1137 @@
             "default": { "name": "default", "syntax": "(unnamed slot)" },
             "trailing": { "name": "trailing", "syntax": "slot=\"trailing\"" }
           }
+        }
+      }
+    },
+    "button-group-item": {
+      "source": "packages/setup/content/descriptors/components/button-group.descriptor.ts",
+      "props": [
+        {
+          "name": "ctrl",
+          "canonicalName": "ctrl",
+          "type": "import(\"@soxa-ui/core\").TButtonGroupItem | undefined",
+          "declaredType": "TInstance",
+          "required": false,
+          "description": "Готовый инстанс ядра вместо собранного по пропсам. Только сам объект:\nреактивная обёртка фреймворка ему не нужна — ядро шлёт события само.",
+          "hasDefault": false
+        },
+        {
+          "name": "embedded",
+          "canonicalName": "embedded",
+          "type": "string | undefined",
+          "declaredType": "string",
+          "required": false,
+          "description": "Имя места, если компонент — деталь разметки другого компонента soxa\n(`tags.close`). Ставит разметка библиотеки, а не потребитель: по нему\n`usePlugins` со `scope: 'own'` пропускает вложенный компонент.",
+          "hasDefault": false
+        },
+        {
+          "name": "pluginProps",
+          "canonicalName": "pluginProps",
+          "type": "import(\"@soxa-ui/setup\").TExternalPluginProps | undefined",
+          "declaredType": "TExternalPluginProps",
+          "required": false,
+          "description": "Значения пропсов плагинов, поставленных снаружи (`usePlugins`,\n`bundle.use`), по имени пропа: `{ timer_ms: 500 }`. Типы ключей\nприложение дописывает в `IExternalPluginProps`.",
+          "hasDefault": false
+        },
+        {
+          "name": "rendered",
+          "canonicalName": "rendered",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "description": "Отрисован ли компонент (аналог v-if)",
+          "hasDefault": true,
+          "default": "true"
+        },
+        {
+          "name": "visible",
+          "canonicalName": "visible",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "description": "Виден ли компонент (логическая видимость)",
+          "hasDefault": true,
+          "default": "true"
+        },
+        {
+          "name": "tag",
+          "canonicalName": "tag",
+          "type": "string | object | undefined",
+          "declaredType": "string | object",
+          "required": false,
+          "hasDefault": true,
+          "default": "\"button\""
+        },
+        {
+          "name": "direction",
+          "canonicalName": "direction",
+          "type": "import(\"@soxa-ui/core\").TDirection | undefined",
+          "declaredType": "TDirection",
+          "values": ["ltr", "rtl", "inherit"],
+          "required": false,
+          "description": "Направление письма; по умолчанию `'inherit'` — наследуется от предка",
+          "hasDefault": true,
+          "default": "\"inherit\""
+        },
+        {
+          "name": "size",
+          "canonicalName": "size",
+          "type": "\"sm\" | \"normal\" | \"lg\" | \"xl\" | \"2xl\" | undefined",
+          "declaredType": "TComponentSize",
+          "values": ["sm", "normal", "lg", "xl", "2xl"],
+          "required": false,
+          "hasDefault": true,
+          "default": "\"normal\""
+        },
+        {
+          "name": "variant",
+          "canonicalName": "variant",
+          "type": "undefined",
+          "declaredType": "TButtonVariant",
+          "required": false,
+          "description": "Вариант темы. Не задан — модификатора нет, компонент выглядит вариантом темы по умолчанию",
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "disabled",
+          "canonicalName": "disabled",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "hasDefault": true,
+          "default": "false"
+        },
+        {
+          "name": "focused",
+          "canonicalName": "focused",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "hasDefault": true,
+          "default": "false"
+        },
+        {
+          "name": "text",
+          "canonicalName": "text",
+          "type": "string | undefined",
+          "declaredType": "string",
+          "required": false,
+          "description": "Отображаемый текст компонента (не путать с value у контролов).",
+          "hasDefault": true,
+          "default": "\"\""
+        },
+        {
+          "name": "view",
+          "canonicalName": "view",
+          "type": "undefined",
+          "declaredType": "TButtonView",
+          "required": false,
+          "description": "Вид кнопки. Не задан — модификатора нет, и кнопка выглядит видом темы по умолчанию",
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "aria_label",
+          "canonicalName": "aria:label",
+          "type": "string | undefined",
+          "required": false,
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "aria_labelledBy",
+          "canonicalName": "aria:labelledBy",
+          "type": "string | undefined",
+          "required": false,
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "aria_describedBy",
+          "canonicalName": "aria:describedBy",
+          "type": "string | undefined",
+          "required": false,
+          "hasDefault": true,
+          "default": "undefined"
+        }
+      ],
+      "events": [
+        {
+          "name": "bundle:create",
+          "type": "(bundle: unknown) => void",
+          "description": "Плагины компонента созданы при монтировании; аргумент — их bundle."
+        },
+        {
+          "name": "plugin:event",
+          "type": "(event: import(\"@soxa-ui/core\").TPluginEvent) => void",
+          "description": "Событие внешнего плагина: полное имя (`timer:tick`) и аргументы."
+        },
+        { "name": "show", "type": "() => void", "description": "show" },
+        { "name": "hide", "type": "() => void", "description": "hide" },
+        {
+          "name": "show:before",
+          "type": "(e: import(\"@soxa-ui/core\").TActionEvent) => void",
+          "description": "show:before — вызов e.preventDefault() отменяет показ"
+        },
+        {
+          "name": "hide:before",
+          "type": "(e: import(\"@soxa-ui/core\").TActionEvent) => void",
+          "description": "hide:before — вызов e.preventDefault() отменяет скрытие"
+        },
+        {
+          "name": "ready",
+          "type": "(value: boolean) => void",
+          "description": "Component availability changed: true when the instance has an announced\nroot DOM element, false when that root is removed or replaced.\nDoes not wait for other plugins' DOM handlers or asynchronous work."
+        },
+        {
+          "name": "change:rendered",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void",
+          "description": "change:rendered"
+        },
+        {
+          "name": "change:visible",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void",
+          "description": "change:visible"
+        },
+        {
+          "name": "change:tag",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | object>) => void",
+          "description": "change:tag"
+        },
+        {
+          "name": "change:direction",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TDirection>) => void",
+          "description": "change:direction"
+        },
+        {
+          "name": "change:size",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TComponentSize>) => void",
+          "description": "change:size"
+        },
+        {
+          "name": "change:variant",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TButtonVariant | undefined>) => void",
+          "description": "change:variant"
+        },
+        {
+          "name": "change:disabled",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void"
+        },
+        {
+          "name": "change:focused",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void"
+        },
+        {
+          "name": "change:text",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string>) => void",
+          "description": "change:text"
+        },
+        {
+          "name": "change:view",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TButtonView | undefined>) => void"
+        },
+        { "name": "element:ready", "type": "(element: Element) => void" },
+        { "name": "element:removed", "type": "() => void" },
+        { "name": "action:press", "type": "(event: MouseEvent) => void" },
+        { "name": "action:click", "type": "(event: MouseEvent) => void" },
+        { "name": "action:focus", "type": "(event: FocusEvent) => void" },
+        { "name": "action:blur", "type": "(event: FocusEvent) => void" },
+        {
+          "name": "aria:change:label",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | undefined>) => void"
+        },
+        {
+          "name": "aria:change:labelledBy",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | undefined>) => void"
+        },
+        {
+          "name": "aria:change:describedBy",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | undefined>) => void"
+        }
+      ],
+      "slots": [
+        { "name": "leading", "description": "Перед текстом", "scope": {} },
+        {
+          "name": "default",
+          "description": "Содержимое кнопки. Задано — переопределяет проп text",
+          "scope": { "text": { "type": "string", "required": true } }
+        },
+        { "name": "trailing", "description": "После текста", "scope": {} }
+      ],
+      "frameworks": {
+        "vue": {
+          "props": {
+            "ctrl": ":ctrl",
+            "embedded": ":embedded",
+            "pluginProps": ":pluginProps",
+            "rendered": ":rendered",
+            "visible": ":visible",
+            "tag": ":tag",
+            "direction": ":direction",
+            "size": ":size",
+            "variant": ":variant",
+            "disabled": ":disabled",
+            "focused": ":focused",
+            "text": ":text",
+            "view": ":view",
+            "aria_label": ":aria_label",
+            "aria_labelledBy": ":aria_labelledBy",
+            "aria_describedBy": ":aria_describedBy"
+          },
+          "events": {
+            "bundle:create": "@bundle:create",
+            "plugin:event": "@plugin:event",
+            "show": "@show",
+            "hide": "@hide",
+            "show:before": "@show:before",
+            "hide:before": "@hide:before",
+            "ready": "@ready",
+            "change:rendered": "@change:rendered",
+            "change:visible": "@change:visible",
+            "change:tag": "@change:tag",
+            "change:direction": "@change:direction",
+            "change:size": "@change:size",
+            "change:variant": "@change:variant",
+            "change:disabled": "@change:disabled",
+            "change:focused": "@change:focused",
+            "change:text": "@change:text",
+            "change:view": "@change:view",
+            "element:ready": "@element:ready",
+            "element:removed": "@element:removed",
+            "action:press": "@action:press",
+            "action:click": "@action:click",
+            "action:focus": "@action:focus",
+            "action:blur": "@action:blur",
+            "aria:change:label": "@aria:change:label",
+            "aria:change:labelledBy": "@aria:change:labelledBy",
+            "aria:change:describedBy": "@aria:change:describedBy"
+          },
+          "models": {
+            "rendered": "@update:rendered",
+            "visible": "@update:visible",
+            "tag": "@update:tag",
+            "direction": "@update:direction",
+            "size": "@update:size",
+            "variant": "@update:variant",
+            "disabled": "@update:disabled",
+            "focused": "@update:focused",
+            "text": "@update:text",
+            "view": "@update:view",
+            "aria_label": "@update:aria_label",
+            "aria_labelledBy": "@update:aria_labelledBy",
+            "aria_describedBy": "@update:aria_describedBy"
+          },
+          "slots": {
+            "leading": { "name": "leading", "syntax": "<template #leading>" },
+            "default": { "name": "default", "syntax": "<template #default>" },
+            "trailing": { "name": "trailing", "syntax": "<template #trailing>" }
+          }
+        },
+        "react": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "disabled": "disabled",
+            "focused": "focused",
+            "text": "text",
+            "view": "view",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy"
+          },
+          "events": {
+            "bundle:create": "onBundleCreate",
+            "plugin:event": "onPluginEvent",
+            "show": "onShow",
+            "hide": "onHide",
+            "show:before": "onShowBefore",
+            "hide:before": "onHideBefore",
+            "ready": "onReady",
+            "change:rendered": "onChangeRendered",
+            "change:visible": "onChangeVisible",
+            "change:tag": "onChangeTag",
+            "change:direction": "onChangeDirection",
+            "change:size": "onChangeSize",
+            "change:variant": "onChangeVariant",
+            "change:disabled": "onChangeDisabled",
+            "change:focused": "onChangeFocused",
+            "change:text": "onChangeText",
+            "change:view": "onChangeView",
+            "element:ready": "onElementReady",
+            "element:removed": "onElementRemoved",
+            "action:press": "onActionPress",
+            "action:click": "onActionClick",
+            "action:focus": "onActionFocus",
+            "action:blur": "onActionBlur",
+            "aria:change:label": "onAriaChangeLabel",
+            "aria:change:labelledBy": "onAriaChangeLabelledBy",
+            "aria:change:describedBy": "onAriaChangeDescribedBy"
+          },
+          "models": {},
+          "slots": {
+            "leading": { "name": "leading", "syntax": "leading" },
+            "default": { "name": "children", "syntax": "children" },
+            "trailing": { "name": "trailing", "syntax": "trailing" }
+          }
+        },
+        "angular": {
+          "props": {
+            "ctrl": "[ctrl]",
+            "embedded": "[embedded]",
+            "pluginProps": "[pluginProps]",
+            "rendered": "[rendered]",
+            "visible": "[visible]",
+            "direction": "[direction]",
+            "size": "[size]",
+            "variant": "[variant]",
+            "disabled": "[disabled]",
+            "focused": "[focused]",
+            "text": "[text]",
+            "view": "[view]",
+            "aria_label": "[aria_label]",
+            "aria_labelledBy": "[aria_labelledBy]",
+            "aria_describedBy": "[aria_describedBy]"
+          },
+          "events": {
+            "bundle:create": "(soBundleCreate)",
+            "plugin:event": "(soPluginEvent)",
+            "show": "(soShow)",
+            "hide": "(soHide)",
+            "show:before": "(soShowBefore)",
+            "hide:before": "(soHideBefore)",
+            "ready": "(soReady)",
+            "change:rendered": "(soChangeRendered)",
+            "change:visible": "(soChangeVisible)",
+            "change:tag": "(soChangeTag)",
+            "change:direction": "(soChangeDirection)",
+            "change:size": "(soChangeSize)",
+            "change:variant": "(soChangeVariant)",
+            "change:disabled": "(soChangeDisabled)",
+            "change:focused": "(soChangeFocused)",
+            "change:text": "(soChangeText)",
+            "change:view": "(soChangeView)",
+            "element:ready": "(soElementReady)",
+            "element:removed": "(soElementRemoved)",
+            "action:press": "(soActionPress)",
+            "action:click": "(soActionClick)",
+            "action:focus": "(soActionFocus)",
+            "action:blur": "(soActionBlur)",
+            "aria:change:label": "(soAriaChangeLabel)",
+            "aria:change:labelledBy": "(soAriaChangeLabelledBy)",
+            "aria:change:describedBy": "(soAriaChangeDescribedBy)"
+          },
+          "models": {
+            "rendered": "(renderedChange)",
+            "visible": "(visibleChange)",
+            "tag": "(tagChange)",
+            "direction": "(directionChange)",
+            "size": "(sizeChange)",
+            "variant": "(variantChange)",
+            "disabled": "(disabledChange)",
+            "focused": "(focusedChange)",
+            "text": "(textChange)",
+            "view": "(viewChange)",
+            "aria_label": "(aria_labelChange)",
+            "aria_labelledBy": "(aria_labelledByChange)",
+            "aria_describedBy": "(aria_describedByChange)"
+          },
+          "slots": {
+            "leading": { "name": "leading", "syntax": "slot=\"leading\"" },
+            "default": { "name": "default", "syntax": "<ng-template slot=\"default\">" },
+            "trailing": { "name": "trailing", "syntax": "slot=\"trailing\"" }
+          }
+        },
+        "solid": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "disabled": "disabled",
+            "focused": "focused",
+            "text": "text",
+            "view": "view",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy"
+          },
+          "events": {
+            "bundle:create": "onBundleCreate",
+            "plugin:event": "onPluginEvent",
+            "show": "onShow",
+            "hide": "onHide",
+            "show:before": "onShowBefore",
+            "hide:before": "onHideBefore",
+            "ready": "onReady",
+            "change:rendered": "onChangeRendered",
+            "change:visible": "onChangeVisible",
+            "change:tag": "onChangeTag",
+            "change:direction": "onChangeDirection",
+            "change:size": "onChangeSize",
+            "change:variant": "onChangeVariant",
+            "change:disabled": "onChangeDisabled",
+            "change:focused": "onChangeFocused",
+            "change:text": "onChangeText",
+            "change:view": "onChangeView",
+            "element:ready": "onElementReady",
+            "element:removed": "onElementRemoved",
+            "action:press": "onActionPress",
+            "action:click": "onActionClick",
+            "action:focus": "onActionFocus",
+            "action:blur": "onActionBlur",
+            "aria:change:label": "onAriaChangeLabel",
+            "aria:change:labelledBy": "onAriaChangeLabelledBy",
+            "aria:change:describedBy": "onAriaChangeDescribedBy"
+          },
+          "models": {},
+          "slots": {
+            "leading": { "name": "leading", "syntax": "leading" },
+            "default": { "name": "children", "syntax": "children" },
+            "trailing": { "name": "trailing", "syntax": "trailing" }
+          }
+        },
+        "svelte": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "disabled": "disabled",
+            "focused": "focused",
+            "text": "text",
+            "view": "view",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy"
+          },
+          "events": {
+            "bundle:create": "onBundleCreate",
+            "plugin:event": "onPluginEvent",
+            "show": "onShow",
+            "hide": "onHide",
+            "show:before": "onShowBefore",
+            "hide:before": "onHideBefore",
+            "ready": "onReady",
+            "change:rendered": "onChangeRendered",
+            "change:visible": "onChangeVisible",
+            "change:tag": "onChangeTag",
+            "change:direction": "onChangeDirection",
+            "change:size": "onChangeSize",
+            "change:variant": "onChangeVariant",
+            "change:disabled": "onChangeDisabled",
+            "change:focused": "onChangeFocused",
+            "change:text": "onChangeText",
+            "change:view": "onChangeView",
+            "element:ready": "onElementReady",
+            "element:removed": "onElementRemoved",
+            "action:press": "onActionPress",
+            "action:click": "onActionClick",
+            "action:focus": "onActionFocus",
+            "action:blur": "onActionBlur",
+            "aria:change:label": "onAriaChangeLabel",
+            "aria:change:labelledBy": "onAriaChangeLabelledBy",
+            "aria:change:describedBy": "onAriaChangeDescribedBy"
+          },
+          "models": {},
+          "slots": {
+            "leading": { "name": "leading", "syntax": "{#snippet leading()}" },
+            "default": { "name": "children", "syntax": "{#snippet children(scope)}" },
+            "trailing": { "name": "trailing", "syntax": "{#snippet trailing()}" }
+          }
+        },
+        "webc": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "disabled": "disabled",
+            "focused": "focused",
+            "text": "text",
+            "view": "view",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy"
+          },
+          "events": {
+            "bundle:create": "addEventListener('so:bundle:create', handler)",
+            "plugin:event": "addEventListener('so:plugin:event', handler)",
+            "show": "addEventListener('so:show', handler)",
+            "hide": "addEventListener('so:hide', handler)",
+            "show:before": "addEventListener('so:show:before', handler)",
+            "hide:before": "addEventListener('so:hide:before', handler)",
+            "ready": "addEventListener('so:ready', handler)",
+            "change:rendered": "addEventListener('so:change:rendered', handler)",
+            "change:visible": "addEventListener('so:change:visible', handler)",
+            "change:tag": "addEventListener('so:change:tag', handler)",
+            "change:direction": "addEventListener('so:change:direction', handler)",
+            "change:size": "addEventListener('so:change:size', handler)",
+            "change:variant": "addEventListener('so:change:variant', handler)",
+            "change:disabled": "addEventListener('so:change:disabled', handler)",
+            "change:focused": "addEventListener('so:change:focused', handler)",
+            "change:text": "addEventListener('so:change:text', handler)",
+            "change:view": "addEventListener('so:change:view', handler)",
+            "element:ready": "addEventListener('so:element:ready', handler)",
+            "element:removed": "addEventListener('so:element:removed', handler)",
+            "action:press": "addEventListener('so:action:press', handler)",
+            "action:click": "addEventListener('so:action:click', handler)",
+            "action:focus": "addEventListener('so:action:focus', handler)",
+            "action:blur": "addEventListener('so:action:blur', handler)",
+            "aria:change:label": "addEventListener('so:aria:change:label', handler)",
+            "aria:change:labelledBy": "addEventListener('so:aria:change:labelledBy', handler)",
+            "aria:change:describedBy": "addEventListener('so:aria:change:describedBy', handler)"
+          },
+          "models": {},
+          "slots": {
+            "leading": { "name": "leading", "syntax": "slot=\"leading\"" },
+            "default": { "name": "default", "syntax": "(unnamed slot)" },
+            "trailing": { "name": "trailing", "syntax": "slot=\"trailing\"" }
+          }
+        }
+      }
+    },
+    "button-group": {
+      "source": "packages/setup/content/descriptors/components/button-group.descriptor.ts",
+      "props": [
+        {
+          "name": "ctrl",
+          "canonicalName": "ctrl",
+          "type": "import(\"@soxa-ui/core\").TButtonGroup | undefined",
+          "declaredType": "TInstance",
+          "required": false,
+          "description": "Готовый инстанс ядра вместо собранного по пропсам. Только сам объект:\nреактивная обёртка фреймворка ему не нужна — ядро шлёт события само.",
+          "hasDefault": false
+        },
+        {
+          "name": "embedded",
+          "canonicalName": "embedded",
+          "type": "string | undefined",
+          "declaredType": "string",
+          "required": false,
+          "description": "Имя места, если компонент — деталь разметки другого компонента soxa\n(`tags.close`). Ставит разметка библиотеки, а не потребитель: по нему\n`usePlugins` со `scope: 'own'` пропускает вложенный компонент.",
+          "hasDefault": false
+        },
+        {
+          "name": "pluginProps",
+          "canonicalName": "pluginProps",
+          "type": "import(\"@soxa-ui/setup\").TExternalPluginProps | undefined",
+          "declaredType": "TExternalPluginProps",
+          "required": false,
+          "description": "Значения пропсов плагинов, поставленных снаружи (`usePlugins`,\n`bundle.use`), по имени пропа: `{ timer_ms: 500 }`. Типы ключей\nприложение дописывает в `IExternalPluginProps`.",
+          "hasDefault": false
+        },
+        {
+          "name": "rendered",
+          "canonicalName": "rendered",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "description": "Отрисован ли компонент (аналог v-if)",
+          "hasDefault": true,
+          "default": "true"
+        },
+        {
+          "name": "visible",
+          "canonicalName": "visible",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "description": "Виден ли компонент (логическая видимость)",
+          "hasDefault": true,
+          "default": "true"
+        },
+        {
+          "name": "tag",
+          "canonicalName": "tag",
+          "type": "string | object | undefined",
+          "declaredType": "string | object",
+          "required": false,
+          "hasDefault": true,
+          "default": "\"span\""
+        },
+        {
+          "name": "direction",
+          "canonicalName": "direction",
+          "type": "import(\"@soxa-ui/core\").TDirection | undefined",
+          "declaredType": "TDirection",
+          "values": ["ltr", "rtl", "inherit"],
+          "required": false,
+          "description": "Направление письма; по умолчанию `'inherit'` — наследуется от предка",
+          "hasDefault": true,
+          "default": "\"inherit\""
+        },
+        {
+          "name": "size",
+          "canonicalName": "size",
+          "type": "\"sm\" | \"normal\" | \"lg\" | \"xl\" | \"2xl\" | undefined",
+          "declaredType": "TComponentSize",
+          "values": ["sm", "normal", "lg", "xl", "2xl"],
+          "required": false,
+          "hasDefault": true,
+          "default": "\"normal\""
+        },
+        {
+          "name": "variant",
+          "canonicalName": "variant",
+          "type": "undefined",
+          "declaredType": "TButtonVariant",
+          "required": false,
+          "description": "Вариант темы. Не задан — модификатора нет, компонент выглядит вариантом темы по умолчанию",
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "view",
+          "canonicalName": "view",
+          "type": "undefined",
+          "declaredType": "TButtonView",
+          "required": false,
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "orientation",
+          "canonicalName": "orientation",
+          "type": "import(\"@soxa-ui/core\").TOrientation | undefined",
+          "declaredType": "TOrientation",
+          "values": ["horizontal", "vertical"],
+          "required": false,
+          "hasDefault": true,
+          "default": "\"horizontal\""
+        },
+        {
+          "name": "disabled",
+          "canonicalName": "disabled",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "hasDefault": true,
+          "default": "false"
+        },
+        {
+          "name": "aria_label",
+          "canonicalName": "aria:label",
+          "type": "string | undefined",
+          "required": false,
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "aria_labelledBy",
+          "canonicalName": "aria:labelledBy",
+          "type": "string | undefined",
+          "required": false,
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "aria_describedBy",
+          "canonicalName": "aria:describedBy",
+          "type": "string | undefined",
+          "required": false,
+          "hasDefault": true,
+          "default": "undefined"
+        }
+      ],
+      "events": [
+        {
+          "name": "bundle:create",
+          "type": "(bundle: unknown) => void",
+          "description": "Плагины компонента созданы при монтировании; аргумент — их bundle."
+        },
+        {
+          "name": "plugin:event",
+          "type": "(event: import(\"@soxa-ui/core\").TPluginEvent) => void",
+          "description": "Событие внешнего плагина: полное имя (`timer:tick`) и аргументы."
+        },
+        { "name": "show", "type": "() => void", "description": "show" },
+        { "name": "hide", "type": "() => void", "description": "hide" },
+        {
+          "name": "show:before",
+          "type": "(e: import(\"@soxa-ui/core\").TActionEvent) => void",
+          "description": "show:before — вызов e.preventDefault() отменяет показ"
+        },
+        {
+          "name": "hide:before",
+          "type": "(e: import(\"@soxa-ui/core\").TActionEvent) => void",
+          "description": "hide:before — вызов e.preventDefault() отменяет скрытие"
+        },
+        {
+          "name": "ready",
+          "type": "(value: boolean) => void",
+          "description": "Component availability changed: true when the instance has an announced\nroot DOM element, false when that root is removed or replaced.\nDoes not wait for other plugins' DOM handlers or asynchronous work."
+        },
+        {
+          "name": "change:rendered",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void",
+          "description": "change:rendered"
+        },
+        {
+          "name": "change:visible",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void",
+          "description": "change:visible"
+        },
+        {
+          "name": "change:tag",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | object>) => void",
+          "description": "change:tag"
+        },
+        {
+          "name": "change:direction",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TDirection>) => void",
+          "description": "change:direction"
+        },
+        {
+          "name": "change:size",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TComponentSize>) => void",
+          "description": "change:size"
+        },
+        {
+          "name": "change:variant",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TButtonVariant | undefined>) => void",
+          "description": "change:variant"
+        },
+        {
+          "name": "change:view",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TButtonView | undefined>) => void"
+        },
+        {
+          "name": "change:orientation",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TOrientation>) => void"
+        },
+        {
+          "name": "change:disabled",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void"
+        },
+        { "name": "element:ready", "type": "(element: Element) => void" },
+        { "name": "element:removed", "type": "() => void" },
+        {
+          "name": "aria:change:label",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | undefined>) => void"
+        },
+        {
+          "name": "aria:change:labelledBy",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | undefined>) => void"
+        },
+        {
+          "name": "aria:change:describedBy",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | undefined>) => void"
+        }
+      ],
+      "slots": [{ "name": "default", "description": "Кнопки действий и кнопки меню", "scope": {} }],
+      "frameworks": {
+        "vue": {
+          "props": {
+            "ctrl": ":ctrl",
+            "embedded": ":embedded",
+            "pluginProps": ":pluginProps",
+            "rendered": ":rendered",
+            "visible": ":visible",
+            "tag": ":tag",
+            "direction": ":direction",
+            "size": ":size",
+            "variant": ":variant",
+            "view": ":view",
+            "orientation": ":orientation",
+            "disabled": ":disabled",
+            "aria_label": ":aria_label",
+            "aria_labelledBy": ":aria_labelledBy",
+            "aria_describedBy": ":aria_describedBy"
+          },
+          "events": {
+            "bundle:create": "@bundle:create",
+            "plugin:event": "@plugin:event",
+            "show": "@show",
+            "hide": "@hide",
+            "show:before": "@show:before",
+            "hide:before": "@hide:before",
+            "ready": "@ready",
+            "change:rendered": "@change:rendered",
+            "change:visible": "@change:visible",
+            "change:tag": "@change:tag",
+            "change:direction": "@change:direction",
+            "change:size": "@change:size",
+            "change:variant": "@change:variant",
+            "change:view": "@change:view",
+            "change:orientation": "@change:orientation",
+            "change:disabled": "@change:disabled",
+            "element:ready": "@element:ready",
+            "element:removed": "@element:removed",
+            "aria:change:label": "@aria:change:label",
+            "aria:change:labelledBy": "@aria:change:labelledBy",
+            "aria:change:describedBy": "@aria:change:describedBy"
+          },
+          "models": {
+            "rendered": "@update:rendered",
+            "visible": "@update:visible",
+            "tag": "@update:tag",
+            "direction": "@update:direction",
+            "size": "@update:size",
+            "variant": "@update:variant",
+            "view": "@update:view",
+            "orientation": "@update:orientation",
+            "disabled": "@update:disabled",
+            "aria_label": "@update:aria_label",
+            "aria_labelledBy": "@update:aria_labelledBy",
+            "aria_describedBy": "@update:aria_describedBy"
+          },
+          "slots": { "default": { "name": "default", "syntax": "<template #default>" } }
+        },
+        "react": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "view": "view",
+            "orientation": "orientation",
+            "disabled": "disabled",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy"
+          },
+          "events": {
+            "bundle:create": "onBundleCreate",
+            "plugin:event": "onPluginEvent",
+            "show": "onShow",
+            "hide": "onHide",
+            "show:before": "onShowBefore",
+            "hide:before": "onHideBefore",
+            "ready": "onReady",
+            "change:rendered": "onChangeRendered",
+            "change:visible": "onChangeVisible",
+            "change:tag": "onChangeTag",
+            "change:direction": "onChangeDirection",
+            "change:size": "onChangeSize",
+            "change:variant": "onChangeVariant",
+            "change:view": "onChangeView",
+            "change:orientation": "onChangeOrientation",
+            "change:disabled": "onChangeDisabled",
+            "element:ready": "onElementReady",
+            "element:removed": "onElementRemoved",
+            "aria:change:label": "onAriaChangeLabel",
+            "aria:change:labelledBy": "onAriaChangeLabelledBy",
+            "aria:change:describedBy": "onAriaChangeDescribedBy"
+          },
+          "models": {},
+          "slots": { "default": { "name": "children", "syntax": "children" } }
+        },
+        "angular": {
+          "props": {
+            "ctrl": "[ctrl]",
+            "embedded": "[embedded]",
+            "pluginProps": "[pluginProps]",
+            "rendered": "[rendered]",
+            "visible": "[visible]",
+            "direction": "[direction]",
+            "size": "[size]",
+            "variant": "[variant]",
+            "view": "[view]",
+            "orientation": "[orientation]",
+            "disabled": "[disabled]",
+            "aria_label": "[aria_label]",
+            "aria_labelledBy": "[aria_labelledBy]",
+            "aria_describedBy": "[aria_describedBy]"
+          },
+          "events": {
+            "bundle:create": "(soBundleCreate)",
+            "plugin:event": "(soPluginEvent)",
+            "show": "(soShow)",
+            "hide": "(soHide)",
+            "show:before": "(soShowBefore)",
+            "hide:before": "(soHideBefore)",
+            "ready": "(soReady)",
+            "change:rendered": "(soChangeRendered)",
+            "change:visible": "(soChangeVisible)",
+            "change:tag": "(soChangeTag)",
+            "change:direction": "(soChangeDirection)",
+            "change:size": "(soChangeSize)",
+            "change:variant": "(soChangeVariant)",
+            "change:view": "(soChangeView)",
+            "change:orientation": "(soChangeOrientation)",
+            "change:disabled": "(soChangeDisabled)",
+            "element:ready": "(soElementReady)",
+            "element:removed": "(soElementRemoved)",
+            "aria:change:label": "(soAriaChangeLabel)",
+            "aria:change:labelledBy": "(soAriaChangeLabelledBy)",
+            "aria:change:describedBy": "(soAriaChangeDescribedBy)"
+          },
+          "models": {
+            "rendered": "(renderedChange)",
+            "visible": "(visibleChange)",
+            "tag": "(tagChange)",
+            "direction": "(directionChange)",
+            "size": "(sizeChange)",
+            "variant": "(variantChange)",
+            "view": "(viewChange)",
+            "orientation": "(orientationChange)",
+            "disabled": "(disabledChange)",
+            "aria_label": "(aria_labelChange)",
+            "aria_labelledBy": "(aria_labelledByChange)",
+            "aria_describedBy": "(aria_describedByChange)"
+          },
+          "slots": { "default": { "name": "default", "syntax": "<ng-content>" } }
+        },
+        "solid": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "view": "view",
+            "orientation": "orientation",
+            "disabled": "disabled",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy"
+          },
+          "events": {
+            "bundle:create": "onBundleCreate",
+            "plugin:event": "onPluginEvent",
+            "show": "onShow",
+            "hide": "onHide",
+            "show:before": "onShowBefore",
+            "hide:before": "onHideBefore",
+            "ready": "onReady",
+            "change:rendered": "onChangeRendered",
+            "change:visible": "onChangeVisible",
+            "change:tag": "onChangeTag",
+            "change:direction": "onChangeDirection",
+            "change:size": "onChangeSize",
+            "change:variant": "onChangeVariant",
+            "change:view": "onChangeView",
+            "change:orientation": "onChangeOrientation",
+            "change:disabled": "onChangeDisabled",
+            "element:ready": "onElementReady",
+            "element:removed": "onElementRemoved",
+            "aria:change:label": "onAriaChangeLabel",
+            "aria:change:labelledBy": "onAriaChangeLabelledBy",
+            "aria:change:describedBy": "onAriaChangeDescribedBy"
+          },
+          "models": {},
+          "slots": { "default": { "name": "children", "syntax": "children" } }
+        },
+        "svelte": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "view": "view",
+            "orientation": "orientation",
+            "disabled": "disabled",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy"
+          },
+          "events": {
+            "bundle:create": "onBundleCreate",
+            "plugin:event": "onPluginEvent",
+            "show": "onShow",
+            "hide": "onHide",
+            "show:before": "onShowBefore",
+            "hide:before": "onHideBefore",
+            "ready": "onReady",
+            "change:rendered": "onChangeRendered",
+            "change:visible": "onChangeVisible",
+            "change:tag": "onChangeTag",
+            "change:direction": "onChangeDirection",
+            "change:size": "onChangeSize",
+            "change:variant": "onChangeVariant",
+            "change:view": "onChangeView",
+            "change:orientation": "onChangeOrientation",
+            "change:disabled": "onChangeDisabled",
+            "element:ready": "onElementReady",
+            "element:removed": "onElementRemoved",
+            "aria:change:label": "onAriaChangeLabel",
+            "aria:change:labelledBy": "onAriaChangeLabelledBy",
+            "aria:change:describedBy": "onAriaChangeDescribedBy"
+          },
+          "models": {},
+          "slots": { "default": { "name": "children", "syntax": "{#snippet children()}" } }
+        },
+        "webc": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "view": "view",
+            "orientation": "orientation",
+            "disabled": "disabled",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy"
+          },
+          "events": {
+            "bundle:create": "addEventListener('so:bundle:create', handler)",
+            "plugin:event": "addEventListener('so:plugin:event', handler)",
+            "show": "addEventListener('so:show', handler)",
+            "hide": "addEventListener('so:hide', handler)",
+            "show:before": "addEventListener('so:show:before', handler)",
+            "hide:before": "addEventListener('so:hide:before', handler)",
+            "ready": "addEventListener('so:ready', handler)",
+            "change:rendered": "addEventListener('so:change:rendered', handler)",
+            "change:visible": "addEventListener('so:change:visible', handler)",
+            "change:tag": "addEventListener('so:change:tag', handler)",
+            "change:direction": "addEventListener('so:change:direction', handler)",
+            "change:size": "addEventListener('so:change:size', handler)",
+            "change:variant": "addEventListener('so:change:variant', handler)",
+            "change:view": "addEventListener('so:change:view', handler)",
+            "change:orientation": "addEventListener('so:change:orientation', handler)",
+            "change:disabled": "addEventListener('so:change:disabled', handler)",
+            "element:ready": "addEventListener('so:element:ready', handler)",
+            "element:removed": "addEventListener('so:element:removed', handler)",
+            "aria:change:label": "addEventListener('so:aria:change:label', handler)",
+            "aria:change:labelledBy": "addEventListener('so:aria:change:labelledBy', handler)",
+            "aria:change:describedBy": "addEventListener('so:aria:change:describedBy', handler)"
+          },
+          "models": {},
+          "slots": { "default": { "name": "default", "syntax": "(unnamed slot)" } }
         }
       }
     },
@@ -24241,7 +25449,7 @@
         {
           "name": "ctrl",
           "canonicalName": "ctrl",
-          "type": "import(\"@soxa-ui/core\").TMenu | undefined",
+          "type": "import(\"@soxa-ui/core\").TMenu<import(\"@soxa-ui/core\").IMenuProps, import(\"@soxa-ui/core\").TMenuEvents> | undefined",
           "declaredType": "TInstance",
           "required": false,
           "description": "Готовый инстанс ядра вместо собранного по пропсам. Только сам объект:\nреактивная обёртка фреймворка ему не нужна — ядро шлёт события само.",
@@ -28438,6 +29646,1093 @@
             "leading": { "name": "leading", "syntax": "slot=\"leading\"" },
             "header": { "name": "header", "syntax": "slot=\"header\"" },
             "arrow-icon": { "name": "arrow-icon", "syntax": "slot=\"arrow-icon\"" },
+            "default": { "name": "default", "syntax": "(unnamed slot)" },
+            "item": { "name": "item", "syntax": "slot=\"item\"" },
+            "item-leading": { "name": "item-leading", "syntax": "slot=\"item-leading\"" },
+            "item-trailing": { "name": "item-trailing", "syntax": "slot=\"item-trailing\"" },
+            "item-header": { "name": "item-header", "syntax": "slot=\"item-header\"" },
+            "item-arrow-icon": { "name": "item-arrow-icon", "syntax": "slot=\"item-arrow-icon\"" },
+            "item-content": { "name": "item-content", "syntax": "slot=\"item-content\"" }
+          }
+        }
+      }
+    },
+    "menu-button": {
+      "source": "packages/setup/content/descriptors/components/menu-button.descriptor.ts",
+      "props": [
+        {
+          "name": "ctrl",
+          "canonicalName": "ctrl",
+          "type": "import(\"@soxa-ui/core\").TMenuButton | undefined",
+          "declaredType": "TInstance",
+          "required": false,
+          "description": "Готовый инстанс ядра вместо собранного по пропсам. Только сам объект:\nреактивная обёртка фреймворка ему не нужна — ядро шлёт события само.",
+          "hasDefault": false
+        },
+        {
+          "name": "embedded",
+          "canonicalName": "embedded",
+          "type": "string | undefined",
+          "declaredType": "string",
+          "required": false,
+          "description": "Имя места, если компонент — деталь разметки другого компонента soxa\n(`tags.close`). Ставит разметка библиотеки, а не потребитель: по нему\n`usePlugins` со `scope: 'own'` пропускает вложенный компонент.",
+          "hasDefault": false
+        },
+        {
+          "name": "pluginProps",
+          "canonicalName": "pluginProps",
+          "type": "import(\"@soxa-ui/setup\").TExternalPluginProps | undefined",
+          "declaredType": "TExternalPluginProps",
+          "required": false,
+          "description": "Значения пропсов плагинов, поставленных снаружи (`usePlugins`,\n`bundle.use`), по имени пропа: `{ timer_ms: 500 }`. Типы ключей\nприложение дописывает в `IExternalPluginProps`.",
+          "hasDefault": false
+        },
+        {
+          "name": "rendered",
+          "canonicalName": "rendered",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "description": "Отрисован ли компонент (аналог v-if)",
+          "hasDefault": true,
+          "default": "true"
+        },
+        {
+          "name": "visible",
+          "canonicalName": "visible",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "description": "Виден ли компонент (логическая видимость)",
+          "hasDefault": true,
+          "default": "true"
+        },
+        {
+          "name": "tag",
+          "canonicalName": "tag",
+          "type": "string | object | undefined",
+          "declaredType": "string | object",
+          "required": false,
+          "hasDefault": true,
+          "default": "\"span\""
+        },
+        {
+          "name": "direction",
+          "canonicalName": "direction",
+          "type": "import(\"@soxa-ui/core\").TDirection | undefined",
+          "declaredType": "TDirection",
+          "values": ["ltr", "rtl", "inherit"],
+          "required": false,
+          "description": "Направление письма; по умолчанию `'inherit'` — наследуется от предка",
+          "hasDefault": true,
+          "default": "\"inherit\""
+        },
+        {
+          "name": "size",
+          "canonicalName": "size",
+          "type": "\"sm\" | \"normal\" | \"lg\" | \"xl\" | \"2xl\" | undefined",
+          "declaredType": "TComponentSize",
+          "values": ["sm", "normal", "lg", "xl", "2xl"],
+          "required": false,
+          "hasDefault": true,
+          "default": "\"normal\""
+        },
+        {
+          "name": "variant",
+          "canonicalName": "variant",
+          "type": "undefined",
+          "declaredType": "TMenuVariant",
+          "required": false,
+          "description": "Вариант темы. Не задан — модификатора нет, компонент выглядит вариантом темы по умолчанию",
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "open",
+          "canonicalName": "open",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "description": "Открыта ли панель",
+          "hasDefault": true,
+          "default": "false"
+        },
+        {
+          "name": "placement",
+          "canonicalName": "placement",
+          "type": "import(\"@soxa-ui/core\").TMenuPlacement | undefined",
+          "declaredType": "TMenuPlacement",
+          "values": ["bottom-start", "bottom-end", "top-start", "top-end"],
+          "required": false,
+          "description": "Сторона и выравнивание панели у триггера",
+          "hasDefault": true,
+          "default": "\"bottom-start\""
+        },
+        {
+          "name": "groupSeparators",
+          "canonicalName": "groupSeparators",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "description": "Рисовать ли разделитель между соседними секциями группировки пунктов из\nданных. Ручной `Menu.Separator` разметки свойство не трогает. По\nумолчанию — да",
+          "hasDefault": true,
+          "default": "true"
+        },
+        {
+          "name": "text",
+          "canonicalName": "text",
+          "type": "string | undefined",
+          "declaredType": "string",
+          "required": false,
+          "hasDefault": true,
+          "default": "\"\""
+        },
+        {
+          "name": "view",
+          "canonicalName": "view",
+          "type": "undefined",
+          "declaredType": "TButtonView",
+          "required": false,
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "disabled",
+          "canonicalName": "disabled",
+          "type": "boolean | undefined",
+          "declaredType": "boolean",
+          "required": false,
+          "hasDefault": true,
+          "default": "false"
+        },
+        {
+          "name": "dismiss_enabled",
+          "canonicalName": "dismiss:enabled",
+          "type": "boolean | undefined",
+          "required": false,
+          "hasDefault": true,
+          "default": "false"
+        },
+        {
+          "name": "aria_label",
+          "canonicalName": "aria:label",
+          "type": "string | undefined",
+          "required": false,
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "aria_labelledBy",
+          "canonicalName": "aria:labelledBy",
+          "type": "string | undefined",
+          "required": false,
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "aria_describedBy",
+          "canonicalName": "aria:describedBy",
+          "type": "string | undefined",
+          "required": false,
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "engine",
+          "canonicalName": "engine",
+          "type": "import(\"@soxa-ui/core\").TMenuCollectionFacadeEngine | undefined",
+          "declaredType": "TCollectionEngine",
+          "required": false,
+          "hasDefault": false
+        },
+        {
+          "name": "items",
+          "canonicalName": "items",
+          "type": "readonly (import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any> | import(\"@soxa-ui/core\").TCollectionEngineItemSource<import(\"@soxa-ui/core\").IMenuItemSource>)[] | undefined",
+          "declaredType": "ReadonlyArray<TCollectionEngineItemSource<TItemProps> | TItem>",
+          "required": false,
+          "description": "Данные для наполнения коллекции: сырые props (+ meta `_`) или готовые\nинстансы. Массив только для чтения: коллекция его не меняет.",
+          "hasDefault": false
+        },
+        {
+          "name": "trackBy",
+          "canonicalName": "trackBy",
+          "type": "((item: import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any> | import(\"@soxa-ui/core\").TCollectionEngineItemSource<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>) => unknown) | undefined",
+          "declaredType": "(item: TCollectionEngineItemSource<TItem> | TItem) => unknown",
+          "required": false,
+          "description": "Функция идентификации элемента для патчинга (принимает источник или инстанс).",
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "groupBy",
+          "canonicalName": "groupBy",
+          "type": "import(\"@soxa-ui/core\").TGroupBy<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>> | undefined",
+          "declaredType": "TGroupBy<TItem>",
+          "required": false,
+          "description": "Ключ группы элемента. Не задан — метка `_.group` из данных",
+          "hasDefault": true,
+          "default": "undefined"
+        },
+        {
+          "name": "groups",
+          "canonicalName": "groups",
+          "type": "import(\"@soxa-ui/core\").TGroup[] | undefined",
+          "declaredType": "TGroup[]",
+          "required": false,
+          "description": "Порядок групп и их подписи",
+          "hasDefault": true,
+          "default": "undefined"
+        }
+      ],
+      "events": [
+        {
+          "name": "bundle:create",
+          "type": "(bundle: unknown) => void",
+          "description": "Плагины компонента созданы при монтировании; аргумент — их bundle."
+        },
+        {
+          "name": "plugin:event",
+          "type": "(event: import(\"@soxa-ui/core\").TPluginEvent) => void",
+          "description": "Событие внешнего плагина: полное имя (`timer:tick`) и аргументы."
+        },
+        { "name": "show", "type": "() => void", "description": "show" },
+        { "name": "hide", "type": "() => void", "description": "hide" },
+        {
+          "name": "show:before",
+          "type": "(e: import(\"@soxa-ui/core\").TActionEvent) => void",
+          "description": "show:before — вызов e.preventDefault() отменяет показ"
+        },
+        {
+          "name": "hide:before",
+          "type": "(e: import(\"@soxa-ui/core\").TActionEvent) => void",
+          "description": "hide:before — вызов e.preventDefault() отменяет скрытие"
+        },
+        {
+          "name": "ready",
+          "type": "(value: boolean) => void",
+          "description": "Component availability changed: true when the instance has an announced\nroot DOM element, false when that root is removed or replaced.\nDoes not wait for other plugins' DOM handlers or asynchronous work."
+        },
+        {
+          "name": "change:rendered",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void",
+          "description": "change:rendered"
+        },
+        {
+          "name": "change:visible",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void",
+          "description": "change:visible"
+        },
+        {
+          "name": "change:tag",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | object>) => void",
+          "description": "change:tag"
+        },
+        {
+          "name": "change:direction",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TDirection>) => void",
+          "description": "change:direction"
+        },
+        {
+          "name": "change:size",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TComponentSize>) => void",
+          "description": "change:size"
+        },
+        {
+          "name": "change:variant",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TMenuVariant | undefined>) => void",
+          "description": "change:variant"
+        },
+        {
+          "name": "change:open",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void",
+          "description": "change:open"
+        },
+        {
+          "name": "change:placement",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TMenuPlacement>) => void",
+          "description": "change:placement"
+        },
+        {
+          "name": "change:openOn",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TMenuOpenOn>) => void",
+          "description": "change:openOn"
+        },
+        {
+          "name": "change:groupSeparators",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void",
+          "description": "change:groupSeparators"
+        },
+        {
+          "name": "change:text",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string>) => void"
+        },
+        {
+          "name": "change:view",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TButtonView | undefined>) => void"
+        },
+        {
+          "name": "change:disabled",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void"
+        },
+        { "name": "element:ready", "type": "(element: Element) => void" },
+        { "name": "element:removed", "type": "() => void" },
+        { "name": "dismiss:dismiss", "type": "(event: MouseEvent | FocusEvent) => void" },
+        {
+          "name": "dismiss:change:enabled",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<boolean>) => void"
+        },
+        {
+          "name": "aria:change:label",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | undefined>) => void"
+        },
+        {
+          "name": "aria:change:labelledBy",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | undefined>) => void"
+        },
+        {
+          "name": "aria:change:describedBy",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<string | undefined>) => void"
+        },
+        {
+          "name": "engine:create",
+          "type": "(engine: import(\"@soxa-ui/core\").TCollectionEngine<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>, any, any>) => void",
+          "description": "Движок создан и готов к использованию. Передаётся сам движок."
+        },
+        {
+          "name": "item:add:before",
+          "type": "(e: import(\"@soxa-ui/core\").TInsertEvent<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>) => void",
+          "description": "Вызывается ПЕРЕД добавлением элемента (до мутации хранилища).\n- Изменить `e.item` — подменить элемент (например, item factory).\n- Вызвать `e.preventDefault()` — отменить вставку."
+        },
+        {
+          "name": "item:added",
+          "type": "(e: import(\"@soxa-ui/core\").TInsertEvent<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>) => void",
+          "description": "Вызывается при добавлении одного элемента"
+        },
+        {
+          "name": "item:remove:before",
+          "type": "(e: import(\"@soxa-ui/core\").TRemoveEvent<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>) => void",
+          "description": "Вызывается ПЕРЕД удалением элемента (до мутации хранилища).\nВызвать `e.preventDefault()` — отменить удаление."
+        },
+        {
+          "name": "item:removed",
+          "type": "(e: import(\"@soxa-ui/core\").TRemoveEvent<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>) => void",
+          "description": "Вызывается при удалении одного элемента"
+        },
+        {
+          "name": "item:update:before",
+          "type": "(e: import(\"@soxa-ui/core\").TUpdateEvent<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>) => void",
+          "description": "Вызывается ПЕРЕД изменением элемента (до мутации). Можно подменить `e.item`/`e.changes` или `preventDefault()`."
+        },
+        {
+          "name": "item:updated",
+          "type": "(e: import(\"@soxa-ui/core\").TUpdateEvent<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>) => void",
+          "description": "Вызывается при изменении одного элемента"
+        },
+        {
+          "name": "item:move:before",
+          "type": "(e: import(\"@soxa-ui/core\").TMoveEvent<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>) => void",
+          "description": "Вызывается ПЕРЕД перемещением элемента (до мутации хранилища).\nМожно подменить `e.newIndex` или вызвать `e.preventDefault()`."
+        },
+        {
+          "name": "item:moved",
+          "type": "(e: import(\"@soxa-ui/core\").TMoveEvent<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>) => void",
+          "description": "Вызывается при перемещении элемента"
+        },
+        {
+          "name": "items:clear:before",
+          "type": "(e: import(\"@soxa-ui/core\").TClearEvent<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>) => void",
+          "description": "Вызывается ПЕРЕД полной очисткой коллекции (до мутации хранилища).\nОдин хук на всю операцию — `e.items` снимок состава, `e.preventDefault()`\nотменяет очистку целиком."
+        },
+        {
+          "name": "change:count",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<number>) => void",
+          "description": "Изменение количества элементов"
+        },
+        {
+          "name": "reset",
+          "type": "() => void",
+          "description": "Полный сброс или очистка коллекции"
+        },
+        {
+          "name": "items:added",
+          "type": "(items: readonly import(\"@soxa-ui/core\").TCollectionEngineItemSource<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>[]) => void",
+          "description": "Уходит вход — источники (сырые props + meta `_`) или готовые инстансы, не\nто, что легло в хранилище. Тот же массив, что дали операции, поэтому\nтолько для чтения."
+        },
+        {
+          "name": "items:removed",
+          "type": "(items: readonly import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>[]) => void",
+          "description": "Уходит вход `remove` — тот же массив, только для чтения; у `clear` — пустой."
+        },
+        {
+          "name": "change:shown",
+          "type": "() => void",
+          "description": "Показанное изменилось — из-за состава или из-за условий отбора.\nБез аргументов: читателю нужно перечитать `shown`."
+        },
+        {
+          "name": "change:items",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<readonly import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>[]>) => void",
+          "description": "The storage composition changed. `items` is a snapshot: a listener may\nkeep it, and the next change does not alter it."
+        },
+        {
+          "name": "change:trackBy",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<((item: import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any> | import(\"@soxa-ui/core\").TCollectionEngineItemSource<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>>) => unknown) | undefined>) => void"
+        },
+        {
+          "name": "choose",
+          "type": "(item: import(\"@soxa-ui/core\").IMenuItem) => void",
+          "description": "Пользователь нажал пункт-действие — кликом по строке или Enter и\nпробелом на ней — в этом меню или в любом его подменю: выбор в подменю\nдоходит до каждого меню над ним. Приходит, когда меню уже закрыто\nцеликом: фокус к этому времени вернулся на триггер, и окно, открытое из\nобработчика, вернёт его туда же. Флажок и переключатель события не шлют:\nих нажатие — смена отметки, о ней говорит выбор (`change:selection`,\n`update:selected` у пункта), а у переключателя — ещё и значение его\nгруппы (`change:value`)"
+        },
+        {
+          "name": "change:groupBy",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TGroupBy<import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>> | undefined>) => void",
+          "description": "change:groupBy"
+        },
+        {
+          "name": "change:groups",
+          "type": "(payload: import(\"@soxa-ui/core\").TValuePayload<import(\"@soxa-ui/core\").TGroup[]>) => void",
+          "description": "Сменились группы — состав, порядок или подписи"
+        }
+      ],
+      "slots": [
+        { "name": "default", "description": "Пункты меню, группы и разделители", "scope": {} },
+        {
+          "name": "item",
+          "description": "Содержимое пункта-действия при работе через проп items",
+          "scope": {
+            "item": {
+              "type": "import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>",
+              "required": true
+            },
+            "text": { "type": "string", "required": true }
+          }
+        },
+        {
+          "name": "item-leading",
+          "description": "Значок пункта — действия и подменю — при работе через проп items",
+          "scope": {
+            "item": {
+              "type": "import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>",
+              "required": true
+            }
+          }
+        },
+        {
+          "name": "item-trailing",
+          "description": "Подсказка сочетания клавиш при работе через проп items",
+          "scope": {
+            "item": {
+              "type": "import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>",
+              "required": true
+            }
+          }
+        },
+        {
+          "name": "item-header",
+          "description": "Текст строки подменю при работе через проп items",
+          "scope": {
+            "item": {
+              "type": "import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>",
+              "required": true
+            },
+            "text": { "type": "string", "required": true },
+            "open": { "type": "boolean", "required": true }
+          }
+        },
+        {
+          "name": "item-arrow-icon",
+          "description": "Стрелка подменю при работе через проп items",
+          "scope": {
+            "item": {
+              "type": "import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>",
+              "required": true
+            }
+          }
+        },
+        {
+          "name": "item-content",
+          "description": "Пункты подменю разметкой вместо его items. Пусто — подменю рисует свои пункты из данных",
+          "scope": {
+            "item": {
+              "type": "import(\"@soxa-ui/core\").IMenuItem<import(\"@soxa-ui/core\").IMenuItemProps, any>",
+              "required": true
+            }
+          }
+        }
+      ],
+      "frameworks": {
+        "vue": {
+          "props": {
+            "ctrl": ":ctrl",
+            "embedded": ":embedded",
+            "pluginProps": ":pluginProps",
+            "rendered": ":rendered",
+            "visible": ":visible",
+            "tag": ":tag",
+            "direction": ":direction",
+            "size": ":size",
+            "variant": ":variant",
+            "open": ":open",
+            "placement": ":placement",
+            "groupSeparators": ":groupSeparators",
+            "text": ":text",
+            "view": ":view",
+            "disabled": ":disabled",
+            "dismiss_enabled": ":dismiss_enabled",
+            "aria_label": ":aria_label",
+            "aria_labelledBy": ":aria_labelledBy",
+            "aria_describedBy": ":aria_describedBy",
+            "engine": ":engine",
+            "items": ":items",
+            "trackBy": ":trackBy",
+            "groupBy": ":groupBy",
+            "groups": ":groups"
+          },
+          "events": {
+            "bundle:create": "@bundle:create",
+            "plugin:event": "@plugin:event",
+            "show": "@show",
+            "hide": "@hide",
+            "show:before": "@show:before",
+            "hide:before": "@hide:before",
+            "ready": "@ready",
+            "change:rendered": "@change:rendered",
+            "change:visible": "@change:visible",
+            "change:tag": "@change:tag",
+            "change:direction": "@change:direction",
+            "change:size": "@change:size",
+            "change:variant": "@change:variant",
+            "change:open": "@change:open",
+            "change:placement": "@change:placement",
+            "change:openOn": "@change:openOn",
+            "change:groupSeparators": "@change:groupSeparators",
+            "change:text": "@change:text",
+            "change:view": "@change:view",
+            "change:disabled": "@change:disabled",
+            "element:ready": "@element:ready",
+            "element:removed": "@element:removed",
+            "dismiss:dismiss": "@dismiss:dismiss",
+            "dismiss:change:enabled": "@dismiss:change:enabled",
+            "aria:change:label": "@aria:change:label",
+            "aria:change:labelledBy": "@aria:change:labelledBy",
+            "aria:change:describedBy": "@aria:change:describedBy",
+            "engine:create": "@engine:create",
+            "item:add:before": "@item:add:before",
+            "item:added": "@item:added",
+            "item:remove:before": "@item:remove:before",
+            "item:removed": "@item:removed",
+            "item:update:before": "@item:update:before",
+            "item:updated": "@item:updated",
+            "item:move:before": "@item:move:before",
+            "item:moved": "@item:moved",
+            "items:clear:before": "@items:clear:before",
+            "change:count": "@change:count",
+            "reset": "@reset",
+            "items:added": "@items:added",
+            "items:removed": "@items:removed",
+            "change:shown": "@change:shown",
+            "change:items": "@change:items",
+            "change:trackBy": "@change:trackBy",
+            "choose": "@choose",
+            "change:groupBy": "@change:groupBy",
+            "change:groups": "@change:groups"
+          },
+          "models": {
+            "rendered": "@update:rendered",
+            "visible": "@update:visible",
+            "tag": "@update:tag",
+            "direction": "@update:direction",
+            "size": "@update:size",
+            "variant": "@update:variant",
+            "open": "@update:open",
+            "placement": "@update:placement",
+            "groupSeparators": "@update:groupSeparators",
+            "text": "@update:text",
+            "view": "@update:view",
+            "disabled": "@update:disabled",
+            "dismiss_enabled": "@update:dismiss_enabled",
+            "aria_label": "@update:aria_label",
+            "aria_labelledBy": "@update:aria_labelledBy",
+            "aria_describedBy": "@update:aria_describedBy",
+            "items": "@update:items",
+            "trackBy": "@update:trackBy",
+            "groupBy": "@update:groupBy",
+            "groups": "@update:groups"
+          },
+          "slots": {
+            "default": { "name": "default", "syntax": "<template #default>" },
+            "item": { "name": "item", "syntax": "<template #item>" },
+            "item-leading": { "name": "item-leading", "syntax": "<template #item-leading>" },
+            "item-trailing": { "name": "item-trailing", "syntax": "<template #item-trailing>" },
+            "item-header": { "name": "item-header", "syntax": "<template #item-header>" },
+            "item-arrow-icon": {
+              "name": "item-arrow-icon",
+              "syntax": "<template #item-arrow-icon>"
+            },
+            "item-content": { "name": "item-content", "syntax": "<template #item-content>" }
+          }
+        },
+        "react": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "open": "open",
+            "placement": "placement",
+            "groupSeparators": "groupSeparators",
+            "text": "text",
+            "view": "view",
+            "disabled": "disabled",
+            "dismiss_enabled": "dismiss_enabled",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy",
+            "engine": "engine",
+            "items": "items",
+            "trackBy": "trackBy",
+            "groupBy": "groupBy",
+            "groups": "groups"
+          },
+          "events": {
+            "bundle:create": "onBundleCreate",
+            "plugin:event": "onPluginEvent",
+            "show": "onShow",
+            "hide": "onHide",
+            "show:before": "onShowBefore",
+            "hide:before": "onHideBefore",
+            "ready": "onReady",
+            "change:rendered": "onChangeRendered",
+            "change:visible": "onChangeVisible",
+            "change:tag": "onChangeTag",
+            "change:direction": "onChangeDirection",
+            "change:size": "onChangeSize",
+            "change:variant": "onChangeVariant",
+            "change:open": "onChangeOpen",
+            "change:placement": "onChangePlacement",
+            "change:openOn": "onChangeOpenOn",
+            "change:groupSeparators": "onChangeGroupSeparators",
+            "change:text": "onChangeText",
+            "change:view": "onChangeView",
+            "change:disabled": "onChangeDisabled",
+            "element:ready": "onElementReady",
+            "element:removed": "onElementRemoved",
+            "dismiss:dismiss": "onDismissDismiss",
+            "dismiss:change:enabled": "onDismissChangeEnabled",
+            "aria:change:label": "onAriaChangeLabel",
+            "aria:change:labelledBy": "onAriaChangeLabelledBy",
+            "aria:change:describedBy": "onAriaChangeDescribedBy",
+            "engine:create": "onEngineCreate",
+            "item:add:before": "onItemAddBefore",
+            "item:added": "onItemAdded",
+            "item:remove:before": "onItemRemoveBefore",
+            "item:removed": "onItemRemoved",
+            "item:update:before": "onItemUpdateBefore",
+            "item:updated": "onItemUpdated",
+            "item:move:before": "onItemMoveBefore",
+            "item:moved": "onItemMoved",
+            "items:clear:before": "onItemsClearBefore",
+            "change:count": "onChangeCount",
+            "reset": "onReset",
+            "items:added": "onItemsAdded",
+            "items:removed": "onItemsRemoved",
+            "change:shown": "onChangeShown",
+            "change:items": "onChangeItems",
+            "change:trackBy": "onChangeTrackBy",
+            "choose": "onChoose",
+            "change:groupBy": "onChangeGroupBy",
+            "change:groups": "onChangeGroups"
+          },
+          "models": {},
+          "slots": {
+            "default": { "name": "children", "syntax": "children" },
+            "item": { "name": "item", "syntax": "item" },
+            "item-leading": { "name": "item-leading", "syntax": "item-leading" },
+            "item-trailing": { "name": "item-trailing", "syntax": "item-trailing" },
+            "item-header": { "name": "item-header", "syntax": "item-header" },
+            "item-arrow-icon": { "name": "item-arrow-icon", "syntax": "item-arrow-icon" },
+            "item-content": { "name": "item-content", "syntax": "item-content" }
+          }
+        },
+        "angular": {
+          "props": {
+            "ctrl": "[ctrl]",
+            "embedded": "[embedded]",
+            "pluginProps": "[pluginProps]",
+            "rendered": "[rendered]",
+            "visible": "[visible]",
+            "direction": "[direction]",
+            "size": "[size]",
+            "variant": "[variant]",
+            "open": "[open]",
+            "placement": "[placement]",
+            "groupSeparators": "[groupSeparators]",
+            "text": "[text]",
+            "view": "[view]",
+            "disabled": "[disabled]",
+            "dismiss_enabled": "[dismiss_enabled]",
+            "aria_label": "[aria_label]",
+            "aria_labelledBy": "[aria_labelledBy]",
+            "aria_describedBy": "[aria_describedBy]",
+            "engine": "[engine]",
+            "items": "[items]",
+            "trackBy": "[trackBy]",
+            "groupBy": "[groupBy]",
+            "groups": "[groups]"
+          },
+          "events": {
+            "bundle:create": "(soBundleCreate)",
+            "plugin:event": "(soPluginEvent)",
+            "show": "(soShow)",
+            "hide": "(soHide)",
+            "show:before": "(soShowBefore)",
+            "hide:before": "(soHideBefore)",
+            "ready": "(soReady)",
+            "change:rendered": "(soChangeRendered)",
+            "change:visible": "(soChangeVisible)",
+            "change:tag": "(soChangeTag)",
+            "change:direction": "(soChangeDirection)",
+            "change:size": "(soChangeSize)",
+            "change:variant": "(soChangeVariant)",
+            "change:open": "(soChangeOpen)",
+            "change:placement": "(soChangePlacement)",
+            "change:openOn": "(soChangeOpenOn)",
+            "change:groupSeparators": "(soChangeGroupSeparators)",
+            "change:text": "(soChangeText)",
+            "change:view": "(soChangeView)",
+            "change:disabled": "(soChangeDisabled)",
+            "element:ready": "(soElementReady)",
+            "element:removed": "(soElementRemoved)",
+            "dismiss:dismiss": "(soDismissDismiss)",
+            "dismiss:change:enabled": "(soDismissChangeEnabled)",
+            "aria:change:label": "(soAriaChangeLabel)",
+            "aria:change:labelledBy": "(soAriaChangeLabelledBy)",
+            "aria:change:describedBy": "(soAriaChangeDescribedBy)",
+            "engine:create": "(soEngineCreate)",
+            "item:add:before": "(soItemAddBefore)",
+            "item:added": "(soItemAdded)",
+            "item:remove:before": "(soItemRemoveBefore)",
+            "item:removed": "(soItemRemoved)",
+            "item:update:before": "(soItemUpdateBefore)",
+            "item:updated": "(soItemUpdated)",
+            "item:move:before": "(soItemMoveBefore)",
+            "item:moved": "(soItemMoved)",
+            "items:clear:before": "(soItemsClearBefore)",
+            "change:count": "(soChangeCount)",
+            "reset": "(soReset)",
+            "items:added": "(soItemsAdded)",
+            "items:removed": "(soItemsRemoved)",
+            "change:shown": "(soChangeShown)",
+            "change:items": "(soChangeItems)",
+            "change:trackBy": "(soChangeTrackBy)",
+            "choose": "(soChoose)",
+            "change:groupBy": "(soChangeGroupBy)",
+            "change:groups": "(soChangeGroups)"
+          },
+          "models": {
+            "rendered": "(renderedChange)",
+            "visible": "(visibleChange)",
+            "tag": "(tagChange)",
+            "direction": "(directionChange)",
+            "size": "(sizeChange)",
+            "variant": "(variantChange)",
+            "open": "(openChange)",
+            "placement": "(placementChange)",
+            "groupSeparators": "(groupSeparatorsChange)",
+            "text": "(textChange)",
+            "view": "(viewChange)",
+            "disabled": "(disabledChange)",
+            "dismiss_enabled": "(dismiss_enabledChange)",
+            "aria_label": "(aria_labelChange)",
+            "aria_labelledBy": "(aria_labelledByChange)",
+            "aria_describedBy": "(aria_describedByChange)",
+            "items": "(itemsChange)",
+            "trackBy": "(trackByChange)",
+            "groupBy": "(groupByChange)",
+            "groups": "(groupsChange)"
+          },
+          "slots": {
+            "default": { "name": "default", "syntax": "<ng-content>" },
+            "item": { "name": "item", "syntax": "<ng-template slot=\"item\">" },
+            "item-leading": {
+              "name": "item-leading",
+              "syntax": "<ng-template slot=\"item-leading\">"
+            },
+            "item-trailing": {
+              "name": "item-trailing",
+              "syntax": "<ng-template slot=\"item-trailing\">"
+            },
+            "item-header": {
+              "name": "item-header",
+              "syntax": "<ng-template slot=\"item-header\">"
+            },
+            "item-arrow-icon": {
+              "name": "item-arrow-icon",
+              "syntax": "<ng-template slot=\"item-arrow-icon\">"
+            },
+            "item-content": {
+              "name": "item-content",
+              "syntax": "<ng-template slot=\"item-content\">"
+            }
+          }
+        },
+        "solid": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "open": "open",
+            "placement": "placement",
+            "groupSeparators": "groupSeparators",
+            "text": "text",
+            "view": "view",
+            "disabled": "disabled",
+            "dismiss_enabled": "dismiss_enabled",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy",
+            "engine": "engine",
+            "items": "items",
+            "trackBy": "trackBy",
+            "groupBy": "groupBy",
+            "groups": "groups"
+          },
+          "events": {
+            "bundle:create": "onBundleCreate",
+            "plugin:event": "onPluginEvent",
+            "show": "onShow",
+            "hide": "onHide",
+            "show:before": "onShowBefore",
+            "hide:before": "onHideBefore",
+            "ready": "onReady",
+            "change:rendered": "onChangeRendered",
+            "change:visible": "onChangeVisible",
+            "change:tag": "onChangeTag",
+            "change:direction": "onChangeDirection",
+            "change:size": "onChangeSize",
+            "change:variant": "onChangeVariant",
+            "change:open": "onChangeOpen",
+            "change:placement": "onChangePlacement",
+            "change:openOn": "onChangeOpenOn",
+            "change:groupSeparators": "onChangeGroupSeparators",
+            "change:text": "onChangeText",
+            "change:view": "onChangeView",
+            "change:disabled": "onChangeDisabled",
+            "element:ready": "onElementReady",
+            "element:removed": "onElementRemoved",
+            "dismiss:dismiss": "onDismissDismiss",
+            "dismiss:change:enabled": "onDismissChangeEnabled",
+            "aria:change:label": "onAriaChangeLabel",
+            "aria:change:labelledBy": "onAriaChangeLabelledBy",
+            "aria:change:describedBy": "onAriaChangeDescribedBy",
+            "engine:create": "onEngineCreate",
+            "item:add:before": "onItemAddBefore",
+            "item:added": "onItemAdded",
+            "item:remove:before": "onItemRemoveBefore",
+            "item:removed": "onItemRemoved",
+            "item:update:before": "onItemUpdateBefore",
+            "item:updated": "onItemUpdated",
+            "item:move:before": "onItemMoveBefore",
+            "item:moved": "onItemMoved",
+            "items:clear:before": "onItemsClearBefore",
+            "change:count": "onChangeCount",
+            "reset": "onReset",
+            "items:added": "onItemsAdded",
+            "items:removed": "onItemsRemoved",
+            "change:shown": "onChangeShown",
+            "change:items": "onChangeItems",
+            "change:trackBy": "onChangeTrackBy",
+            "choose": "onChoose",
+            "change:groupBy": "onChangeGroupBy",
+            "change:groups": "onChangeGroups"
+          },
+          "models": {},
+          "slots": {
+            "default": { "name": "children", "syntax": "children" },
+            "item": { "name": "item", "syntax": "item" },
+            "item-leading": { "name": "item-leading", "syntax": "item-leading" },
+            "item-trailing": { "name": "item-trailing", "syntax": "item-trailing" },
+            "item-header": { "name": "item-header", "syntax": "item-header" },
+            "item-arrow-icon": { "name": "item-arrow-icon", "syntax": "item-arrow-icon" },
+            "item-content": { "name": "item-content", "syntax": "item-content" }
+          }
+        },
+        "svelte": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "open": "open",
+            "placement": "placement",
+            "groupSeparators": "groupSeparators",
+            "text": "text",
+            "view": "view",
+            "disabled": "disabled",
+            "dismiss_enabled": "dismiss_enabled",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy",
+            "engine": "engine",
+            "items": "items",
+            "trackBy": "trackBy",
+            "groupBy": "groupBy",
+            "groups": "groups"
+          },
+          "events": {
+            "bundle:create": "onBundleCreate",
+            "plugin:event": "onPluginEvent",
+            "show": "onShow",
+            "hide": "onHide",
+            "show:before": "onShowBefore",
+            "hide:before": "onHideBefore",
+            "ready": "onReady",
+            "change:rendered": "onChangeRendered",
+            "change:visible": "onChangeVisible",
+            "change:tag": "onChangeTag",
+            "change:direction": "onChangeDirection",
+            "change:size": "onChangeSize",
+            "change:variant": "onChangeVariant",
+            "change:open": "onChangeOpen",
+            "change:placement": "onChangePlacement",
+            "change:openOn": "onChangeOpenOn",
+            "change:groupSeparators": "onChangeGroupSeparators",
+            "change:text": "onChangeText",
+            "change:view": "onChangeView",
+            "change:disabled": "onChangeDisabled",
+            "element:ready": "onElementReady",
+            "element:removed": "onElementRemoved",
+            "dismiss:dismiss": "onDismissDismiss",
+            "dismiss:change:enabled": "onDismissChangeEnabled",
+            "aria:change:label": "onAriaChangeLabel",
+            "aria:change:labelledBy": "onAriaChangeLabelledBy",
+            "aria:change:describedBy": "onAriaChangeDescribedBy",
+            "engine:create": "onEngineCreate",
+            "item:add:before": "onItemAddBefore",
+            "item:added": "onItemAdded",
+            "item:remove:before": "onItemRemoveBefore",
+            "item:removed": "onItemRemoved",
+            "item:update:before": "onItemUpdateBefore",
+            "item:updated": "onItemUpdated",
+            "item:move:before": "onItemMoveBefore",
+            "item:moved": "onItemMoved",
+            "items:clear:before": "onItemsClearBefore",
+            "change:count": "onChangeCount",
+            "reset": "onReset",
+            "items:added": "onItemsAdded",
+            "items:removed": "onItemsRemoved",
+            "change:shown": "onChangeShown",
+            "change:items": "onChangeItems",
+            "change:trackBy": "onChangeTrackBy",
+            "choose": "onChoose",
+            "change:groupBy": "onChangeGroupBy",
+            "change:groups": "onChangeGroups"
+          },
+          "models": {},
+          "slots": {
+            "default": { "name": "children", "syntax": "{#snippet children()}" },
+            "item": { "name": "item", "syntax": "{#snippet item(scope)}" },
+            "item-leading": { "name": "item-leading", "syntax": "item-leading={content}" },
+            "item-trailing": { "name": "item-trailing", "syntax": "item-trailing={content}" },
+            "item-header": { "name": "item-header", "syntax": "item-header={content}" },
+            "item-arrow-icon": { "name": "item-arrow-icon", "syntax": "item-arrow-icon={content}" },
+            "item-content": { "name": "item-content", "syntax": "item-content={content}" }
+          }
+        },
+        "webc": {
+          "props": {
+            "ctrl": "ctrl",
+            "embedded": "embedded",
+            "pluginProps": "pluginProps",
+            "rendered": "rendered",
+            "visible": "visible",
+            "tag": "tag",
+            "direction": "direction",
+            "size": "size",
+            "variant": "variant",
+            "open": "open",
+            "placement": "placement",
+            "groupSeparators": "groupSeparators",
+            "text": "text",
+            "view": "view",
+            "disabled": "disabled",
+            "dismiss_enabled": "dismiss_enabled",
+            "aria_label": "aria_label",
+            "aria_labelledBy": "aria_labelledBy",
+            "aria_describedBy": "aria_describedBy",
+            "engine": "engine",
+            "items": "items",
+            "trackBy": "trackBy",
+            "groupBy": "groupBy",
+            "groups": "groups"
+          },
+          "events": {
+            "bundle:create": "addEventListener('so:bundle:create', handler)",
+            "plugin:event": "addEventListener('so:plugin:event', handler)",
+            "show": "addEventListener('so:show', handler)",
+            "hide": "addEventListener('so:hide', handler)",
+            "show:before": "addEventListener('so:show:before', handler)",
+            "hide:before": "addEventListener('so:hide:before', handler)",
+            "ready": "addEventListener('so:ready', handler)",
+            "change:rendered": "addEventListener('so:change:rendered', handler)",
+            "change:visible": "addEventListener('so:change:visible', handler)",
+            "change:tag": "addEventListener('so:change:tag', handler)",
+            "change:direction": "addEventListener('so:change:direction', handler)",
+            "change:size": "addEventListener('so:change:size', handler)",
+            "change:variant": "addEventListener('so:change:variant', handler)",
+            "change:open": "addEventListener('so:change:open', handler)",
+            "change:placement": "addEventListener('so:change:placement', handler)",
+            "change:openOn": "addEventListener('so:change:openOn', handler)",
+            "change:groupSeparators": "addEventListener('so:change:groupSeparators', handler)",
+            "change:text": "addEventListener('so:change:text', handler)",
+            "change:view": "addEventListener('so:change:view', handler)",
+            "change:disabled": "addEventListener('so:change:disabled', handler)",
+            "element:ready": "addEventListener('so:element:ready', handler)",
+            "element:removed": "addEventListener('so:element:removed', handler)",
+            "dismiss:dismiss": "addEventListener('so:dismiss:dismiss', handler)",
+            "dismiss:change:enabled": "addEventListener('so:dismiss:change:enabled', handler)",
+            "aria:change:label": "addEventListener('so:aria:change:label', handler)",
+            "aria:change:labelledBy": "addEventListener('so:aria:change:labelledBy', handler)",
+            "aria:change:describedBy": "addEventListener('so:aria:change:describedBy', handler)",
+            "engine:create": "addEventListener('so:engine:create', handler)",
+            "item:add:before": "addEventListener('so:item:add:before', handler)",
+            "item:added": "addEventListener('so:item:added', handler)",
+            "item:remove:before": "addEventListener('so:item:remove:before', handler)",
+            "item:removed": "addEventListener('so:item:removed', handler)",
+            "item:update:before": "addEventListener('so:item:update:before', handler)",
+            "item:updated": "addEventListener('so:item:updated', handler)",
+            "item:move:before": "addEventListener('so:item:move:before', handler)",
+            "item:moved": "addEventListener('so:item:moved', handler)",
+            "items:clear:before": "addEventListener('so:items:clear:before', handler)",
+            "change:count": "addEventListener('so:change:count', handler)",
+            "reset": "addEventListener('so:reset', handler)",
+            "items:added": "addEventListener('so:items:added', handler)",
+            "items:removed": "addEventListener('so:items:removed', handler)",
+            "change:shown": "addEventListener('so:change:shown', handler)",
+            "change:items": "addEventListener('so:change:items', handler)",
+            "change:trackBy": "addEventListener('so:change:trackBy', handler)",
+            "choose": "addEventListener('so:choose', handler)",
+            "change:groupBy": "addEventListener('so:change:groupBy', handler)",
+            "change:groups": "addEventListener('so:change:groups', handler)"
+          },
+          "models": {},
+          "slots": {
             "default": { "name": "default", "syntax": "(unnamed slot)" },
             "item": { "name": "item", "syntax": "slot=\"item\"" },
             "item-leading": { "name": "item-leading", "syntax": "slot=\"item-leading\"" },

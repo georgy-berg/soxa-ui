@@ -1,3 +1,4 @@
+import { RUN_ACTIONS } from '@soxa-ui/playground-shared'
 import { STEPPER_ITEMS, ALERT_SAMPLE, SIDEBAR_GROUPS } from '@soxa-ui/playground-shared'
 import { SIDEBAR_BRAND, SIDEBAR_PROFILE, SIDEBAR_SEARCH } from '../sidebar-content'
 import {
@@ -38,6 +39,8 @@ import {
 	Accordion,
 	Breadcrumbs,
 	Button,
+	ButtonGroup,
+	MenuButton,
 	ToggleButton,
 	ToggleGroup,
 	Calendar,
@@ -479,6 +482,23 @@ export const PREVIEWS: Record<string, TPreview> = {
 	// `default` slot overrides the prop, and the `text` row would change nothing
 	// visible
 	button: (bind) => h(Button, bind),
+	'button-group': (bind) =>
+		h(ButtonGroup, bind, () => [
+			h(ButtonGroup.Item, { type: 'button', text: 'Запустить' }),
+			h(ButtonGroup.Item, {
+				type: 'button',
+				text: '↻',
+				aria_label: 'Перезапустить',
+				view: 'outlined',
+			}),
+			h(MenuButton, {
+				aria_label: 'Варианты запуска',
+				items: RUN_ACTIONS,
+				placement: 'bottom-end',
+				view: 'outlined',
+			}),
+		]),
+	'menu-button': (bind) => h(MenuButton, { items: RUN_ACTIONS, ...bind }),
 	'toggle-button': (bind) => h(ToggleButton, bind),
 	'toggle-group': (bind) =>
 		h(

@@ -88,7 +88,7 @@ async function add(component, option) {
 	console.log(`Added ${target} (${framework}).`)
 	if (framework === 'angular') {
 		const parts = Object.entries(catalog)
-			.filter(([part, entry]) => part.startsWith(`${id}-`) && entry.frameworks.angular)
+			.filter(([, entry]) => entry.frameworks.angular?.owner === id)
 			.map(([part]) => part)
 		if (parts.length) {
 			console.log(

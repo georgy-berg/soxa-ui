@@ -49,6 +49,17 @@ for (const path of await readdir(webcSource, { recursive: true })) {
 	}
 }
 
+// An Angular part has its own manifest under its owner. Hyphens alone also match standalone controls.
+const angularFolders = await readdir(new URL('packages/ui/angular/src/components/', root), {
+	recursive: true,
+})
+const owners = new Map()
+for (const file of angularFolders) {
+	const segments = file.replaceAll('\\', '/').split('/')
+	if (segments.pop() === 'manifest.ts' && segments.length > 1)
+		owners.set(segments.join('-'), segments[0])
+}
+
 const catalog = Object.fromEntries(
 	[...api.components, localeProvider]
 		.sort((a, b) => a.id.localeCompare(b.id, 'en'))
@@ -67,6 +78,9 @@ const catalog = Object.fromEntries(
 					name,
 					frameworks: {
 						...frameworks,
+						...(owners.has(id) && frameworks.angular
+							? { angular: { ...frameworks.angular, owner: owners.get(id) } }
+							: {}),
 						webc: {
 							...webc,
 							subpath,

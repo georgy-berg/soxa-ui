@@ -2,6 +2,8 @@ import type { IPreviewHost } from './host.ts'
 
 export const A11Y_COMPONENTS = [
 	'button',
+	'button-group',
+	'menu-button',
 	'toggle-button',
 	'toggle-group',
 	'alert',
@@ -130,6 +132,13 @@ export const A11Y_CASES: readonly TAuditCase[] = [
 		['[data-audit-footer]'],
 		{ fixture: 'alert-dialog-footer' },
 	),
+	audit('button-group', 'actions', '.so-button-group', { aria_label: 'Build' }, [
+		'button',
+		'.so-menu-button__trigger',
+	]),
+	audit('menu-button', 'actions', '.so-menu-button', { text: 'Actions' }, [
+		'button[aria-haspopup="menu"]',
+	]),
 	audit(
 		'toggle-button',
 		'activated',

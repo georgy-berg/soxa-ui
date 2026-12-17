@@ -1,18 +1,9 @@
 /**
- * Шаблон Menu: триггер — слот `trigger` в корне перед панелью, панель — деталь
- * Frame (`menu.frame`) со списком `div.so-menu__list`. `data-open` на корне —
- * для потребителя, который красит свой триггер по контексту.
- * docs/architecture.md, Layer 8d, «Меню».
- *
- * Триггер в корне: нажатие по открытому триггеру — нажатие внутри владельца, и
- * панель не мигает. `tabindex="-1"` панели — фокус на ней, пока пункт не
- * подсвечен; у списка роли нет: узел с ролью и фокусом один. Открытость —
- * `visible` панели, а не `rendered`: пункты входят в коллекцию при
- * монтировании, и закрытие не должно её вычищать; увезённую панель прячет база
- * Frame — AGENTS.md (Web Components), «Поддерево».
+ * Shared panel and trigger bindings for Menu and MenuButton.
  */
 
-import type { IMenu, TMenuCollectionFacade } from '@soxa-ui/core'
+import { TButtonElement, type TButtonElementProps } from '../button'
+import type { IMenuButton, IMenu, TMenuCollectionFacade } from '@soxa-ui/core'
 import { DEFAULT_SLOT } from '@soxa-ui/setup'
 import {
 	bind,
@@ -27,15 +18,14 @@ import { TFrameElement, type TFrameElementProps } from '../frame'
 import { drawItems, drawItemsIn } from './items'
 import type { TMenuOutputs } from './setup.component'
 
-/** Панель каждого меню — одна на всё время жизни элемента. */
 const panels = new WeakMap<HTMLElement, TFrameElementProps>()
 
-/** Триггер — первый элемент слота: текст вокруг него набора не несёт. */
 function triggerOf(nodes: readonly ChildNode[]): Element | undefined {
 	return nodes.find((node): node is Element => node instanceof Element)
 }
 
-export const menuTemplate: ITemplate<IMenu, TMenuCollectionFacade, TMenuOutputs> = {
+const buttons = new WeakMap<HTMLElement, TButtonElementProps>()
+const sharedMenuTemplate: ITemplate<IMenu | IMenuButton, TMenuCollectionFacade, TMenuOutputs> = {
 	create: (root, { hasSlot }) => {
 		const { ownerDocument } = root
 		const panel = createDetail(ownerDocument, TFrameElement, {
@@ -49,12 +39,10 @@ export const menuTemplate: ITemplate<IMenu, TMenuCollectionFacade, TMenuOutputs>
 		panel.anchor_offset = 4
 		list.className = 'so-menu__list'
 
-		// Сначала список в панель, потом панель в корень: они входят в документ
-		// одной вставкой и собираются по одному разу
+		// Attach the list before connecting the panel so each element mounts once.
 		lend(panel, DEFAULT_SLOT, list)
 		root.appendChild(panel)
 
-		// Пункты разметки — сами пункты меню: петли из данных при них нет
 		if (!hasSlot(DEFAULT_SLOT)) drawItemsIn(root, list)
 
 		panels.set(root, panel)
@@ -85,34 +73,35 @@ export const menuTemplate: ITemplate<IMenu, TMenuCollectionFacade, TMenuOutputs>
 			patch(panel, { visible, anchor_placement: state.placement, anchor_point: point })
 		}),
 
-		// Свой набор классов: модификаторы корня до увезённой панели не доходят
 		bind('panelClasses', ({ root, state }) => {
 			const panel = panels.get(root)
 
 			if (panel) ownerClasses(panel, state.panelClasses)
 		}),
 
-		// Наборы панели — одним слоем владельца, в порядке Vue
 		bind(['aria', 'dismiss_ownerAttribute'], ({ root, state }) => {
 			const panel = panels.get(root)
 
 			if (panel) ownerAttributes(panel, { ...state.aria, ...state.dismiss_ownerAttribute })
 		}),
 
-		// Scope у слотов нет: связку и вид «нажат» триггеру кладёт шаблон
-		bind(['triggerAria', 'triggerDataset'], ({ state, slotted }) => {
-			const trigger = triggerOf(slotted('trigger'))
+		// Apply the trigger attributes directly to the built-in button or the first slotted element.
+		bind(['triggerAria', 'triggerDataset'], ({ root, ctrl, state, slotted }) => {
+			const button = buttons.get(root)
+
+			if (button && ctrl && 'triggerButton' in ctrl && button.ctrl !== ctrl.triggerButton)
+				button.ctrl = ctrl.triggerButton
+
+			const trigger = button ?? triggerOf(slotted('trigger'))
 
 			if (trigger) ownerAttributes(trigger, { ...state.triggerAria, ...state.triggerDataset })
 		}),
 
-		// Items from the panel's first opening on (`contentRendered`): markup
-		// items stay out of the document and are not assembled until then
+		// Delay both slotted and data-driven items until the first opening.
 		bind('contentRendered', ({ state, showSlot }) => {
 			showSlot(DEFAULT_SLOT, state.contentRendered === true)
 		}),
 
-		// Items from data — likewise drawn from the first opening on
 		bind(['sections', 'submenus', 'groupSeparators', 'contentRendered'], (ctx) => {
 			if (ctx.state.contentRendered !== true) return
 
@@ -124,4 +113,22 @@ export const menuTemplate: ITemplate<IMenu, TMenuCollectionFacade, TMenuOutputs>
 			)
 		}),
 	],
+}
+
+export const menuTemplate: ITemplate<IMenu, TMenuCollectionFacade, TMenuOutputs> =
+	sharedMenuTemplate
+export const menuButtonTemplate: ITemplate<IMenuButton, TMenuCollectionFacade, TMenuOutputs> = {
+	create(root, ctx) {
+		const parts = sharedMenuTemplate.create(root, ctx)
+		const button = createDetail(root.ownerDocument, TButtonElement, {
+			embedded: 'menu-button.trigger',
+			attributes: { type: 'button' },
+		})
+
+		buttons.set(root, button)
+		root.prepend(button)
+
+		return parts
+	},
+	bindings: sharedMenuTemplate.bindings,
 }

@@ -137,7 +137,11 @@ export interface IMenuProps
  * Меню действий у кнопки (APG Menu Button) или контекстное меню области:
  * триггер потребителя и панель с пунктами.
  */
-export interface IMenu extends IStylable<IMenuProps, TMenuEvents>, IMenuOwner<TMenuEvents> {
+export interface IMenu<
+	TProps extends IMenuProps = IMenuProps,
+	TEvents extends TMenuEvents = TMenuEvents,
+>
+	extends IStylable<TProps, TEvents>, IMenuOwner<TEvents> {
 	/** Открыта ли панель */
 	open: boolean
 	/** Сторона и выравнивание панели у триггера */

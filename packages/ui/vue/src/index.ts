@@ -242,3 +242,10 @@ export { Guide, type GuideProps } from './components/guide'
 export { Tree, type TreeProps } from './components/tree'
 
 export type { PinInputProps } from './components/pin-input/base.component'
+
+export { ButtonGroup, ButtonGroupItem } from './components/button-group'
+export type { ButtonGroupProps } from './components/button-group/base.component'
+export type { ButtonGroupItemProps } from './components/button-group/item/base.component'
+
+export { MenuButton } from './components/menu-button'
+export type { MenuButtonProps } from './components/menu-button/base.component'

@@ -18,8 +18,9 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { readFileSync, readdirSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
+import { readdirSync } from 'node:fs'
+import { resolve, sep } from 'node:path'
+import { templateSource } from './template-source'
 import { parse, type SFCDescriptor } from 'vue/compiler-sfc'
 import { mount } from '@vue/test-utils'
 import {
@@ -29,6 +30,9 @@ import {
 	AccordionDescriptor,
 	AccordionItemDescriptor,
 	ButtonDescriptor,
+	ButtonGroupDescriptor,
+	ButtonGroupItemDescriptor,
+	MenuButtonDescriptor,
 	ToggleButtonDescriptor,
 	ToggleGroupDescriptor,
 	ToggleGroupItemDescriptor,
@@ -129,6 +133,9 @@ const DESCRIPTORS: Readonly<Record<string, () => IComponentDescriptor>> = {
 	'breadcrumbs/item/Item.vue': BreadcrumbsItemDescriptor,
 	'breadcrumbs/overflow-item/Item.vue': MenuItemDescriptor,
 	'button/Button.vue': ButtonDescriptor,
+	'button-group/ButtonGroup.vue': ButtonGroupDescriptor,
+	'button-group/item/Item.vue': ButtonGroupItemDescriptor,
+	'menu-button/MenuButton.vue': MenuButtonDescriptor,
 	'toggle-button/ToggleButton.vue': ToggleButtonDescriptor,
 	'toggle-group/ToggleGroup.vue': ToggleGroupDescriptor,
 	'toggle-group/item/Item.vue': ToggleGroupItemDescriptor,
@@ -295,7 +302,15 @@ function outletsOf(source: string, file: string): ISlotOutlet[] {
 
 /** Слоты шаблона компонента — путь от `src/components`. */
 function templateOutlets(file: string): ISlotOutlet[] {
-	return outletsOf(readFileSync(join(COMPONENTS, file), 'utf8'), file)
+	const outlets = outletsOf(templateSource(COMPONENTS, file), file)
+
+	// MenuButton supplies the trigger and exposes only the panel slots.
+	if (file === 'menu-button/MenuButton.vue') {
+		expect(outlets.filter(({ name }) => name === 'trigger')).toHaveLength(1)
+		return outlets.filter(({ name }) => name !== 'trigger')
+	}
+
+	return outlets
 }
 
 /** Имена слотов, реально объявленные в разметке .vue-файла. */

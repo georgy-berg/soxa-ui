@@ -1,10 +1,12 @@
-import type { TValuePayload } from '@soxa-ui/core'
-import type { TPluginEvents } from '../../base'
+import type { TAria, TValuePayload } from '@soxa-ui/core'
+import type { IPluginContext, TPluginEvents } from '../../base'
 
 /**
  * Настройки TAriaPlugin.
  */
 export interface IAriaPluginOptions {
+	/** Name a specific part when the component's main ARIA set belongs to a different node. */
+	target?: (context: IPluginContext) => TAria | undefined
 	/**
 	 * Роль, которую элемент принимает, как только у него появилось имя.
 	 *

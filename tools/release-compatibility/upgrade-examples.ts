@@ -1,6 +1,11 @@
 import {
 	TFrame,
 	TGuide,
+	TMenu,
+	TButtonGroupItem,
+	type IButton,
+	type IMenu,
+	type IMenuProps,
 	type IFrame,
 	type ICollectionTransactionOptions,
 	type ICollectionTransactions,
@@ -54,4 +59,12 @@ export function guideExample() {
 	return new TGuide({
 		steps: [{ id: 'point', title: 'Editor', placement, anchor: { point: anchor.point } }],
 	})
+}
+
+export function menuExample(props: Partial<IMenuProps> = {}) {
+	const menu: IMenu = new TMenu(props)
+	const item: IButton = new TButtonGroupItem({ text: 'Run' })
+	const options: IMenuProps = menu.getProps()
+
+	return { menu, item, options }
 }

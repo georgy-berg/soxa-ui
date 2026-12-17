@@ -1,9 +1,13 @@
-import { ButtonDescriptor } from '@soxa-ui/setup'
-import { createSolidAdapterContext, useAdapter } from '../../adapter'
+import { ButtonDescriptor, TGroupedButtonExtension } from '@soxa-ui/setup'
+import { createSolidAdapterContext, useAdapter, useElevator } from '../../adapter'
 import type { ButtonProps } from './base.component'
 
 export function setupButton(props: ButtonProps) {
-	const adapter = createSolidAdapterContext(ButtonDescriptor(), { ctrl: props.ctrl, props })
+	const { elevator } = useElevator()
+	const adapter = createSolidAdapterContext(ButtonDescriptor(), {
+		ctrl: props.ctrl,
+		props,
+	}).use(TGroupedButtonExtension, { elevator })
 
 	return useAdapter(adapter, props)
 }

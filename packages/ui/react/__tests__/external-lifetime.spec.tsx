@@ -23,6 +23,9 @@ import {
 	TCodeBlock,
 	TFileUpload,
 	TButton,
+	TButtonGroup,
+	TButtonGroupItem,
+	TMenuButton,
 	TToggleButton,
 	TItemRow,
 	TCalendar,
@@ -105,6 +108,8 @@ import {
 	CodeBlock,
 	FileUpload,
 	Button,
+	ButtonGroup,
+	MenuButton,
 	ToggleButton,
 	Calendar,
 	CheckBox,
@@ -555,6 +560,34 @@ const COMPONENTS: Readonly<Record<string, Readonly<Record<string, TCase>>>> = {
 			() => new TButton(),
 			(ctrl) => <Button ctrl={ctrl} />,
 		),
+	},
+	ButtonGroup: {
+		'group, item and menu trigger controllers': () => {
+			const group = new TButtonGroup()
+			const item = new TButtonGroupItem()
+			const menu = new TMenuButton()
+
+			return {
+				node: (
+					<ButtonGroup ctrl={group}>
+						<Button ctrl={item} />
+						<MenuButton ctrl={menu} text="More" />
+					</ButtonGroup>
+				),
+				buses: [group.events, item.events, menu.events, menu.triggerButton.events],
+			}
+		},
+	},
+	MenuButton: {
+		'open menu with an external engine': () => {
+			const ctrl = new TMenuButton({ text: 'More', open: true })
+			const engine = createEngineMenu({ items: ITEMS })
+
+			return {
+				node: <MenuButton ctrl={ctrl} engine={engine} />,
+				buses: [ctrl.events, ctrl.triggerButton.events, ...engineBuses(engine)],
+			}
+		},
 	},
 	ToggleButton: {
 		ctrl: overCtrl(

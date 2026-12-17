@@ -1,3 +1,4 @@
+import { RUN_ACTIONS } from '@soxa-ui/playground-shared'
 import { STEPPER_ITEMS, ALERT_SAMPLE, SIDEBAR_GROUPS } from '@soxa-ui/playground-shared'
 import { SIDEBAR_BRAND, SIDEBAR_PROFILE, SIDEBAR_SEARCH } from '../sidebar-content'
 import {
@@ -30,6 +31,8 @@ import {
 	Accordion,
 	Breadcrumbs,
 	Button,
+	ButtonGroup,
+	MenuButton,
 	ToggleButton,
 	ToggleGroup,
 	Calendar,
@@ -382,6 +385,19 @@ export const PREVIEWS: Record<string, TPreview> = {
 	// The label is the `text` prop from the preview props, not a slot: a given
 	// slot overrides the prop, and the `text` row would change nothing visible
 	button: (bind) => <Button {...bind} />,
+	'button-group': (bind) => (
+		<ButtonGroup {...bind}>
+			<ButtonGroup.Item type="button" text="Запустить" />
+			<ButtonGroup.Item type="button" text="↻" aria_label="Перезапустить" view="outlined" />
+			<MenuButton
+				aria_label="Варианты запуска"
+				items={RUN_ACTIONS}
+				placement="bottom-end"
+				view="outlined"
+			/>
+		</ButtonGroup>
+	),
+	'menu-button': (bind) => <MenuButton items={RUN_ACTIONS} {...bind} />,
 	'toggle-button': (bind) => <ToggleButton {...bind} />,
 	'toggle-group': (bind) => (
 		<ToggleGroup

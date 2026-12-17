@@ -2,10 +2,13 @@ import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { readJson } from './config.mjs'
 
-export const adapterVersion = '1.3.0'
-const [major, minor, patch] = adapterVersion.split('.').map(Number)
+const adapterVersion = '1.3.0'
+export const catalogAdapterVersion = '1.4.1'
+const groupedActionTemplates = new Set(['button-group', 'button-group-item', 'menu-button'])
 
-export async function checkAdapterVersion(framework) {
+export async function checkAdapterVersion(framework, component) {
+	const minimum = groupedActionTemplates.has(component) ? catalogAdapterVersion : adapterVersion
+	const [major, minor, patch] = minimum.split('.').map(Number)
 	const name = `@soxa-ui/${framework}`
 	const require = createRequire(resolve('package.json'))
 	let entry
@@ -14,7 +17,7 @@ export async function checkAdapterVersion(framework) {
 	} catch (error) {
 		if (!['MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED'].includes(error.code)) throw error
 		console.warn(
-			`Could not verify ${name}. Install it and check that it satisfies ^${adapterVersion}.`,
+			`Could not verify ${name}. Install it and check that it satisfies ^${minimum}.`,
 		)
 		return
 	}
@@ -34,7 +37,7 @@ export async function checkAdapterVersion(framework) {
 					return
 			}
 			throw new Error(
-				`${name}@${manifest.version} is installed. This CLI requires ^${adapterVersion}.`,
+				`${name}@${manifest.version} is installed. This CLI requires ^${minimum}.`,
 			)
 		}
 

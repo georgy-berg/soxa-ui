@@ -4,7 +4,7 @@ import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node
 import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { adapterVersion } from '../../packages/cli/compatibility.mjs'
+import { catalogAdapterVersion } from '../../packages/cli/compatibility.mjs'
 import { catalog, renderComponent } from '../../packages/cli/templates.mjs'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
@@ -19,8 +19,8 @@ const entries = {
 	next: 'page.tsx',
 }
 const themes = {
-	oren: '0.8.2',
-	burg: '0.5.0',
+	oren: '0.8.3',
+	burg: '0.5.2',
 }
 const apps = {
 	vue: `
@@ -176,9 +176,9 @@ async function prepare(project) {
 	}
 	const dependencies = {
 		...manifest.dependencies,
-		[`@soxa-ui/${framework}`]: dependency(`@soxa-ui/${framework}`, adapterVersion),
-		'@soxa-ui/core': dependency('@soxa-ui/core', adapterVersion),
-		'@soxa-ui/setup': dependency('@soxa-ui/setup', adapterVersion),
+		[`@soxa-ui/${framework}`]: dependency(`@soxa-ui/${framework}`, catalogAdapterVersion),
+		'@soxa-ui/core': dependency('@soxa-ui/core', catalogAdapterVersion),
+		'@soxa-ui/setup': dependency('@soxa-ui/setup', catalogAdapterVersion),
 	}
 	manifest.dependencies = dependencies
 	await writeFile(join(cwd, 'package.json'), JSON.stringify(manifest))
@@ -230,9 +230,9 @@ try {
 			devDependencies: {
 				...localPackages,
 				// Theme augmentations and adapters must resolve the same core identity.
-				'@soxa-ui/core': dependency('@soxa-ui/core', adapterVersion),
-				'@soxa-ui/setup': dependency('@soxa-ui/setup', adapterVersion),
-				'@soxa-ui/plugins': dependency('@soxa-ui/plugins', adapterVersion),
+				'@soxa-ui/core': dependency('@soxa-ui/core', catalogAdapterVersion),
+				'@soxa-ui/setup': dependency('@soxa-ui/setup', catalogAdapterVersion),
+				'@soxa-ui/plugins': dependency('@soxa-ui/plugins', catalogAdapterVersion),
 				...Object.fromEntries(
 					Object.entries(themes).map(([theme, version]) => [
 						`@soxa-ui/theme-${theme}`,

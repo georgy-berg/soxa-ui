@@ -1,5 +1,11 @@
 # @soxa-ui/theme-base
 
+## 0.8.4
+
+### Patch Changes
+
+- 0351550: Animate Dialog maximization and restoration in Oren and Burg while respecting reduced motion.
+
 ## 0.8.3
 
 ### Patch Changes

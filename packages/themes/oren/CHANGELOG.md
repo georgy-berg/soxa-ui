@@ -1,5 +1,13 @@
 # @soxa-ui/theme-oren
 
+## 0.8.5
+
+### Patch Changes
+
+- 0351550: Animate Dialog maximization and restoration in Oren and Burg while respecting reduced motion.
+- Updated dependencies [0351550]
+  - @soxa-ui/theme-base@0.8.4
+
 ## 0.8.4
 
 ### Patch Changes

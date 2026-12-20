@@ -273,6 +273,6 @@
   },
   "devDependencies": {
     "@soxa-ui/icons-material": "0.3.6",
-    "@soxa-ui/theme-oren": "0.8.4"
+    "@soxa-ui/theme-oren": "0.8.5"
   }
 }

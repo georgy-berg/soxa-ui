@@ -56,7 +56,7 @@
   },
   "devDependencies": {
     "@soxa-ui/icons-material": "0.3.6",
-    "@soxa-ui/theme-oren": "0.8.4",
+    "@soxa-ui/theme-oren": "0.8.5",
     "solid-js": "^1.9.17",
     "vite-plugin-solid": "^2.11.14"
   }

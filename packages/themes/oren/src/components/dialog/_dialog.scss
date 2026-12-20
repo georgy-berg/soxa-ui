@@ -1,4 +1,5 @@
 @use '../../mixins/modal';
+@use '../../mixins/motion';
 
 // Dialog — модальное окно.
 //
@@ -30,6 +31,7 @@ $exit-duration: 150ms;
 // почти целиком в первые кадры. Окно проявляется тем же темпом, и разойтись
 // им нечему. Разгон и торможение нужны движению, а прозрачность — не движение.
 $easing: linear;
+$resize: 280ms ease-in-out;
 
 .so-backdrop:has(+ :where(.so-dialog)) {
 	@include modal.backdrop-views;
@@ -50,24 +52,8 @@ $easing: linear;
 	}
 }
 
-// Появление и исчезание — одним правилом на окно и подложку, так они не
-// разойдутся. Открытость у них одна: `data-open` подложке отдаёт код вместе с
-// номером слоя. Закрытые прозрачны, а закрытие — `display: none` от разметки,
-// и `transition-behavior: allow-discrete` откладывает его до конца перехода.
-// `@starting-style` даёт показанным окну и подложке начальную прозрачность —
-// нулевую, откуда каждый идёт к своей: окно к полной, подложка к своей
-// половине (`modal.backdrop`). Хуков под анимацию у кода нет.
-//
-// Переходят только прозрачность и `display`. Окно появляется на своём месте,
-// а не выезжает, а разворот и размер меняются сразу: переходом по всем
-// свойствам поехали бы и они.
-//
-// Длительность браузер берёт из стиля, в который узел переходит: появление —
-// из `[data-open='true']`, исчезание — из `[data-open='false']`.
-//
-// Надстройки движения (`mixins/_motion.scss`) здесь нет, и она не нужна:
-// прозрачность — не движение, окно стоит на месте, и переход один в любом
-// режиме движения.
+// The panel and backdrop fade together in every motion mode. Delaying
+// display: none keeps both visible until the exit fade finishes.
 .so-dialog,
 .so-backdrop:has(+ :where(.so-dialog)) {
 	transition-property: opacity, display;
@@ -81,6 +67,24 @@ $easing: linear;
 	&[data-open='false'] {
 		@apply opacity-0;
 		transition-duration: $exit-duration;
+	}
+}
+
+// Only an open panel resizes. Keep its fade in sync with the backdrop.
+.so-dialog:where([data-open='true']) {
+	@include motion.allowed {
+		interpolate-size: allow-keywords;
+		transition:
+			opacity $enter-duration $easing,
+			display $enter-duration $easing allow-discrete,
+			inset $resize,
+			width $resize,
+			height $resize,
+			min-width $resize,
+			min-height $resize,
+			max-width $resize,
+			max-height $resize,
+			border-radius $resize;
 	}
 }
 

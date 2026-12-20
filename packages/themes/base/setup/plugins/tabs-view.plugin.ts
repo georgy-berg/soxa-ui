@@ -1,5 +1,6 @@
 import type { ITabs, ITabsItem, TTabsCollection } from '@soxa-ui/core'
 import {
+	barOf,
 	TBasePlugin,
 	TCollectionBundlesPlugin,
 	TElementPlugin,
@@ -53,6 +54,8 @@ function markerWidth({ barEl, offsetLeft, offsetWidth }: TActiveTabOffset): numb
  * both geometry pairs; the theme chooses which each view needs.
  */
 export class TTabsViewPlugin extends TBasePlugin<ITabs> {
+	private _list: Element | null = null
+	private _focusFrame: number | undefined
 	private _tabs: ITabs | null = null
 	private _engine: TTabsCollection | null = null
 	/**
@@ -72,8 +75,16 @@ export class TTabsViewPlugin extends TBasePlugin<ITabs> {
 
 		const element = ctx.get(TElementPlugin)
 
-		element?.events.on('ready', () => {
-			this._tabs?.dataset.add('ready-animation', true)
+		element?.events.on('ready', (root) => {
+			const tabs = this._tabs
+			if (!tabs) return
+
+			tabs.dataset.add('ready-animation', true)
+
+			const bar = barOf(tabs, root)
+			const selector = tabs.classes.resolve('__list', { point: true })
+			this._list = bar?.querySelector(`:scope > ${selector}`) ?? null
+			this._list?.addEventListener('focusin', this._revealFocus)
 		})
 
 		// Новый узел до замера рисуется как без плагина — статично
@@ -95,6 +106,32 @@ export class TTabsViewPlugin extends TBasePlugin<ITabs> {
 		this._engine = null
 
 		super.destroy()
+	}
+
+	/** Reveal the focused tab inside its list without scrolling the surrounding page. */
+	private readonly _revealFocus = (event: Event): void => {
+		const target = event.target
+		const list = this._list
+
+		if (!list || !(target instanceof HTMLElement) || !target.matches(':focus-visible')) return
+
+		// The active filename can resize the trailing slot after focus has moved.
+		if (this._focusFrame !== undefined) cancelAnimationFrame(this._focusFrame)
+		this._focusFrame = requestAnimationFrame(() => {
+			this._focusFrame = undefined
+
+			if (!target.matches(':focus-visible') || list.scrollWidth <= list.clientWidth) return
+
+			const tab = target.getBoundingClientRect()
+			const viewport = list.getBoundingClientRect()
+
+			// Leave a tab spanning both edges in place. Otherwise reveal the clipped edge.
+			if (tab.left < viewport.left && tab.right < viewport.right) {
+				list.scrollLeft += tab.left - viewport.left
+			} else if (tab.right > viewport.right && tab.left > viewport.left) {
+				list.scrollLeft += tab.right - viewport.right
+			}
+		})
 	}
 
 	/** Место и длина активного таба по главной оси. */
@@ -163,12 +200,14 @@ export class TTabsViewPlugin extends TBasePlugin<ITabs> {
 		this._moving = null
 	}
 
-	/**
-	 * Забыть всё, что плагин нарисовал: узел снят или плагин уничтожен. Новый
-	 * узел до первого замера получит прежнюю разметку без переменных — тема
-	 * рисует её статично, — а его первая запись идёт без признака.
-	 */
+	/** Release the old list and let the next mount draw its first marker without motion. */
 	private _forget(): void {
+		this._list?.removeEventListener('focusin', this._revealFocus)
+		this._list = null
+
+		if (this._focusFrame !== undefined) cancelAnimationFrame(this._focusFrame)
+		this._focusFrame = undefined
+
 		this._stopMoving()
 		this._drawn = null
 		this._tabs?.dataset.remove('ready-animation')

@@ -154,8 +154,37 @@ it.each(['ltr', 'rtl'])(
 		expect(copy.getBoundingClientRect().right).toBeCloseTo(right, 0)
 		expect(runs).toEqual([])
 		await expectMarkerOn(list, second)
+
+		await userEvent.keyboard(rtl ? '{ArrowRight}' : '{ArrowLeft}')
+		await expect.poll(() => Math.abs(list.scrollLeft)).toBeLessThanOrEqual(1)
+		await expectMarkerOn(list, first)
 	},
 )
+
+it('reveals a keyboard target that barely fits the CodeBlock file list', async () => {
+	const scene = mountCodeBlock('burg')
+	const list = find('.so-tabs__list', scene)
+	const [first, second] = scene.querySelectorAll('.so-tabs-item')
+
+	// Size the scrollport from the rendered label so the case survives font changes.
+	list.style.maxInlineSize = Math.ceil(second.getBoundingClientRect().width) + 'px'
+	await expectMarkerOn(list, first)
+	expect(list.scrollWidth).toBeGreaterThan(list.clientWidth)
+
+	find('[role=tab]', first).focus()
+	await userEvent.keyboard('{ArrowRight}')
+
+	await expect
+		.poll(() => list.scrollWidth - list.clientWidth - list.scrollLeft)
+		.toBeLessThanOrEqual(1)
+	await expectMarkerOn(list, second)
+
+	await userEvent.click(find('[role=tab]', second))
+	list.scrollLeft = 0
+	await transitionEvents()
+
+	expect(list.scrollLeft).toBe(0)
+})
 
 const mountStretchTabs = (width: number) =>
 	render({

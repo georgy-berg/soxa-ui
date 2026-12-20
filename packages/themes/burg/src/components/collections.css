@@ -38,6 +38,17 @@
 		outline: none;
 	}
 
+	/* A 1px border can round down at fractional zoom. Keep the entire border on
+	   the face so a negative inset cannot extend the list's scrollable area. */
+	:where(.so-list-box-item) > :where(.so-button) {
+		border-width: 0;
+
+		&::after {
+			inset: 0;
+			border-width: 1px;
+		}
+	}
+
 	:where(.so-list-box-item, .so-select-item, .so-menu-item, .so-tree-item) > :where(.so-button),
 	:where(.so-sidebar-item) {
 		--so-burg-button-ink: var(--so-burg-button-tone);

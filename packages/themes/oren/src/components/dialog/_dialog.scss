@@ -31,7 +31,7 @@ $exit-duration: 150ms;
 // почти целиком в первые кадры. Окно проявляется тем же темпом, и разойтись
 // им нечему. Разгон и торможение нужны движению, а прозрачность — не движение.
 $easing: linear;
-$resize: 280ms ease-in-out;
+$resize: 200ms ease-in-out;
 
 .so-backdrop:has(+ :where(.so-dialog)) {
 	@include modal.backdrop-views;

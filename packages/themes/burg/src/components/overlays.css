@@ -194,14 +194,14 @@
 		transition:
 			opacity 160ms ease-out,
 			display 160ms ease-out allow-discrete,
-			inset 280ms ease-in-out,
-			width 280ms ease-in-out,
-			height 280ms ease-in-out,
-			min-width 280ms ease-in-out,
-			min-height 280ms ease-in-out,
-			max-width 280ms ease-in-out,
-			max-height 280ms ease-in-out,
-			border-radius 280ms ease-in-out;
+			inset 200ms ease-in-out,
+			width 200ms ease-in-out,
+			height 200ms ease-in-out,
+			min-width 200ms ease-in-out,
+			min-height 200ms ease-in-out,
+			max-width 200ms ease-in-out,
+			max-height 200ms ease-in-out,
+			border-radius 200ms ease-in-out;
 	}
 
 	:where(:root:not([data-so-motion='reduce']))
@@ -237,14 +237,14 @@
 	transition:
 		opacity 160ms ease-out,
 		display 160ms ease-out allow-discrete,
-		inset 280ms ease-in-out,
-		width 280ms ease-in-out,
-		height 280ms ease-in-out,
-		min-width 280ms ease-in-out,
-		min-height 280ms ease-in-out,
-		max-width 280ms ease-in-out,
-		max-height 280ms ease-in-out,
-		border-radius 280ms ease-in-out;
+		inset 200ms ease-in-out,
+		width 200ms ease-in-out,
+		height 200ms ease-in-out,
+		min-width 200ms ease-in-out,
+		min-height 200ms ease-in-out,
+		max-width 200ms ease-in-out,
+		max-height 200ms ease-in-out,
+		border-radius 200ms ease-in-out;
 }
 
 :where(:root[data-so-motion='full'])

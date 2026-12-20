@@ -7,6 +7,7 @@ compatibility ranges in their manifests.
 
 | Upgrade                                    | Status                                                                 | Guide                                      |
 | ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------ |
+| Base 0.8.3, Burg 0.5.3 and Oren 0.8.4      | Scrollbars in Tabs and ListBox                                         | [Upgrade guide](./theme-base-0.8.3.md)     |
 | Components 1.4.1 and themes                | ButtonGroup, MenuButton and theme styles                               | [Upgrade guide](./1.4.1.md)                |
 | CLI 0.0.3                                  | Templates for grouped actions and menu buttons                         | [Upgrade guide](./cli-0.0.3.md)            |
 | Components 1.4.0                           | Adapter lifecycle, collection bindings and Solid hydration             | [Upgrade guide](./1.4.0.md)                |

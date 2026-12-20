@@ -80,14 +80,27 @@
 	display: flex;
 	min-block-size: 1lh;
 }
+/* Each numbered row shares the width of the widest number in this snippet. */
+@supports (grid-template-columns: subgrid) {
+	.so-code-block[data-line-numbers='true'] .so-code-block__code {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+	}
+	.so-code-block[data-line-numbers='true'] .so-code-block__line {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+	}
+}
 .so-code-block__text {
 	min-inline-size: 0;
 }
 .so-code-block__gutter {
 	flex: none;
-	inline-size: var(--so-code-block-gutter-width);
-	padding-inline-end: var(--so-code-block-gap);
-	text-align: right;
+	min-inline-size: var(--so-code-block-gutter-width);
+	padding-inline: var(--so-code-block-gap);
+	white-space: nowrap;
+	text-align: end;
 	user-select: none;
 }
 .so-code-block[data-wrap='true'] > .so-code-block__content > .so-code-block__pre,

@@ -7,8 +7,39 @@
 		color: var(--so-component-text);
 	}
 
-	:where(.so-code-block__header, .so-code-block__tabs > .so-tabs__bar) {
+	:where(.so-code-block__header) {
 		border-block-end: 1px solid var(--so-neutral-300);
+	}
+
+	:where(.so-code-block__tabs > .so-tabs__bar) {
+		box-shadow: inset 0 -1px var(--so-neutral-300);
+	}
+
+	/* Only the file list scrolls. Measure the tabs and paint the marker
+	   relative to that same list so neither can slide under the copy action. */
+	:where(.so-code-block__tabs > .so-tabs__bar > .so-tabs__list) {
+		position: relative;
+		scroll-snap-type: x proximity;
+
+		& > :where(.so-tabs-item) > :where(.so-button:focus-visible) {
+			scroll-snap-align: center;
+		}
+	}
+
+	:where(
+		.so-code-block__tabs[data-ready-animation='true'] > .so-tabs__bar > .so-tabs__list
+	)::before {
+		content: '';
+		position: absolute;
+		pointer-events: none;
+		z-index: 1;
+		left: 0;
+		inset-block-end: 0;
+		block-size: 2px;
+		width: var(--so-tabs-active-size, 0px);
+		transform: translateX(var(--so-tabs-active-pos, 0px));
+		background-color: var(--so-burg-tabs-marker);
+		--so-burg-tabs-marker-size-property: width;
 	}
 
 	:where(.so-code-block__title, .so-code-block__gutter, .so-code-block__status) {
@@ -58,7 +89,7 @@
 
 	:where(.so-code-block__tabs .so-tabs-item[data-selected='true'] > .so-button) {
 		--so-burg-button-ink: var(--so-component-text);
-		box-shadow: inset 0 -2px var(--so-component-text);
+		--so-burg-button-background: var(--so-burg-button-fill);
 	}
 
 	:where(.so-code-block__tabs .so-tabs-item > .so-button:focus-visible) {
@@ -117,10 +148,11 @@
 	}
 
 	@media (forced-colors: active) {
-		:where(
-			.so-code-block__line[data-highlighted='true'],
-			.so-code-block__tabs .so-tabs-item[data-selected='true'] > .so-button
-		) {
+		:where(.so-code-block__tabs > .so-tabs__bar) {
+			border-block-end: 1px solid CanvasText;
+		}
+
+		:where(.so-code-block__line[data-highlighted='true']) {
 			outline: 1px solid Highlight;
 			outline-offset: -1px;
 		}

@@ -223,7 +223,10 @@ Geometry defaults are declared on the document root and can be overridden on
 `--so-code-block-line-height`, `--so-code-block-tab-size`, `--so-code-block-header-height-sm`,
 `--so-code-block-header-height-normal`, `--so-code-block-header-height-lg`,
 `--so-code-block-header-height-xl`, `--so-code-block-header-height-2xl`,
-`--so-code-block-gutter-width`.
+`--so-code-block-gutter-width`. The gutter uses this width as a minimum and expands
+to fit the widest line number and its padding. Numbers align to the right, next
+to the code, including on RTL pages.
+
 Oren adds `--so-code-block-background`, `--so-code-block-color`,
 `--so-code-block-border-color`, `--so-code-block-muted-color`,
 `--so-code-block-highlight-background` and `--so-code-block-radius`.

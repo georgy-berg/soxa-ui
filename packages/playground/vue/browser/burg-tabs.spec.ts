@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { commands, page, userEvent } from 'vitest/browser'
 import { h } from 'vue'
-import { Tabs, TabsItem } from '@soxa-ui/vue'
+import { CodeBlock, Tabs, TabsItem } from '@soxa-ui/vue'
 import { find, style, systemColor } from './colors'
 import { forcedColors, reducedMotion } from './media'
 import { pseudoBox } from './pseudo-box'
@@ -50,18 +50,112 @@ it.each(views)('keeps the selected %s tab transparent while pressed', async (vie
 	}
 })
 
-const expectMarkerOn = async (bar: HTMLElement, item: Element) => {
+const expectMarkerOn = async (track: HTMLElement, item: Element) => {
 	await expect
 		.poll(() => {
-			const marker = pseudoBox(bar, '::before')
+			const marker = pseudoBox(track, '::before')
 			const tab = item.getBoundingClientRect()
 			return (
-				Math.abs(marker.left - bar.scrollLeft - tab.left) < 1 &&
+				Math.abs(marker.left - track.scrollLeft - tab.left) < 1 &&
 				Math.abs(marker.width - tab.width) < 1
 			)
 		})
 		.toBe(true)
 }
+
+const mountCodeBlock = (theme: string, width = 380, dir = 'ltr') =>
+	render({
+		render: () =>
+			h('div', { dir, 'data-so-theme': theme, style: { width: width + 'px' } }, [
+				h(CodeBlock, {
+					snippets: [
+						{
+							value: 'ts',
+							label: 'hello.ts',
+							filename: 'hello.ts',
+							code: 'const hello = 1',
+						},
+						{
+							value: 'json',
+							label: 'package.json',
+							filename: 'package.json',
+							code: '{}',
+						},
+					],
+				}),
+			]),
+	})
+
+it.each(['burg', 'burg-dark'])(
+	'aligns the CodeBlock marker with the divider and slides it in %s',
+	async (theme) => {
+		const scene = mountCodeBlock(theme)
+		const list = find('.so-tabs__list', scene)
+		const [first, second] = scene.querySelectorAll('.so-tabs-item')
+		const runs = pseudoTransitionRuns(list, '::before')
+		const bar = find('.so-tabs__bar', scene)
+		const bottom = bar.getBoundingClientRect().bottom
+
+		// Before measurement the selected item draws the line at the same edge.
+		expect(
+			pseudoBox(find('.so-tabs-item[data-selected="true"]', scene), '::after').bottom,
+		).toBeCloseTo(bottom, 0)
+
+		await transitionEvents()
+		await expectMarkerOn(list, first)
+
+		expect(style(bar).boxShadow).not.toBe('none')
+		expect(style(first, '::after').content).toBe('none')
+		expect(style(find('.so-button', first)).boxShadow).toBe('none')
+		expect(pseudoBox(list, '::before').bottom).toBeCloseTo(bottom, 0)
+		expect(runs).toEqual([])
+
+		await page.getByRole('tab', { name: 'package.json' }).click()
+		await transitionEvents()
+
+		expect(runs).toEqual(expect.arrayContaining(['transform', 'width']))
+		await expectMarkerOn(list, second)
+		expect(pseudoBox(list, '::before').bottom).toBeCloseTo(bottom, 0)
+	},
+)
+
+it.each(['ltr', 'rtl'])(
+	'keeps the CodeBlock marker under the last file when the tabs scroll in %s',
+	async (direction) => {
+		await reducedMotion('reduce')
+		const scene = mountCodeBlock('burg', 210, direction)
+
+		const list = find('.so-tabs__list', scene)
+		const trailing = find('.so-tabs__trailing', scene)
+		const copy = find('.so-code-block__copy', scene)
+		const [first, second] = scene.querySelectorAll('.so-tabs-item')
+
+		await expectMarkerOn(list, first)
+
+		const runs = pseudoTransitionRuns(list, '::before')
+		const right = copy.getBoundingClientRect().right
+		const rtl = direction === 'rtl'
+
+		find('[role=tab]', first).focus()
+		await userEvent.keyboard(rtl ? '{ArrowLeft}' : '{ArrowRight}')
+		await transitionEvents()
+
+		await expect.poll(() => Math.abs(list.scrollLeft)).toBeGreaterThan(0)
+
+		await expect
+			.poll(() => {
+				const tab = second.getBoundingClientRect()
+				const tools = trailing.getBoundingClientRect()
+
+				return rtl ? tab.left - tools.right : tools.left - tab.right
+			})
+			.toBeGreaterThanOrEqual(-1)
+
+		expect(copy.getBoundingClientRect().right).toBeCloseTo(right, 0)
+		expect(runs).toEqual([])
+		await expectMarkerOn(list, second)
+	},
+)
 
 const mountStretchTabs = (width: number) =>
 	render({

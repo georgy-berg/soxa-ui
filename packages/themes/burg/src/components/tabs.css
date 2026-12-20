@@ -68,7 +68,7 @@
 	}
 
 	:where(
-		.so-tabs:not(.so-code-block__tabs, .so-tabs--view-contained, .so-tabs--view-outline):not(
+		.so-tabs:not(.so-tabs--view-contained, .so-tabs--view-outline):not(
 				[data-ready-animation='true']
 			)
 	) {
@@ -265,10 +265,11 @@
 			}
 		}
 
-		:where(
-			.so-tabs:not(.so-code-block__tabs, .so-tabs--view-contained, .so-tabs--view-outline)
-		) {
+		:where(.so-tabs:not(.so-tabs--view-contained, .so-tabs--view-outline)) {
 			&:where([data-ready-animation='true']) > :where(.so-tabs__bar)::before,
+			&:where(.so-code-block__tabs[data-ready-animation='true'])
+				> :where(.so-tabs__bar)
+				> :where(.so-tabs__list)::before,
 			&:where(:not([data-ready-animation='true']))
 				> :where(.so-tabs__bar)
 				> :where(.so-tabs__list)
@@ -284,12 +285,17 @@
 	:where(:root:not([data-so-motion='reduce']))
 		:where(
 			:is([data-so-theme='burg'], [data-so-theme='burg-dark'])
-				.so-tabs[data-ready-animation='true']:not(
-					.so-code-block__tabs,
-					.so-tabs--view-outline
+				:is(
+					.so-tabs[data-ready-animation='true']:not(
+							.so-code-block__tabs,
+							.so-tabs--view-outline
+						)
+						> .so-tabs__bar,
+					.so-code-block__tabs[data-ready-animation='true']
+						> .so-tabs__bar
+						> .so-tabs__list
 				)
-		)
-		> :where(.so-tabs__bar)::before {
+		)::before {
 		transition-property: transform, var(--so-burg-tabs-marker-size-property);
 		transition-duration: calc(var(--so-tabs-active-moving, 0) * 200ms);
 		transition-timing-function: ease;
@@ -299,9 +305,15 @@
 :where(:root[data-so-motion='full'])
 	:where(
 		:is([data-so-theme='burg'], [data-so-theme='burg-dark'])
-			.so-tabs[data-ready-animation='true']:not(.so-code-block__tabs, .so-tabs--view-outline)
-	)
-	> :where(.so-tabs__bar)::before {
+			:is(
+				.so-tabs[data-ready-animation='true']:not(
+						.so-code-block__tabs,
+						.so-tabs--view-outline
+					)
+					> .so-tabs__bar,
+				.so-code-block__tabs[data-ready-animation='true'] > .so-tabs__bar > .so-tabs__list
+			)
+	)::before {
 	transition-property: transform, var(--so-burg-tabs-marker-size-property);
 	transition-duration: calc(var(--so-tabs-active-moving, 0) * 200ms);
 	transition-timing-function: ease;

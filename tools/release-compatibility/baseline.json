@@ -3,21 +3,21 @@
   "packages": [
     {
       "name": "@soxa-ui/angular",
-      "version": "1.3.2",
-      "integrity": "sha512-s1t2M9hWN+4D/6sXmCTDc1dXEg6zW6jFWJ4jmG5iW0j5DfvKB4Fcb1YojoiEKV4/5+9UOu6B6axah13fLfofSQ==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/angular/-/angular-1.3.2.tgz"
+      "version": "1.4.1",
+      "integrity": "sha512-3VyzUfqGRRA9e28iZ1qkEYj9XvG6tXI0O5x/TrwAe0rqbTjU+1PowxNNiVvyGNp5iIdGX625Jd8rmoaadCsLoA==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/angular/-/angular-1.4.1.tgz"
     },
     {
       "name": "@soxa-ui/cli",
-      "version": "0.0.2",
-      "integrity": "sha512-vI9RecLI22xqZPOHxII3KwZBDOcdc3Obma4bMC3JI42JMq/Xayhj0m8i96TfmEsxyGPgEY42mF/AigPgjZFaOA==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/cli/-/cli-0.0.2.tgz"
+      "version": "0.0.3",
+      "integrity": "sha512-d+gVaX3ZYaNkuNOnXxf3nU6xd8IFZ2RU3p162SIq9WeVdGRFr5UvQLahH8Ulk+l8Wh5Aoid6FuUCW7ddwbumhQ==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/cli/-/cli-0.0.3.tgz"
     },
     {
       "name": "@soxa-ui/core",
-      "version": "1.3.2",
-      "integrity": "sha512-PEmyZT7qW7DVC26ai6JwlYvSznsKniKH2Rr455h+lMh/Nxppz+4aovWhtybx1xy9/4EU0tslJwXUkjsGI7QeZw==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/core/-/core-1.3.2.tgz"
+      "version": "1.4.1",
+      "integrity": "sha512-j2CrSFjfP8Gay5sSF2dN8VMDw6pC9IT9+EWULfyHsaOKvGq62fFhfwQewV0fTmAhHMF+OmRH6HCQ53M6zJ6UKA==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/core/-/core-1.4.1.tgz"
     },
     {
       "name": "@soxa-ui/icons-lucide",
@@ -39,63 +39,63 @@
     },
     {
       "name": "@soxa-ui/plugins",
-      "version": "1.3.2",
-      "integrity": "sha512-JZBGQ2pcg4pUMKcji7mCMl7p9oCMm4oQjCJKnJumlvv7nZc7Gs/EInfedPNUFDB7ZUzQp08M5P96gfE5aYY4yw==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/plugins/-/plugins-1.3.2.tgz"
+      "version": "1.4.1",
+      "integrity": "sha512-J/l1kIkM4IXmwiNHvyO/PAbpm03wLtnxA8bPMubx+L7F1n4d0lSpPUh7bpPoiAlUYbM1ykzmo9xWHUAZ6H06XQ==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/plugins/-/plugins-1.4.1.tgz"
     },
     {
       "name": "@soxa-ui/react",
-      "version": "1.3.2",
-      "integrity": "sha512-9N9tQxGivJnVp/WlHCKPx5yYeNvrft6jLGzvR3vY3TPsj9YodMKk7/5VxnGS3DBF7Y24tfvg9Ahfr91uK5rzfA==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/react/-/react-1.3.2.tgz"
+      "version": "1.4.1",
+      "integrity": "sha512-ghTpVXhFIvwG16qio9X4Ipy2EL+rhI+K5wdOTs4k2fHthBE/Bk3wUPlIOgPR2yia2lyZTgEVttr8qq6byhJojQ==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/react/-/react-1.4.1.tgz"
     },
     {
       "name": "@soxa-ui/setup",
-      "version": "1.3.2",
-      "integrity": "sha512-jCIAhMKpyT7Yi8sBrqfX3sS7qb9gIiG5tePaHaEqaYGfQ5PZYZqRX2l9kO8AEeh6pFveKkYCPXwZy5udXLh+lw==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/setup/-/setup-1.3.2.tgz"
+      "version": "1.4.1",
+      "integrity": "sha512-W9kE0I4gKAc4xQhErpIIO6z+0z7xn1Gu32YKzcceWvCBGz0w8FoReDgCyzLQP+yw0WZlDrMJCAshdQQQ4Jttrg==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/setup/-/setup-1.4.1.tgz"
     },
     {
       "name": "@soxa-ui/solid",
-      "version": "1.3.2",
-      "integrity": "sha512-gGWRB3wk1z8uaHwl6KexhLJh/711tlsrvpOvrmSVP/ricdfjg26ard6XcjuYtJfEeBJypxsvYBmaPqRgdfxFUg==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/solid/-/solid-1.3.2.tgz"
+      "version": "1.4.1",
+      "integrity": "sha512-AMcjRhjrw1LwLFq9ofi9i6UhFnNzKRg8fHbgqd5d8oKUH9sRTjoUHdIewIhsVdkM9aS4FzxA55A+xW+17BTC+A==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/solid/-/solid-1.4.1.tgz"
     },
     {
       "name": "@soxa-ui/svelte",
-      "version": "1.3.2",
-      "integrity": "sha512-cgaKYnvbbKGgWhCkKtkjBjcNROJhgPkfJuPuKyL5+/B9AIGGST3voAnj6w4GdzMzFaYwQl4Y4UpBVdDOiucTtw==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/svelte/-/svelte-1.3.2.tgz"
+      "version": "1.4.1",
+      "integrity": "sha512-yXSBOpKaTXzZbWIYnFREZ//V5PX8z51u8wJeKihWRWGuNJojxljfo3ta744U78ExbBwosyRF5XDCV9b1oNk/aw==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/svelte/-/svelte-1.4.1.tgz"
     },
     {
       "name": "@soxa-ui/theme-base",
-      "version": "0.8.1",
-      "integrity": "sha512-JR2Aw2wyh2wKVSoIKpvAlJ8153b+3iP4V8xG8W9QU0KA6b+y09xAEglCCka62ftbOPvZN59RaOrRphLub6aH8Q==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-base/-/theme-base-0.8.1.tgz"
+      "version": "0.8.3",
+      "integrity": "sha512-Z75j1eClli54YV4odjpXh5yz3e67Dut4iAc+98t8YkPb+NNdlE7W3+d1WAbLL1arh2rD0F/6XQVs0+Q1JsWIYA==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-base/-/theme-base-0.8.3.tgz"
     },
     {
       "name": "@soxa-ui/theme-burg",
-      "version": "0.5.1",
-      "integrity": "sha512-9TrZQuw0J7V7GVTtSDqP4o0ACSuu+50N9YwPP0MBTTiYvhZXFRbaSzh1xmEuY6V2w3PRi4g7V7f7/t/lx8gHvg==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-burg/-/theme-burg-0.5.1.tgz"
+      "version": "0.5.3",
+      "integrity": "sha512-6o9/8zKXI2Yd0/nLyGVDtApySxU5lYh0Zd9RoiLqqBmczr8AFOQyYYbaWzVwR47O1vdiz2qdeydpwkla+4PU0g==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-burg/-/theme-burg-0.5.3.tgz"
     },
     {
       "name": "@soxa-ui/theme-oren",
-      "version": "0.8.2",
-      "integrity": "sha512-ECytaueAyV9eQ6aEb4RCMOY4biIvqNA0hjewWxkHAg9S1NB9Qy51qXH6UmOqyO+Rz3qBvvTI3bR5zq6XSdvDqw==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-oren/-/theme-oren-0.8.2.tgz"
+      "version": "0.8.4",
+      "integrity": "sha512-Am6tJkJSimaNuBi1uJNJxjsQvbug9raeLUK4dMBxVuHEFcZMlA2ZRLM8s3JdsxjiGIm/+nGkVbZPMIaNb1GjtQ==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-oren/-/theme-oren-0.8.4.tgz"
     },
     {
       "name": "@soxa-ui/vue",
-      "version": "1.3.2",
-      "integrity": "sha512-dS+fhCTxMcMpaP26nhTuFskzY44Xg5AIejEe3AJUC7c0OIW1tfQ7YUZDY/udbm3Zr+jhA+n93GzUURY1NRATWA==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/vue/-/vue-1.3.2.tgz"
+      "version": "1.4.1",
+      "integrity": "sha512-UGaqK42/qp++Hq9c7996sJPZC4CnpXaqgCHC+f6FQY0XNFvinSRc5iqPXUdUnqo/DnXwJ8IdkoKevNI2y7v5fg==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/vue/-/vue-1.4.1.tgz"
     },
     {
       "name": "@soxa-ui/webc",
-      "version": "1.3.2",
-      "integrity": "sha512-ajVR9aBCbyGA0v7CpFwjXmjshX/OjiEyfmp5MCQPTsCZXIsyIsMFmJOJOsW8/FFGqocJXNidaqjbJmZHuRR5jg==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/webc/-/webc-1.3.2.tgz"
+      "version": "1.4.1",
+      "integrity": "sha512-sFehXG4ComPYI9nFrrGf5H4rFcuxIhsOOE5lDO39Ft/m05Mq5Yrt68/mL4xIf6HCMYTpmmu55r4cViAaJetxtg==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/webc/-/webc-1.4.1.tgz"
     }
   ]
 }

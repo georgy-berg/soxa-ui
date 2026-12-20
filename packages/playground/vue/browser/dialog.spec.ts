@@ -33,6 +33,7 @@ import { reducedMotion } from './media'
 import {
 	durationOf,
 	easingOf,
+	pausedTransitions,
 	settled,
 	transitionOf,
 	transitioning,
@@ -41,7 +42,15 @@ import {
 import { expectClassicScrollbar } from './viewport'
 import { classicScrollbars } from './engine'
 
-import '@soxa-ui/theme-oren'
+import orenStyles from '../src/themes/oren.css?inline'
+import burgStyles from '../src/themes/burg.css?inline'
+
+const stylesheet = document.createElement('style')
+
+function applyTheme(theme: string) {
+	document.documentElement.dataset.soTheme = theme
+	stylesheet.textContent = theme.startsWith('burg') ? burgStyles : orenStyles
+}
 
 /**
  * The dialog's offset from the screen's edge in the oren theme:
@@ -179,7 +188,9 @@ const gaps = () => {
 }
 
 beforeEach(async () => {
-	document.documentElement.dataset.soTheme = 'oren'
+	applyTheme('oren')
+	document.head.append(stylesheet)
+
 	// Wider than the default dialog with its offsets: otherwise the dialog would
 	// hit the width cap, and the center and the sides would look the same
 	await page.viewport(1000, 700)
@@ -187,6 +198,9 @@ beforeEach(async () => {
 
 afterEach(async () => {
 	cleanup()
+	stylesheet.remove()
+	delete document.documentElement.dataset.soTheme
+	delete document.documentElement.dataset.soMotion
 	await reducedMotion('no-preference')
 })
 
@@ -299,6 +313,89 @@ describe('размер', () => {
 		expect(footer.bottom).toBeLessThanOrEqual(box.bottom + EPSILON)
 		expect(footer.height).toBeGreaterThan(0)
 	})
+})
+
+describe.each(['oren', 'burg'])('Dialog motion in %s', (theme) => {
+	const toggle = async () => {
+		find('.so-dialog__maximize').click()
+		await nextTick()
+	}
+
+	it.each(['system', 'full'])('resizes in both directions with %s motion', async (mode) => {
+		const full = mode === 'full'
+		applyTheme(full ? theme + '-dark' : theme)
+
+		// At half the viewport width even the minimum-size fallback exceeds 32rem.
+		await page.viewport(1280, 800)
+
+		if (full) {
+			await reducedMotion('reduce')
+			document.documentElement.dataset.soMotion = 'full'
+		}
+
+		await show({
+			maximizable: true,
+			...(full && { placement: 'start', direction: 'rtl', width: 'fit-content', offset: 40 }),
+		})
+		await open()
+		await settled(panel())
+
+		const original = gaps()
+		const fullscreen = { left: 0, right: 0, top: 0, bottom: 0 }
+
+		for (const target of [fullscreen, original]) {
+			const start = gaps()
+			const transitions = await pausedTransitions(panel(), toggle)
+
+			try {
+				for (const transition of transitions.values()) transition.currentTime = 0
+
+				expect(gaps()).toEqual(start)
+				expect(transitioning(backdrop())).toEqual([])
+
+				for (const transition of transitions.values()) {
+					transition.currentTime = durationOf(transition) / 2
+				}
+
+				const middle = gaps()
+
+				for (const edge of ['left', 'right', 'top', 'bottom'] as const) {
+					expect(middle[edge]).toBeGreaterThan(0)
+					expect(middle[edge]).toBeLessThan(original[edge])
+				}
+			} finally {
+				for (const transition of transitions.values()) transition.finish()
+			}
+
+			expect(gaps()).toEqual(target)
+		}
+	})
+
+	it.each(['system', 'app'])(
+		'resizes immediately when the %s requests less motion',
+		async (source) => {
+			applyTheme(theme)
+
+			if (source === 'system') await reducedMotion('reduce')
+			else document.documentElement.dataset.soMotion = 'reduce'
+
+			await show({ maximizable: true })
+			await open()
+			await settled(panel())
+
+			const original = gaps()
+
+			await toggle()
+
+			expect(transitioning(panel())).toEqual([])
+			expect(gaps()).toEqual({ left: 0, right: 0, top: 0, bottom: 0 })
+
+			await toggle()
+
+			expect(transitioning(panel())).toEqual([])
+			expect(gaps()).toEqual(original)
+		},
+	)
 })
 
 /**
@@ -471,27 +568,12 @@ describe('появление и исчезание', () => {
 		await expect.poll(() => getComputedStyle(backdrop()).display).toBe('none')
 	})
 
-	/**
-	 * The dialog appears in its place rather than sliding in, and maximizing and
-	 * size change at once. With a transition of all properties they would travel
-	 * too.
-	 */
-	it('переходит только прозрачность: окно не выезжает, разворот — сразу', async () => {
+	it('fades in place even when maximization is available', async () => {
 		await show({ maximizable: true })
 		await openInPage()
 
 		expect(moving(panel())).toEqual(['opacity'])
 		expect(moving(backdrop())).toEqual(['opacity'])
-
-		await expect.poll(active).toBe(find('.so-test-first'))
-		await settled(panel())
-
-		find('.so-dialog__maximize').click()
-		await nextTick()
-
-		expect(panel().dataset.maximized).toBe('true')
-		expect(transitioning(panel())).toEqual([])
-		expect(Math.round(panel().getBoundingClientRect().width)).toBe(viewport().width)
 	})
 
 	/**

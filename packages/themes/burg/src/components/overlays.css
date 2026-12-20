@@ -184,6 +184,27 @@
 
 @media (prefers-reduced-motion: no-preference) {
 	:where(:root:not([data-so-motion='reduce']))
+		:where(.so-dialog[data-open='true']):where(
+			[data-so-theme='burg'],
+			[data-so-theme='burg-dark'],
+			[data-so-theme='burg'] *,
+			[data-so-theme='burg-dark'] *
+		) {
+		interpolate-size: allow-keywords;
+		transition:
+			opacity 160ms ease-out,
+			display 160ms ease-out allow-discrete,
+			inset 200ms ease-in-out,
+			width 200ms ease-in-out,
+			height 200ms ease-in-out,
+			min-width 200ms ease-in-out,
+			min-height 200ms ease-in-out,
+			max-width 200ms ease-in-out,
+			max-height 200ms ease-in-out,
+			border-radius 200ms ease-in-out;
+	}
+
+	:where(:root:not([data-so-motion='reduce']))
 		:where(.so-drawer:not([data-swiping='true'])):where(
 			[data-so-theme='burg'],
 			[data-so-theme='burg-dark'],
@@ -203,6 +224,27 @@
 			}
 		}
 	}
+}
+
+:where(:root[data-so-motion='full'])
+	:where(.so-dialog[data-open='true']):where(
+		[data-so-theme='burg'],
+		[data-so-theme='burg-dark'],
+		[data-so-theme='burg'] *,
+		[data-so-theme='burg-dark'] *
+	) {
+	interpolate-size: allow-keywords;
+	transition:
+		opacity 160ms ease-out,
+		display 160ms ease-out allow-discrete,
+		inset 200ms ease-in-out,
+		width 200ms ease-in-out,
+		height 200ms ease-in-out,
+		min-width 200ms ease-in-out,
+		min-height 200ms ease-in-out,
+		max-width 200ms ease-in-out,
+		max-height 200ms ease-in-out,
+		border-radius 200ms ease-in-out;
 }
 
 :where(:root[data-so-motion='full'])

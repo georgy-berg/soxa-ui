@@ -59,7 +59,7 @@
   "devDependencies": {
     "@sinonjs/fake-timers": "^15.4.0",
     "@soxa-ui/icons-material": "0.3.6",
-    "@soxa-ui/theme-oren": "0.8.3",
+    "@soxa-ui/theme-oren": "0.8.4",
     "@sveltejs/package": "^3.0.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
     "svelte": "^5.55.10",

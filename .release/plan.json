@@ -1,13 +1,25 @@
 {
   "schemaVersion": 1,
-  "scope": "cli",
+  "scope": "themes",
   "packages": [
     {
-      "name": "@soxa-ui/cli",
-      "version": "0.0.3",
-      "previousVersion": "0.0.2",
-      "scope": "cli"
+      "name": "@soxa-ui/theme-base",
+      "version": "0.8.3",
+      "previousVersion": "0.8.2",
+      "scope": "themes"
+    },
+    {
+      "name": "@soxa-ui/theme-burg",
+      "version": "0.5.3",
+      "previousVersion": "0.5.2",
+      "scope": "themes"
+    },
+    {
+      "name": "@soxa-ui/theme-oren",
+      "version": "0.8.4",
+      "previousVersion": "0.8.3",
+      "scope": "themes"
     }
   ],
-  "upgradeGuide": "docs/upgrade/cli-0.0.3.md"
+  "upgradeGuide": "docs/upgrade/theme-base-0.8.3.md"
 }

@@ -44,6 +44,11 @@
 		> :where(.so-tabs__bar)
 		> :where(.so-tabs__list) {
 		min-inline-size: max-content;
+
+		/* At fractional zoom the button border can be thinner than the face's 1px outset. */
+		& > :where(.so-tabs-item) > :where(.so-button)::after {
+			inset-inline: 0;
+		}
 	}
 
 	:where(.so-tabs:not(.so-code-block__tabs, .so-tabs--view-outline)) {

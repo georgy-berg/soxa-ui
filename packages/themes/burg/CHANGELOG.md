@@ -1,5 +1,14 @@
 # @soxa-ui/theme-burg
 
+## 0.5.3
+
+### Patch Changes
+
+- 9e3cee9: Prevent the active tab indicator and Burg button backgrounds from causing horizontal scrollbars when the tabs fit.
+- 942b355: Prevent unnecessary ListBox scrollbars at fractional zoom in Chromium.
+- Updated dependencies [9e3cee9]
+  - @soxa-ui/theme-base@0.8.3
+
 ## 0.5.2
 
 ### Patch Changes

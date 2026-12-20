@@ -1,5 +1,12 @@
 # @soxa-ui/theme-oren
 
+## 0.8.4
+
+### Patch Changes
+
+- Updated dependencies [9e3cee9]
+  - @soxa-ui/theme-base@0.8.3
+
 ## 0.8.3
 
 ### Patch Changes

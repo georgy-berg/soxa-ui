@@ -1,5 +1,11 @@
 # @soxa-ui/theme-base
 
+## 0.8.3
+
+### Patch Changes
+
+- 9e3cee9: Prevent the active tab indicator and Burg button backgrounds from causing horizontal scrollbars when the tabs fit.
+
 ## 0.8.2
 
 ### Patch Changes

@@ -7,6 +7,7 @@ compatibility ranges in their manifests.
 
 | Upgrade                                    | Status                                                                 | Guide                                      |
 | ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------ |
+| Base 0.8.6, Oren 0.8.7 and Burg 0.5.6      | CodeBlock line number spacing and file tab navigation                  | [Upgrade guide](./theme-base-0.8.6.md)     |
 | Burg 0.5.5, Base 0.8.5 and Oren 0.8.6      | CodeBlock line numbers and file tabs                                   | [Upgrade guide](./theme-burg-0.5.5.md)     |
 | Base 0.8.4, Burg 0.5.4 and Oren 0.8.5      | Dialog maximize and restore transitions                                | [Upgrade guide](./theme-base-0.8.4.md)     |
 | Base 0.8.3, Burg 0.5.3 and Oren 0.8.4      | Scrollbars in Tabs and ListBox                                         | [Upgrade guide](./theme-base-0.8.3.md)     |

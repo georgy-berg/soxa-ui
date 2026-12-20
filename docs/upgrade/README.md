@@ -7,6 +7,7 @@ compatibility ranges in their manifests.
 
 | Upgrade                                    | Status                                                                 | Guide                                      |
 | ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------ |
+| Burg 0.5.5, Base 0.8.5 and Oren 0.8.6      | CodeBlock line numbers and file tabs                                   | [Upgrade guide](./theme-burg-0.5.5.md)     |
 | Base 0.8.4, Burg 0.5.4 and Oren 0.8.5      | Dialog maximize and restore transitions                                | [Upgrade guide](./theme-base-0.8.4.md)     |
 | Base 0.8.3, Burg 0.5.3 and Oren 0.8.4      | Scrollbars in Tabs and ListBox                                         | [Upgrade guide](./theme-base-0.8.3.md)     |
 | Components 1.4.1 and themes                | ButtonGroup, MenuButton and theme styles                               | [Upgrade guide](./1.4.1.md)                |

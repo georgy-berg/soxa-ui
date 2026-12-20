@@ -1,5 +1,13 @@
 # @soxa-ui/theme-oren
 
+## 0.8.6
+
+### Patch Changes
+
+- a9ba093: Size the CodeBlock line number column to the widest number in each snippet. Keep digits right-aligned with a consistent gap before the code on both LTR and RTL pages.
+- Updated dependencies [a9ba093]
+  - @soxa-ui/theme-base@0.8.5
+
 ## 0.8.5
 
 ### Patch Changes

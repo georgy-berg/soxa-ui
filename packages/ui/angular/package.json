@@ -62,7 +62,7 @@
     "@angular/platform-browser": "^22.2.0",
     "@angular/platform-server": "^22.2.0",
     "@soxa-ui/icons-material": "0.3.6",
-    "@soxa-ui/theme-oren": "0.8.4",
+    "@soxa-ui/theme-oren": "0.8.5",
     "@types/node": "^22.0.0",
     "ng-packagr": "^22.1.1",
     "rxjs": "^7.8.2",

@@ -4,22 +4,22 @@
   "packages": [
     {
       "name": "@soxa-ui/theme-base",
-      "version": "0.8.3",
-      "previousVersion": "0.8.2",
-      "scope": "themes"
-    },
-    {
-      "name": "@soxa-ui/theme-burg",
-      "version": "0.5.3",
-      "previousVersion": "0.5.2",
+      "version": "0.8.4",
+      "previousVersion": "0.8.3",
       "scope": "themes"
     },
     {
       "name": "@soxa-ui/theme-oren",
-      "version": "0.8.4",
-      "previousVersion": "0.8.3",
+      "version": "0.8.5",
+      "previousVersion": "0.8.4",
+      "scope": "themes"
+    },
+    {
+      "name": "@soxa-ui/theme-burg",
+      "version": "0.5.4",
+      "previousVersion": "0.5.3",
       "scope": "themes"
     }
   ],
-  "upgradeGuide": "docs/upgrade/theme-base-0.8.3.md"
+  "upgradeGuide": "docs/upgrade/theme-base-0.8.4.md"
 }

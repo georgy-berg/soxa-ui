@@ -195,9 +195,18 @@ describe.each(FRAMEWORKS)('CodeBlock · $id', ({ id }) => {
 		expect(getComputedStyle(find('[data-token="keyword"]')).color).not.toBe(
 			getComputedStyle(find('code')).color,
 		)
-		const gutter = find('.so-code-block__gutter').getBoundingClientRect()
-		expect(gutter.width).toBeLessThan(30)
-		expect(gutter.left - find('pre').getBoundingClientRect().left).toBeLessThan(20)
+
+		const gutter = find('.so-code-block__gutter')
+		const bounds = gutter.getBoundingClientRect()
+		const style = getComputedStyle(gutter)
+		const padding = parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd)
+
+		// A single line should reserve just one digit in addition to the gutter padding.
+		const digit = document.createRange()
+		digit.selectNodeContents(gutter)
+
+		expect(bounds.width - padding).toBeCloseTo(digit.getBoundingClientRect().width, 0)
+		expect(bounds.left - find('pre').getBoundingClientRect().left).toBeLessThan(20)
 
 		handle?.update({ code, language: 'text' })
 		await expect.poll(() => container?.querySelector('[data-token="keyword"]')).toBeNull()

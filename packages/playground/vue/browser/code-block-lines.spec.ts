@@ -23,7 +23,7 @@ function measureLine(scene: HTMLElement, number: number) {
 	const digits = range.getBoundingClientRect()
 	const start = text.getBoundingClientRect().left
 
-	return { start, end: digits.right, gap: start - digits.right }
+	return { start, end: digits.right, left: digits.left, gap: start - digits.right }
 }
 
 describe.each([
@@ -41,10 +41,11 @@ describe.each([
 				h('div', { dir }, [h(CodeBlock, { code: code.value, lineNumbers: true })]),
 		})
 
-		expect(find('pre', scene).dir).toBe('ltr')
+		const pre = find('pre', scene)
+		expect(pre.dir).toBe('ltr')
 
 		const starts: number[] = []
-		for (const count of [9, 10, 99, 100, 9]) {
+		for (const count of [2, 9, 10, 99, 100, 2]) {
 			code.value = Array(count).fill('const a = 1').join('\n')
 			await nextTick()
 
@@ -52,15 +53,19 @@ describe.each([
 			const last = measureLine(scene, count)
 			starts.push(first.start)
 
-			expect(last.gap).toBeGreaterThan(0)
+			// The widest number defines the left edge of the entire column.
+			const inset = last.left - pre.getBoundingClientRect().left
+			expect(last.gap).toBeCloseTo(inset, 0)
+			expect(last.gap).toBeGreaterThanOrEqual(parseFloat(getComputedStyle(pre).fontSize))
 			expect(last.start).toBeCloseTo(first.start, 0)
 			expect(last.end).toBeCloseTo(first.end, 0)
 		}
 
-		const [nine, ten, ninetyNine, hundred, back] = starts
+		const [two, nine, ten, ninetyNine, hundred, back] = starts
+		expect(nine).toBeCloseTo(two, 0)
 		expect(ten).toBeGreaterThan(nine)
 		expect(ninetyNine).toBeCloseTo(ten, 0)
 		expect(hundred).toBeGreaterThan(ninetyNine)
-		expect(back).toBeCloseTo(nine, 0)
+		expect(back).toBeCloseTo(two, 0)
 	})
 })

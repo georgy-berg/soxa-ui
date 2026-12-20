@@ -98,7 +98,9 @@
 .so-code-block__gutter {
 	flex: none;
 	min-inline-size: var(--so-code-block-gutter-width);
-	padding-inline: var(--so-code-block-gap);
+	padding-inline-start: var(--so-code-block-gap);
+	/* Match the space from the pre edge to the widest line number. */
+	padding-inline-end: calc(var(--so-code-block-padding) + var(--so-code-block-gap));
 	white-space: nowrap;
 	text-align: end;
 	user-select: none;

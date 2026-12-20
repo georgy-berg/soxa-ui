@@ -55,7 +55,7 @@
   },
   "devDependencies": {
     "@soxa-ui/icons-material": "0.3.6",
-    "@soxa-ui/theme-oren": "0.8.6",
+    "@soxa-ui/theme-oren": "0.8.7",
     "@types/node": "^26.1.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

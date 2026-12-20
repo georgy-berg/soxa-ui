@@ -1,5 +1,12 @@
 # @soxa-ui/theme-base
 
+## 0.8.6
+
+### Patch Changes
+
+- 75a934c: Balance the space on both sides of the CodeBlock line number column and keep the code aligned as numbers grow.
+- e4ddf85: Keep the focused CodeBlock file tab visible when keyboard navigation changes the width of the filename area.
+
 ## 0.8.5
 
 ### Patch Changes

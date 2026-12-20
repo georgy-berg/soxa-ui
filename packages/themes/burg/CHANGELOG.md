@@ -1,5 +1,14 @@
 # @soxa-ui/theme-burg
 
+## 0.5.5
+
+### Patch Changes
+
+- 3cf95d9: Align the CodeBlock tab indicator with the toolbar divider and animate it between files when motion is enabled. Keep the indicator aligned while scrolling narrow tab rows.
+- a9ba093: Size the CodeBlock line number column to the widest number in each snippet. Keep digits right-aligned with a consistent gap before the code on both LTR and RTL pages.
+- Updated dependencies [a9ba093]
+  - @soxa-ui/theme-base@0.8.5
+
 ## 0.5.4
 
 ### Patch Changes

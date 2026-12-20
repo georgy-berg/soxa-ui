@@ -1,6 +1,6 @@
 {
   "name": "@soxa-ui/theme-burg",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "Burg theme for Soxa UI components",
   "keywords": [
     "soxa",
@@ -56,7 +56,7 @@
     "watch": "vite build --watch"
   },
   "dependencies": {
-    "@soxa-ui/theme-base": "0.8.4"
+    "@soxa-ui/theme-base": "0.8.5"
   },
   "peerDependencies": {
     "@soxa-ui/core": "^1.4.1",

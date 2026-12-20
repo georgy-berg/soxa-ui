@@ -69,21 +69,21 @@
     },
     {
       "name": "@soxa-ui/theme-base",
-      "version": "0.8.3",
-      "integrity": "sha512-Z75j1eClli54YV4odjpXh5yz3e67Dut4iAc+98t8YkPb+NNdlE7W3+d1WAbLL1arh2rD0F/6XQVs0+Q1JsWIYA==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-base/-/theme-base-0.8.3.tgz"
+      "version": "0.8.4",
+      "integrity": "sha512-Bte1P5uYLSwW2aa32p7nP6QdVKoEfszziTc8W47ZfSw4DM+QBaxypKcabetBXC7bszun/1wdJq/znN0i7EqZgQ==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-base/-/theme-base-0.8.4.tgz"
     },
     {
       "name": "@soxa-ui/theme-burg",
-      "version": "0.5.3",
-      "integrity": "sha512-6o9/8zKXI2Yd0/nLyGVDtApySxU5lYh0Zd9RoiLqqBmczr8AFOQyYYbaWzVwR47O1vdiz2qdeydpwkla+4PU0g==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-burg/-/theme-burg-0.5.3.tgz"
+      "version": "0.5.4",
+      "integrity": "sha512-R3I2ovly5UzPVmdYwSIEiT5Fhkp0dCoJZ6wcLE++0vOIDcDwK4hXRO4aJPr14yJUt24MLEi/+OPz99/6glWOJA==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-burg/-/theme-burg-0.5.4.tgz"
     },
     {
       "name": "@soxa-ui/theme-oren",
-      "version": "0.8.4",
-      "integrity": "sha512-Am6tJkJSimaNuBi1uJNJxjsQvbug9raeLUK4dMBxVuHEFcZMlA2ZRLM8s3JdsxjiGIm/+nGkVbZPMIaNb1GjtQ==",
-      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-oren/-/theme-oren-0.8.4.tgz"
+      "version": "0.8.5",
+      "integrity": "sha512-N0BHBkGseqIhMzJEV33woH/iTFV8gJStrTF000c2JOgBgR2D43Nr1Fux+qYVJ6IWetTygWRaEfnNwz8UDn8+MA==",
+      "tarball": "https://registry.npmjs.org/@soxa-ui/theme-oren/-/theme-oren-0.8.5.tgz"
     },
     {
       "name": "@soxa-ui/vue",

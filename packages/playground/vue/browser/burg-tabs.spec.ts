@@ -55,10 +55,74 @@ const expectMarkerOn = async (bar: HTMLElement, item: Element) => {
 		.poll(() => {
 			const marker = pseudoBox(bar, '::before')
 			const tab = item.getBoundingClientRect()
-			return Math.abs(marker.left - tab.left) < 1 && Math.abs(marker.width - tab.width) < 1
+			return (
+				Math.abs(marker.left - bar.scrollLeft - tab.left) < 1 &&
+				Math.abs(marker.width - tab.width) < 1
+			)
 		})
 		.toBe(true)
 }
+
+const mountStretchTabs = (width: number) =>
+	render({
+		render: () =>
+			h('div', { 'data-so-theme': 'burg', style: { width: width + 'px' } }, [
+				h(Tabs, { view: 'line', size: 'sm', alignment: 'stretch' }, () => [
+					h(TabsItem, { value: 'properties', text: 'Свойства', active: true }),
+					h(TabsItem, { value: 'scenarios', text: 'Сценарии' }),
+				]),
+			]),
+	})
+
+it.each([257, 256.75])(
+	'keeps the underline inside a %spx bar with stretched tabs',
+	async (width) => {
+		const scene = mountStretchTabs(width)
+		const bar = find('.so-tabs__bar', scene)
+		const [first, second] = scene.querySelectorAll('.so-tabs-item')
+
+		await expectMarkerOn(bar, first)
+		await page.getByRole('tab', { name: 'Сценарии' }).click()
+		await expect.poll(() => bar.style.getPropertyValue('--so-tabs-active-moving')).toBe('')
+
+		await expectMarkerOn(bar, second)
+		expect(bar.scrollWidth).toBe(bar.clientWidth)
+		expect(bar.offsetHeight).toBe(bar.clientHeight)
+	},
+)
+
+it('keeps the button face inside a stretched tab at fractional zoom', async () => {
+	const root = document.documentElement
+	const zoom = root.style.zoom
+	root.style.zoom = '1.5'
+
+	try {
+		const scene = mountStretchTabs(420)
+		const bar = find('.so-tabs__bar', scene)
+
+		await expect.poll(() => parseFloat(style(bar, '::before').width)).toBeGreaterThan(0)
+
+		// Subpixel overflow can reserve a scrollbar even when both widths round to 420.
+		expect(bar.scrollWidth).toBe(bar.clientWidth)
+		expect(bar.offsetHeight).toBe(bar.clientHeight)
+	} finally {
+		root.style.zoom = zoom
+	}
+})
+
+it('keeps the underline on the last tab when the list really overflows', async () => {
+	const scene = mountStretchTabs(100)
+	const bar = find('.so-tabs__bar', scene)
+	const [first, second] = scene.querySelectorAll('.so-tabs-item')
+
+	await expectMarkerOn(bar, first)
+	expect(bar.scrollWidth).toBeGreaterThan(bar.clientWidth)
+
+	bar.scrollLeft = bar.scrollWidth
+	await page.getByRole('tab', { name: 'Сценарии' }).click()
+	await expectMarkerOn(bar, second)
+	expect(bar.scrollLeft).toBeGreaterThan(0)
+})
 
 it('slides the underline when a line tab is clicked', async () => {
 	const scene = mountTabs('line')

@@ -11,6 +11,24 @@ import { afterPseudoTransitions } from './transitions'
 /** Признак переезда на ряду: пока он стоит, тема ведёт геометрию переходом. */
 const MOVING = '--so-tabs-active-moving'
 
+/** Keep rounding of the marker's two offsets from adding a scrollbar at the bar edge. */
+function markerWidth({ barEl, offsetLeft, offsetWidth }: TActiveTabOffset): number {
+	const end = offsetLeft + offsetWidth
+	const edge = barEl.clientWidth
+
+	// Each offset rounds independently. Beyond one pixel the tab itself overflows.
+	if (!edge || end < edge || end > edge + 1) return offsetWidth
+
+	// clientWidth also rounds, so use the fractional padding box at the boundary.
+	const style = getComputedStyle(barEl)
+	const width =
+		parseFloat(style.width) -
+		parseFloat(style.borderLeftWidth) -
+		parseFloat(style.borderRightWidth)
+
+	return Math.min(offsetWidth, Math.max(0, width - offsetLeft))
+}
+
 /*
  * Active-tab geometry for themes, independent of view names.
  *
@@ -92,19 +110,17 @@ export class TTabsViewPlugin extends TBasePlugin<ITabs> {
 		// таб остаётся прежним
 		if (!active && engine.extensions.tabs.hasEnabledTabs()) return
 
-		const { barEl, offsetLeft, offsetWidth, offsetTop, offsetHeight } = offset
+		const { barEl, offsetLeft, offsetTop, offsetHeight } = offset
+		const vertical = tabs.orientation === 'vertical'
+		const position = vertical ? offsetTop : offsetLeft
+		const size = vertical ? offsetHeight : markerWidth(offset)
 
 		if (this._drawn && active && active !== this._drawn) this._startMoving(barEl)
 
 		this._drawn = active
 
-		if (tabs.orientation === 'vertical') {
-			barEl.style.setProperty('--so-tabs-active-pos', `${offsetTop}px`)
-			barEl.style.setProperty('--so-tabs-active-size', `${offsetHeight}px`)
-		} else {
-			barEl.style.setProperty('--so-tabs-active-pos', `${offsetLeft}px`)
-			barEl.style.setProperty('--so-tabs-active-size', `${offsetWidth}px`)
-		}
+		barEl.style.setProperty('--so-tabs-active-pos', `${position}px`)
+		barEl.style.setProperty('--so-tabs-active-size', `${size}px`)
 
 		// Пока признак стоит, конец переезда ждётся от последней записи
 		if (this._moving === barEl) {

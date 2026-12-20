@@ -114,6 +114,9 @@ export function buttonGroupChecks(theme: string) {
 					expect(horizontal ? a.left : a.bottom).toBeCloseTo(horizontal ? b.right : b.top)
 				}
 
+				// ToggleGroup attaches its keyboard listener on the first frame after mount.
+				await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+
 				before.focus()
 				await userEvent.tab()
 				expect(document.activeElement).toBe(dev)

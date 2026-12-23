@@ -21,6 +21,10 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Before you start on a change
 
+Looking for a first task? Browse [good first issues](https://github.com/youra-h/soxa-ui/labels/good%20first%20issue)
+or [issues that need help](https://github.com/youra-h/soxa-ui/labels/help%20wanted).
+Check the discussion and leave a comment if you plan to work on an issue.
+
 For anything larger than a typo or an obvious bug fix, **open an issue first** and wait for
 agreement on the approach. Every breaking public API change needs a separate maintainer decision
 and migration instructions; approval to release does not authorize a new breaking change. Most of
@@ -32,11 +36,12 @@ Changes to `packages/setup/protected/` — the mechanics shared by all adapters 
 
 ## Setting up
 
-You need Node `^22.12.0 || ^24 || >=26` and npm.
+You need Node `^22.12.0 || ^24 || >=26` and npm. [Fork Soxa UI](https://github.com/youra-h/soxa-ui/fork)
+and replace `YOUR-USERNAME` with your GitHub username below.
 
 ```bash
-git clone https://github.com/<you>/soxa.git
-cd soxa
+git clone https://github.com/YOUR-USERNAME/soxa-ui.git
+cd soxa-ui
 npm install
 npm run dev          # playground with the theme rebuilt on change
 ```
@@ -85,7 +90,7 @@ welcome in the issue or the pull request.
 
 ## Pull requests
 
-1. Fork the repository and create a branch from `main`.
+1. Sync your fork with `youra-h/soxa-ui` and create a working branch from `main`.
 2. Make the change, with tests. A bug fix comes with a test that fails without it.
 3. Run the tests of the packages you touched, `npm run lint` and `npm run format`.
 4. **Add a changeset** if you changed a library package (`@soxa-ui/*`):
@@ -94,11 +99,15 @@ welcome in the issue or the pull request.
    npm run changeset -- --patch @soxa-ui/core -m "Short description of the change"
    ```
 
-   Use `--minor` for a breaking change (there is no `major` before `1.0`), and `--empty` if only
-   tests or tooling of a package changed. Changes outside library packages (docs, CI, `tools/`,
-   the playground) need no changeset. Do not edit versions or `CHANGELOG.md` by hand.
+   Follow the [version policy](README.md#versions-and-the-public-contract) for approved breaking
+   changes. Use `--empty` if only tests or tooling of a package changed. Changes outside library
+   packages (docs, CI, `tools/`, the playground) need no changeset. Do not edit versions or
+   `CHANGELOG.md` by hand.
 
-5. Open the pull request against `main` and fill in the template.
+5. Push your branch and open a pull request against `youra-h/soxa-ui:main`. Fill in the template
+   and link the issue if there is one.
+6. Mark the pull request ready for review and push any follow-up fixes to the same branch.
+   [Only the maintainer merges into `main`](GOVERNANCE.md#review-and-merge).
 
 CI must be green: tests of every package, type checks, the build, lint and Prettier
 (`prettier --check .`), and the changeset check.

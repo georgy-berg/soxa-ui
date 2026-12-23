@@ -455,6 +455,7 @@ On the way there:
 - [ACCESSIBILITY.md](ACCESSIBILITY.md) — accessibility commitment, known limitations and how to
   report a barrier.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to report issues and propose changes.
+- [GOVERNANCE.md](GOVERNANCE.md) — who reviews changes, makes decisions and merges pull requests.
 
 ## License
 

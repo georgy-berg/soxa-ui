@@ -1,7 +1,7 @@
 ﻿import { getCurrentInstance, onMounted, type VNode } from 'vue'
 
 const isHydrationAttribute = (name: string): boolean =>
-	name.startsWith('aria-') || (name.startsWith('data-') && !name.startsWith('data-v-'))
+	name.startsWith('aria-') || name.startsWith('data-')
 
 /** Reconcile attributes Vue leaves untouched while hydrating an existing root. */
 export function useHydratedAttributes(): void {
@@ -24,7 +24,13 @@ export function useHydratedAttributes(): void {
 		// Read the rendered vnode, including fallthrough attributes and consumer
 		// overrides. The model alone does not describe the final DOM attributes.
 		for (const name of element.getAttributeNames()) {
-			if (isHydrationAttribute(name) && props[name] == null) element.removeAttribute(name)
+			if (
+				isHydrationAttribute(name) &&
+				name !== instance.vnode.scopeId &&
+				props[name] == null
+			) {
+				element.removeAttribute(name)
+			}
 		}
 
 		for (const name of Object.keys(props)) {

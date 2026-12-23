@@ -16,35 +16,39 @@ it('reconciles fallthrough data and ARIA attributes once, then lets Vue own upda
 	const attributes = ref<Record<string, string | boolean | null>>({
 		'data-state': 'server',
 		'data-server-only': 'old',
+		'data-v-step': 'server',
+		'data-v-tour': 'remove',
 		'aria-current': 'page',
 		'aria-hidden': true,
 	})
 	const render = () => h(Button, { text: 'Continue', ...attributes.value })
+	const appRoot = { __scopeId: 'data-v-abc123de', render }
 	const container = document.createElement('div')
 
-	container.innerHTML = await renderToString(createSSRApp({ render }))
+	container.innerHTML = await renderToString(createSSRApp(appRoot))
 	document.body.append(container)
 	const button = container.querySelector('button')
 
 	if (!button) throw new Error('Missing server button')
 
-	button.setAttribute('data-v-parent', '')
-
 	attributes.value = {
 		'data-state': 'client',
 		'data-client-only': 'new',
+		'data-v-step': 'client',
 		'data-disabled': 'consumer',
 		'aria-current': null,
 		'aria-hidden': false,
 	}
 	const warnings: string[] = []
-	app = createSSRApp({ render })
+	app = createSSRApp(appRoot)
 	app.config.warnHandler = (message) => warnings.push(message)
 	app.mount(container)
 	await nextTick()
 
 	expect(container.querySelector('button')).toBe(button)
-	expect(button.getAttribute('data-v-parent')).toBe('')
+	expect(button.hasAttribute('data-v-abc123de')).toBe(true)
+	expect(button.getAttribute('data-v-step')).toBe('client')
+	expect(button.hasAttribute('data-v-tour')).toBe(false)
 	expect(button.getAttribute('data-state')).toBe('client')
 	expect(button.hasAttribute('data-server-only')).toBe(false)
 	expect(button.getAttribute('data-client-only')).toBe('new')

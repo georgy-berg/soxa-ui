@@ -125,6 +125,14 @@ describe('published theme contract', () => {
 		).toEqual([])
 	})
 
+	it('ignores Vue scope prefixes while retaining emitted data attributes', () => {
+		const found = fixture(
+			"if (name.startsWith('data-v-')) element.setAttribute('data-state', 'ready')",
+		)
+
+		expect(found.data.map(({ name }) => name)).toEqual(['data-state'])
+	})
+
 	it('detects computed modifiers, chained datasets and new direct class constructors', () => {
 		const found = fixture(
 			"this._classes.swap({prefix: '--new-'}); this.dataset.add('first', true).add('second', false); new TClasses('so-new')",

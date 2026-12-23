@@ -51,6 +51,12 @@ export function collectSource(source: string, place: string, inventory: TInvento
 			add(name.includes('__') ? 'parts' : name.includes('--') ? 'modifiers' : 'roots', name)
 		}
 	}
+	const isVueScopePrefix = (node: ts.StringLiteral) =>
+		node.text === 'data-v-' &&
+		ts.isCallExpression(node.parent) &&
+		node.parent.arguments[0] === node &&
+		ts.isPropertyAccessExpression(node.parent.expression) &&
+		node.parent.expression.name.text === 'startsWith'
 	for (const match of code.matchAll(/\b(?:class|className)\s*=\s*["']([^"']*)["']/g))
 		className(match[1])
 	for (const match of code.matchAll(/(?:\s|:|\[attr\.)(data-[a-z][\w-]*)(?=\s|=|\]|>|\/)/g))
@@ -127,7 +133,12 @@ export function collectSource(source: string, place: string, inventory: TInvento
 			className(node.initializer.text)
 		if (ts.isStringLiteral(node) && /^so-[a-z][\w-]*__[\w-]+$/.test(node.text))
 			className(node.text)
-		if (ts.isStringLiteral(node) && /^data-[a-z][\w-]+$/.test(node.text)) add('data', node.text)
+		if (
+			ts.isStringLiteral(node) &&
+			/^data-[a-z][\w-]+$/.test(node.text) &&
+			!isVueScopePrefix(node)
+		)
+			add('data', node.text)
 		ts.forEachChild(node, visit)
 	}
 	visit(tree)

@@ -1,7 +1,38 @@
-﻿import { getCurrentInstance, onMounted, type VNode } from 'vue'
+﻿import { getCurrentInstance, onMounted, type ComponentInternalInstance, type VNode } from 'vue'
 
 const isHydrationAttribute = (name: string): boolean =>
 	name.startsWith('aria-') || name.startsWith('data-')
+
+function hasScope(node: VNode, name: string): boolean {
+	if (node.scopeId === name) return true
+
+	// Vue stores :slotted() markers separately from the component's own scope.
+	return (
+		name.endsWith('-s') &&
+		'slotScopeIds' in node &&
+		Array.isArray(node.slotScopeIds) &&
+		node.slotScopeIds.includes(name)
+	)
+}
+
+/** A scope can reach this element only through components that share its root. */
+function isRootScope(owner: ComponentInternalInstance, name: string): boolean {
+	if (!name.startsWith('data-v-')) return false
+
+	const root = owner.subTree
+
+	if (hasScope(root, name)) return true
+
+	let current: ComponentInternalInstance | null = owner
+
+	while (current && current.vnode.el === root.el) {
+		if (hasScope(current.vnode, name)) return true
+
+		current = current.parent
+	}
+
+	return false
+}
 
 /** Reconcile attributes Vue leaves untouched while hydrating an existing root. */
 export function useHydratedAttributes(): void {
@@ -12,39 +43,23 @@ export function useHydratedAttributes(): void {
 	if (!instance?.vnode.el) return
 
 	onMounted(() => {
-		let root: VNode = instance.subTree
+		// A component tag such as an Icon glyph can supply its own scope and props.
+		let owner = instance
 
-		while (root.component) root = root.component.subTree
+		while (owner.subTree.component) owner = owner.subTree.component
+
+		const root = owner.subTree
 
 		if (typeof root.type !== 'string' || !(root.el instanceof Element)) return
 
 		const element = root.el
 		const props = root.props ?? {}
-		const scopeAttributes = new Set<string>()
-		let owner: ReturnType<typeof getCurrentInstance> = instance
 
-		// Vue applies every ancestor scope and slot scope to a shared root element.
-		while (owner) {
-			if (owner.vnode.scopeId) scopeAttributes.add(owner.vnode.scopeId)
-
-			// Vue keeps slotted scope IDs on the vnode without exposing them in its public type.
-			const slotScopeIds: unknown = Reflect.get(owner.vnode, 'slotScopeIds')
-
-			if (Array.isArray(slotScopeIds)) {
-				for (const scopeId of slotScopeIds) {
-					if (typeof scopeId === 'string') scopeAttributes.add(scopeId)
-				}
-			}
-
-			owner = owner.parent
-		}
-
-		// Read the rendered vnode, including fallthrough attributes and consumer
-		// overrides. The model alone does not describe the final DOM attributes.
+		// Check scopes only for attributes that would otherwise be removed.
 		for (const name of element.getAttributeNames()) {
-			if (isHydrationAttribute(name) && !scopeAttributes.has(name) && props[name] == null) {
-				element.removeAttribute(name)
-			}
+			if (!isHydrationAttribute(name) || props[name] != null) continue
+
+			if (!isRootScope(owner, name)) element.removeAttribute(name)
 		}
 
 		for (const name of Object.keys(props)) {

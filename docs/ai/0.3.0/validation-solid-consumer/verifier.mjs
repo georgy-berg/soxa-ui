@@ -7,6 +7,19 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 const root = dirname(fileURLToPath(import.meta.url))
 const hash = (b) => createHash('sha256').update(b).digest('hex')
+
+// Keep security replays separate from the archived release results.
+const dependabot = process.argv.includes('--dependabot')
+const report = dependabot ? 'dependabot-evidence.json' : 'evidence.json'
+const snapshot = dependabot ? 'dependabot-cold-ssr.txt' : 'cold-ssr.txt'
+
+const excludedFiles = new Set([
+	'evidence.json',
+	'dependabot-evidence.json',
+	'package-lock.json',
+	dependabot ? 'cold-ssr.txt' : 'dependabot-cold-ssr.txt',
+])
+
 const evidence = {
 	schemaVersion: 1,
 	status: 'RUNNING',
@@ -115,7 +128,7 @@ try {
 		const p = await c.newPage()
 		await p.goto(url)
 		assert.equal(await p.getByRole('textbox', { name: 'Attendee name' }).inputValue(), '')
-		await writeFile(join(root, 'cold-ssr.txt'), await p.content())
+		await writeFile(join(root, snapshot), await p.content())
 		evidence.limitations.push({ phase: 'cold-SSR', missingTargets: await refs(p) })
 		await c.close()
 	})
@@ -301,12 +314,12 @@ try {
 			if (['node_modules', '.output', '.git'].includes(entry.name)) continue
 			const p = join(dir, entry.name)
 			if (entry.isDirectory()) await walk(p)
-			else if (!['evidence.json', 'package-lock.json'].includes(entry.name))
+			else if (!excludedFiles.has(entry.name))
 				evidence.sourceHashes[relative(root, p).replaceAll('\\', '/')] = hash(
 					await readFile(p),
 				)
 		}
 	}
 	await walk(root)
-	await writeFile(join(root, 'evidence.json'), JSON.stringify(evidence, null, 2) + '\n')
+	await writeFile(join(root, report), JSON.stringify(evidence, null, 2) + '\n')
 }

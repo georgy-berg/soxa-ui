@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "PASS",
   "docsRevision": "7ccbde9db519476a26a8e40839cf2e3eddbe8d7c",
-  "node": "v26.13.1",
+  "node": "v26.15.1",
   "checks": [
     {
       "name": "strict types and negative prop guard",
@@ -286,14 +286,13 @@
     }
   ],
   "sourceHashes": {
-    "README.md": "165c6a3c235ca71bbf2ce6cd3b0502fb6e33aaa9ac267b2b9df3f1f2e3038a5b",
-    "cold-ssr.txt": "43ccb0c9c111f7e89f2452a30f5d34e8da4a7aacecd5ed5c7876ca76da6d236d",
-    "dependabot-evidence.json": "44021a98127e58ae30f37c2049967c7eba446c77b97ef2bd60c459d39db2825c",
+    "dependabot-cold-ssr.txt": "eec34081d0643751a0c9cfaaf793ae59eb52d2f14fad76cf315d4cfe105da477",
     "input-hashes.json": "bd758a1ae49425f8a54254f9df0db4e2e64a70c571f5bbab2193ed6d126a6b4f",
     "original-browser-evidence.json": "c36635949bf8b3a01c2da054bf8e89743bda7c54beee607237ccb92802ca89d4",
     "original-cold-ssr.txt": "e04665304978282e106f52252ad9a2bcb27e2ae937cf52da8c00a0b01ac6ec00",
     "original-input-hashes.json": "cec13c26f0f779e8f767ef95f466557048fb31634e9f5671916167c5219e129d",
     "package.json": "b9de948bfefc17a04f3fd037ee6f1b51127210d3d24809d1aa9da71b8170c9a3",
+    "README.md": "efdfb12fceddd7d5f52930f5a5ca92d044406ba236377c4e82e0a6f67d4f601a",
     "src/app.tsx": "8e42ca943bddaebf9bd5d55b555a93a1514c33f9195d4977d6946ef829421add",
     "src/entry-client.tsx": "df2bef1355f4a61ee517463f20706d2eca8c886f1061c183a8bcb8e971a94a52",
     "src/entry-server.tsx": "e32871314767c7f60140c3a288e4b8a52d69422375f4dbad3f13f396c3bc2420",
@@ -302,7 +301,7 @@
     "src/routes/index.tsx": "5a50b8670a2f05c5709923edae8ef42b551f412f8d4670eb88a4fcabeb606bea",
     "src/setup.ts": "ea2ef4f4f1e611ae5dbc2268ddc07cecd15d4e6ff59c0d573959f1ba90582b52",
     "tsconfig.json": "9650ccef1e713805a7bd55647cac6d94a1bd3b4d61f15767af87d854d84b0458",
-    "verifier.mjs": "71a8b719f1a0d034a96eb98bf400e68bcccd1a297e525e5321fc796aa6104db9",
+    "verifier.mjs": "f73aaad87e4e520ff1b98cd6236470df5054d2541c1052a6881467017a660ca3",
     "vite.config.ts": "13401b2dc5d31c1d3e270aa08ce35497d02c72d5dd0bd626c3a07a7f2ebf0bc3"
   }
 }

@@ -10,6 +10,9 @@ npx playwright install chromium
 node verifier.mjs
 ```
 
+For the Dependabot replay, run `node verifier.mjs --dependabot` instead of the last command.
+It writes `dependabot-evidence.json` and `dependabot-cold-ssr.txt` and leaves the release snapshots unchanged.
+
 The verifier runs strict TypeScript (skipLibCheck=false and a negative disabled prop guard), production build, npm dependency validation, and Chromium checks. It starts and stops its own production server with HOST=127.0.0.1 and PORT=0. The first home request has JavaScript disabled; there is no HTTP readiness warm-up.
 
 The original documentation revision e5a005fc2b428963e6974a58bf3366bedbfc3723 omitted the Router root Suspense boundary. A fresh process returned an empty route on its first request; original-cold-ssr.txt preserves that response. The corrected public revision 7ccbde9db519476a26a8e40839cf2e3eddbe8d7c supplies the boundary; its cold SSR check passes. Original and final input file hashes are separate JSON files.

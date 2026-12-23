@@ -121,7 +121,9 @@
     },
     "glob": "14.0.6",
     "minimatch": "11.0.10",
-    "parse5": "8.1.1",
+    "babel-plugin-jsx-dom-expressions": {
+      "parse5": "8.1.1"
+    },
     "tar": "8.0.2"
   }
 }

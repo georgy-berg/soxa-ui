@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createSSRApp, h, nextTick, ref, type App } from 'vue'
+import { createSSRApp, defineComponent, h, nextTick, ref, renderSlot, type App } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { Button } from '@soxa-ui/vue'
 
@@ -22,7 +22,11 @@ it('reconciles fallthrough data and ARIA attributes once, then lets Vue own upda
 		'aria-hidden': true,
 	})
 	const render = () => h(Button, { text: 'Continue', ...attributes.value })
-	const appRoot = { __scopeId: 'data-v-abc123de', render }
+	const wrapped = { __scopeId: 'data-v-11111111', render }
+	const appRoot = {
+		__scopeId: 'data-v-22222222',
+		render: () => h(wrapped),
+	}
 	const container = document.createElement('div')
 
 	container.innerHTML = await renderToString(createSSRApp(appRoot))
@@ -46,7 +50,8 @@ it('reconciles fallthrough data and ARIA attributes once, then lets Vue own upda
 	await nextTick()
 
 	expect(container.querySelector('button')).toBe(button)
-	expect(button.hasAttribute('data-v-abc123de')).toBe(true)
+	expect(button.hasAttribute('data-v-11111111')).toBe(true)
+	expect(button.hasAttribute('data-v-22222222')).toBe(true)
 	expect(button.getAttribute('data-v-step')).toBe('client')
 	expect(button.hasAttribute('data-v-tour')).toBe(false)
 	expect(button.getAttribute('data-state')).toBe('client')
@@ -63,4 +68,30 @@ it('reconciles fallthrough data and ARIA attributes once, then lets Vue own upda
 	expect(button.getAttribute('data-state')).toBe('updated')
 	expect(button.getAttribute('aria-current')).toBe('step')
 	expect(button.hasAttribute('data-client-only')).toBe(false)
+})
+
+it('preserves slotted scoped attributes through hydration', async () => {
+	const slotHost = defineComponent({
+		__scopeId: 'data-v-33333333',
+		setup(_props, { slots }) {
+			return () => h('section', null, [renderSlot(slots, 'default')])
+		},
+	})
+	const appRoot = {
+		render: () => h(slotHost, null, { default: () => h(Button, { text: 'Continue' }) }),
+	}
+	const container = document.createElement('div')
+
+	container.innerHTML = await renderToString(createSSRApp(appRoot))
+	document.body.append(container)
+	const button = container.querySelector('button')
+
+	if (!button) throw new Error('Missing server button')
+
+	app = createSSRApp(appRoot)
+	app.mount(container)
+	await nextTick()
+
+	expect(container.querySelector('button')).toBe(button)
+	expect(button.hasAttribute('data-v-33333333-s')).toBe(true)
 })

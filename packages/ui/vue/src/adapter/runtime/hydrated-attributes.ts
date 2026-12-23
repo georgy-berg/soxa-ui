@@ -20,15 +20,29 @@ export function useHydratedAttributes(): void {
 
 		const element = root.el
 		const props = root.props ?? {}
+		const scopeAttributes = new Set<string>()
+		let owner: ReturnType<typeof getCurrentInstance> = instance
+
+		// Vue applies every ancestor scope and slot scope to a shared root element.
+		while (owner) {
+			if (owner.vnode.scopeId) scopeAttributes.add(owner.vnode.scopeId)
+
+			// Vue keeps slotted scope IDs on the vnode without exposing them in its public type.
+			const slotScopeIds: unknown = Reflect.get(owner.vnode, 'slotScopeIds')
+
+			if (Array.isArray(slotScopeIds)) {
+				for (const scopeId of slotScopeIds) {
+					if (typeof scopeId === 'string') scopeAttributes.add(scopeId)
+				}
+			}
+
+			owner = owner.parent
+		}
 
 		// Read the rendered vnode, including fallthrough attributes and consumer
 		// overrides. The model alone does not describe the final DOM attributes.
 		for (const name of element.getAttributeNames()) {
-			if (
-				isHydrationAttribute(name) &&
-				name !== instance.vnode.scopeId &&
-				props[name] == null
-			) {
+			if (isHydrationAttribute(name) && !scopeAttributes.has(name) && props[name] == null) {
 				element.removeAttribute(name)
 			}
 		}

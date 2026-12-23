@@ -28,6 +28,8 @@ it('reconciles fallthrough data and ARIA attributes once, then lets Vue own upda
 
 	if (!button) throw new Error('Missing server button')
 
+	button.setAttribute('data-v-parent', '')
+
 	attributes.value = {
 		'data-state': 'client',
 		'data-client-only': 'new',
@@ -42,6 +44,7 @@ it('reconciles fallthrough data and ARIA attributes once, then lets Vue own upda
 	await nextTick()
 
 	expect(container.querySelector('button')).toBe(button)
+	expect(button.getAttribute('data-v-parent')).toBe('')
 	expect(button.getAttribute('data-state')).toBe('client')
 	expect(button.hasAttribute('data-server-only')).toBe(false)
 	expect(button.getAttribute('data-client-only')).toBe('new')

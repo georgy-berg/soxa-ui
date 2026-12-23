@@ -1,7 +1,7 @@
 ﻿import { getCurrentInstance, onMounted, type VNode } from 'vue'
 
 const isHydrationAttribute = (name: string): boolean =>
-	name.startsWith('aria-') || name.startsWith('data-')
+	name.startsWith('aria-') || (name.startsWith('data-') && !name.startsWith('data-v-'))
 
 /** Reconcile attributes Vue leaves untouched while hydrating an existing root. */
 export function useHydratedAttributes(): void {

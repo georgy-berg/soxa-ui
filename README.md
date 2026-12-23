@@ -6,6 +6,8 @@
 
 See the [migration guide](docs/migration-to-soxa.md) for the npm scope change.
 
+<!-- Test change to verify fork-based pull request access. -->
+
 **UI components with the logic written once: a framework-agnostic core and thin adapters that
 render it in Vue, React, Angular, Svelte, Solid and Web Components.**
 

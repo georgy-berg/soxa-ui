@@ -288,6 +288,7 @@
   "sourceHashes": {
     "README.md": "165c6a3c235ca71bbf2ce6cd3b0502fb6e33aaa9ac267b2b9df3f1f2e3038a5b",
     "cold-ssr.txt": "43ccb0c9c111f7e89f2452a30f5d34e8da4a7aacecd5ed5c7876ca76da6d236d",
+    "dependabot-evidence.json": "44021a98127e58ae30f37c2049967c7eba446c77b97ef2bd60c459d39db2825c",
     "input-hashes.json": "bd758a1ae49425f8a54254f9df0db4e2e64a70c571f5bbab2193ed6d126a6b4f",
     "original-browser-evidence.json": "c36635949bf8b3a01c2da054bf8e89743bda7c54beee607237ccb92802ca89d4",
     "original-cold-ssr.txt": "e04665304978282e106f52252ad9a2bcb27e2ae937cf52da8c00a0b01ac6ec00",

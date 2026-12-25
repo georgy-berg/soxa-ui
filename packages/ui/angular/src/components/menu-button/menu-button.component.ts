@@ -38,7 +38,8 @@ import { setupMenuButton } from './setup.component'
 	template:
 		`<button so-button embedded="menu-button.trigger" type="button" [ctrl]="instance()?.triggerButton"
 [so-attributes]="{ ...state()['triggerAria'], ...state()['triggerDataset'] }">
-	<svg slot="trailing" so-icon embedded="menu-button.arrow" so-role-icon="arrowDown"></svg>
+			<svg slot="trailing" so-icon embedded="menu-button.arrow" so-role-icon="arrowDown"
+				[size]="state()['size']"></svg>
 </button>` + menuTemplate,
 })
 export class TMenuButtonComponent extends TMenuButtonSurface<IMenuButton> {
@@ -47,5 +48,10 @@ export class TMenuButtonComponent extends TMenuButtonSurface<IMenuButton> {
 			strategy: 'host',
 			sets: ['attrs', 'dataset'],
 		})
+	}
+
+	/** MenuButton owns its trigger, so an inherited trigger slot is never rendered. */
+	protected override slot(name: string) {
+		return name === 'trigger' ? null : super.slot(name)
 	}
 }

@@ -4,7 +4,7 @@
  * двигается она, а не узлы React. AGENTS.md (React), «Teleport».
  */
 
-import { useInsertionEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useInsertionEffect, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -100,12 +100,33 @@ class TTeleportWrapper {
 export function Teleport({ to, disabled = false, children }: TTeleportProps): ReactNode {
 	const client = useSyncExternalStore(subscribe, onClient, onServer)
 	const [wrapper] = useState(() => new TTeleportWrapper())
+	const [, retry] = useState(0)
 	// С `disabled` цель не нужна: обёртку держит узел места
 	const target = client && !disabled ? targetOf(to) : null
 	const [stored, setPhase] = useState(() => advance('none', client, disabled, target))
 	const phase = advance(stored, client, disabled, target)
 
 	if (phase !== stored) setPhase(phase)
+
+	useEffect(() => {
+		if (!client || disabled || target !== null || !to) return
+
+		const observer = new MutationObserver(() => {
+			if (!targetOf(to)) return
+
+			observer.disconnect()
+			retry((version) => version + 1)
+		})
+
+		observer.observe(document, { childList: true, subtree: true })
+
+		if (targetOf(to)) {
+			observer.disconnect()
+			retry((version) => version + 1)
+		}
+
+		return () => observer.disconnect()
+	}, [client, disabled, target, to])
 
 	const into = phase === 'wrapped' ? target : null
 

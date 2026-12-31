@@ -121,6 +121,73 @@ describe('Frame · телепорт', () => {
 		expect(field(node).value).toBe('набрано')
 	})
 
+	it('поздняя цель находится, а вставка устаревшей цели игнорируется', async () => {
+		const props = reactiveProps<FrameProps>({ target: '#first', visible: true })
+
+		mount(Frame, props)
+
+		expect(document.querySelector('.so-frame')).toBeNull()
+
+		props.target = '#second'
+		flushSync()
+
+		const first = document.createElement('section')
+
+		first.id = 'first'
+		document.body.append(first)
+		await Promise.resolve()
+		flushSync()
+
+		expect(document.querySelector('.so-frame')).toBeNull()
+
+		const wrapper = document.createElement('div')
+		const second = document.createElement('section')
+
+		second.id = 'second'
+		wrapper.append(second)
+		document.body.append(wrapper)
+		await Promise.resolve()
+		flushSync()
+
+		expect(second.contains(frame())).toBe(true)
+		expect(document.querySelectorAll('.so-frame')).toHaveLength(1)
+	})
+
+	it('с contained ожидающая панель остаётся на месте после вставки цели', async () => {
+		const props = reactiveProps<FrameProps>({
+			target: '#late',
+			contained: true,
+			visible: true,
+		})
+		const { container } = mount(Frame, props)
+		const node = frame()
+		const late = document.createElement('section')
+
+		late.id = 'late'
+		document.body.append(late)
+		await Promise.resolve()
+		flushSync()
+
+		expect(frame()).toBe(node)
+		expect(container.contains(node)).toBe(true)
+		expect(late.contains(node)).toBe(false)
+	})
+
+	it('снятие ожидания не восстанавливает панель при поздней вставке цели', async () => {
+		const { destroy } = mount(Frame, { target: '#late', visible: true })
+
+		destroy()
+
+		const late = document.createElement('section')
+
+		late.id = 'late'
+		document.body.append(late)
+		await Promise.resolve()
+		flushSync()
+
+		expect(document.querySelector('.so-frame')).toBeNull()
+	})
+
 	/** С `contained` обёртку держит узел места: смена цели её не уводит. */
 	it('с contained смена target панель с места не уводит', () => {
 		const first = section('first')

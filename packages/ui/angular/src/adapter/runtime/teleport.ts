@@ -51,10 +51,18 @@ export function teleportRoot(
 ): Signal<boolean> {
 	const placed = signal(false)
 	const document = inject(DOCUMENT)
+	let waiting: MutationObserver | null = null
+	let waitingSelector: string | null = null
 
 	/** Цель по селектору; `null` — корню место на месте. */
 	let wanted: Element | null = null
 	let away: TAway | null = null
+
+	const stopWaiting = (): void => {
+		waiting?.disconnect()
+		waiting = null
+		waitingSelector = null
+	}
 
 	/** Только для корня в документе: якорю есть где встать. */
 	const moveTo = (node: Element, target: Element): void => {
@@ -119,6 +127,28 @@ export function teleportRoot(
 
 			wanted = selector === null ? null : document.querySelector(selector)
 			placed.set(contained || wanted !== null)
+
+			if (wanted === null && selector !== null) {
+				if (waitingSelector !== selector) {
+					stopWaiting()
+					waitingSelector = selector
+					waiting = new MutationObserver(() => {
+						if (untracked(place.contained) || untracked(place.target) !== selector)
+							return
+
+						const target = document.querySelector(selector)
+
+						if (target === null) return
+
+						stopWaiting()
+						wanted = target
+						placed.set(true)
+						settle()
+					})
+					waiting.observe(document, { childList: true, subtree: true })
+				}
+			} else stopWaiting()
+
 			settle()
 		},
 	})
@@ -127,6 +157,8 @@ export function teleportRoot(
 	afterEveryRender({ write: settle })
 
 	inject(DestroyRef).onDestroy(() => {
+		stopWaiting()
+
 		// Спутник стоит рядом с корнем, снятие компонента его не убирает
 		untracked(companion)?.remove()
 

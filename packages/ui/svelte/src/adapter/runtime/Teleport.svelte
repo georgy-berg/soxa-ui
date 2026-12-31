@@ -14,6 +14,11 @@
 
 	// Первая отрисовка одна на сервере и в браузере
 	let phase: TPhase = $state(untrack(() => props.disabled) ? 'placed' : 'none')
+	let targetRevision = $state(0)
+	let targetState = $derived.by(() => ({
+		element: targetOf(props.to),
+		revision: targetRevision,
+	}))
 
 	/** Одна на всё монтирование, заводится в браузере, когда впервые нужна. */
 	let wrapper: HTMLDivElement | null = null
@@ -40,18 +45,40 @@
 	$effect.pre(() => {
 		if (phase === 'wrapped') return
 
-		const { to, disabled } = props
+		const { disabled } = props
 
-		if (phase === 'placed' ? !disabled : disabled || targetOf(to) !== null) {
+		if (phase === 'placed' ? !disabled : disabled || targetState.element !== null) {
 			phase = 'wrapped'
 		}
+	})
+
+	$effect(() => {
+		const { to, disabled } = props
+
+		if (disabled || !to || targetState.element) return
+
+		const observer = new MutationObserver(() => {
+			if (props.disabled || props.to !== to || !targetOf(to)) return
+
+			observer.disconnect()
+			targetRevision += 1
+		})
+
+		observer.observe(document, { childList: true, subtree: true })
+
+		if (targetOf(to)) {
+			observer.disconnect()
+			targetRevision += 1
+		}
+
+		return () => observer.disconnect()
 	})
 
 	// С `disabled` обёртку держит узел места; цели нет — она вне документа
 	$effect(() => {
 		if (phase !== 'wrapped' || props.disabled) return
 
-		const target = targetOf(props.to)
+		const target = targetState.element
 
 		if (!target) return
 

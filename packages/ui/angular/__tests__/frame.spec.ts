@@ -115,6 +115,16 @@ class MissingHost {}
 @Component({
 	standalone: true,
 	imports: [TFrameComponent],
+	template: `<div so-frame visible [target]="target()" [contained]="contained()">Панель</div>`,
+})
+class WaitingHost {
+	readonly target = signal('#first')
+	readonly contained = signal(false)
+}
+
+@Component({
+	standalone: true,
+	imports: [TFrameComponent],
 	template: `<section class="place">
 		@if (shown()) {
 			<div so-frame visible class="root"></div>
@@ -314,6 +324,64 @@ describe('Frame · телепорт', () => {
 		expect(node.parentElement).toBe(second)
 		expect(first.children).toHaveLength(0)
 		expect(node.style.display).toBe('')
+	})
+
+	it('поздняя цель находится, а вставка устаревшей цели игнорируется', async () => {
+		const fixture = mountHost(WaitingHost)
+		const node = bareFrame()
+
+		expectNoPanel(node)
+
+		fixture.componentInstance.target.set('#second')
+		fixture.detectChanges()
+
+		addTarget('first')
+		await Promise.resolve()
+		fixture.detectChanges()
+
+		expectNoPanel(node)
+
+		const wrapper = document.createElement('div')
+		const second = document.createElement('section')
+
+		second.id = 'second'
+		wrapper.append(second)
+		document.body.append(wrapper)
+		targets.push(wrapper)
+		await Promise.resolve()
+		fixture.detectChanges()
+
+		expect(frame()).toBe(node)
+		expect(second.contains(node)).toBe(true)
+		expect(document.querySelectorAll('.so-frame')).toHaveLength(1)
+	})
+
+	it('с contained ожидающая панель остаётся на месте после вставки цели', async () => {
+		const fixture = mountHost(WaitingHost)
+		const place: HTMLElement = fixture.nativeElement
+		const node = bareFrame()
+
+		fixture.componentInstance.contained.set(true)
+		fixture.detectChanges()
+		expect(node.parentElement).toBe(place)
+		expect(node.classList.contains('so-frame')).toBe(true)
+
+		addTarget('first')
+		await Promise.resolve()
+		fixture.detectChanges()
+
+		expect(node.parentElement).toBe(place)
+		expect(document.querySelector('#first')?.contains(node)).toBe(false)
+	})
+
+	it('снятие ожидания не восстанавливает панель при поздней вставке цели', async () => {
+		const fixture = mountHost(WaitingHost)
+
+		fixture.destroy()
+		addTarget('first')
+		await Promise.resolve()
+
+		expect(document.querySelector('.so-frame')).toBeNull()
 	})
 
 	it('contained — без телепорта: узел на месте, якоря нет', () => {

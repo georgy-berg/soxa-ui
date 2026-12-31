@@ -57,6 +57,80 @@ describe('Frame · телепорт', () => {
 		expect(first.children).toHaveLength(0)
 	})
 
+	it('поздняя цель находится, а вставка устаревшей цели игнорируется', async () => {
+		const [target, setTarget] = createSignal('#first')
+
+		mount(() => (
+			<Frame target={target()} visible>
+				Панель
+			</Frame>
+		))
+
+		expect(document.querySelector('.so-frame')).toBeNull()
+
+		setTarget('#second')
+
+		const first = document.createElement('section')
+
+		first.id = 'first'
+		document.body.append(first)
+		await Promise.resolve()
+
+		expect(document.querySelector('.so-frame')).toBeNull()
+
+		const wrapper = document.createElement('div')
+		const second = document.createElement('section')
+
+		second.id = 'second'
+		wrapper.append(second)
+		document.body.append(wrapper)
+		await Promise.resolve()
+
+		expect(second.contains(frame())).toBe(true)
+		expect(document.querySelectorAll('.so-frame')).toHaveLength(1)
+	})
+
+	it('с contained ожидающая панель остаётся на месте после вставки цели', async () => {
+		const [contained, setContained] = createSignal(true)
+		const { container } = mount(() => (
+			<Frame target="#late" contained={contained()} visible>
+				Панель
+			</Frame>
+		))
+
+		const node = frame()
+		const late = document.createElement('section')
+
+		late.id = 'late'
+		document.body.append(late)
+		await Promise.resolve()
+
+		expect(frame()).toBe(node)
+		expect(container.contains(node)).toBe(true)
+		expect(late.contains(node)).toBe(false)
+
+		setContained(false)
+		expect(late.contains(node)).toBe(true)
+	})
+
+	it('снятие ожидания не восстанавливает панель при поздней вставке цели', async () => {
+		const { destroy } = mount(() => (
+			<Frame target="#late" visible>
+				Панель
+			</Frame>
+		))
+
+		destroy()
+
+		const late = document.createElement('section')
+
+		late.id = 'late'
+		document.body.append(late)
+		await Promise.resolve()
+
+		expect(document.querySelector('.so-frame')).toBeNull()
+	})
+
 	it('contained — без телепорта: узел на месте, в контейнере компонента', () => {
 		const { container } = mount(() => (
 			<Frame contained visible>
